@@ -1,7 +1,26 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth, useUser } from "@clerk/nextjs";
+import {
+  Download,
+  ExternalLink,
+  FileText,
+  Search,
+  ShieldCheck,
+  Video,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import MessageConversation, {
+  ChatAvatar,
+  ChatBubble,
+  ChatComposer,
+  ChatDivider,
+  ChatEvent,
+  ChatSpinner,
+  StatusBadge,
+  type ChatPerson,
+} from "@/components/ui/messaging-conversation";
 import {
   type InfiniteData,
   useInfiniteQuery,
@@ -9,7 +28,6 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -92,6 +110,11 @@ export function MessagesDashboard({
   const router = useRouter();
   const queryClient = useQueryClient();
   const { getToken, userId } = useAuth();
+  const { user } = useUser();
+  const me: ChatPerson = {
+    name: user?.fullName || "You",
+    avatarUrl: user?.imageUrl,
+  };
   const [search, setSearch] = useState("");
   const [draft, setDraft] = useState("");
   const [attachmentOpen, setAttachmentOpen] = useState(false);
@@ -860,77 +883,78 @@ export function MessagesDashboard({
         </p>
       </div>
 
-      <div className="mt-7 grid h-[calc(100svh-13rem)] min-h-120 max-h-180 overflow-hidden rounded-2xl border border-black/8 bg-white lg:grid-cols-[360px_minmax(0,1fr)]">
-        <section className="flex min-h-0 flex-col border-b border-black/7 lg:border-r lg:border-b-0">
-          <header className="shrink-0 p-5">
-            <h2 className="font-semibold">Project threads</h2>
-            <p className="mt-1 text-[10px] text-[#8a8682]">
+      <div className="mt-7 grid h-[calc(100svh-13rem)] min-h-120 max-h-180 overflow-hidden rounded-lg border border-border bg-card lg:grid-cols-[340px_minmax(0,1fr)]">
+        <section className="flex min-h-0 flex-col border-b border-border lg:border-r lg:border-b-0">
+          <header className="shrink-0 border-b border-border px-4 py-3">
+            <h2 className="font-semibold text-base">Project threads</h2>
+            <p className="text-muted-foreground text-xs">
               Proposals, meetings, contracts, and payments
             </p>
-            <label className="mt-4 flex h-11 items-center gap-2 rounded-xl bg-[#f9f1ec] px-3">
-              <Icon icon="solar:magnifer-linear" width="18" />
+            <label className="mt-3 flex h-9 items-center gap-2 rounded-md border border-input px-3 focus-within:ring-2 focus-within:ring-ring">
+              <Search aria-hidden="true" className="size-4 text-muted-foreground" />
               <span className="sr-only">Search project threads</span>
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search project threads"
-                className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+                className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
               />
             </label>
           </header>
 
-          <div className="min-h-0 flex-1 overflow-y-auto border-t border-black/7">
+          <div className="min-h-0 flex-1 overflow-y-auto p-2">
             {filtered.map((conversation) => (
               <button
                 key={conversation.id}
                 type="button"
                 onClick={() => selectConversation(conversation)}
-                className={`flex w-full gap-3 border-b border-black/6 p-4 text-left ${
+                className={`flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors ${
                   conversationId === conversation.id
-                    ? "bg-[#faece4]"
-                    : "hover:bg-[#fbf7f4]"
+                    ? "bg-accent"
+                    : "hover:bg-accent/60"
                 }`}
               >
-                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#e35e1c] text-xs font-semibold text-white">
-                  {conversation.avatarUrl ? (
-                    <Image
-                      src={conversation.avatarUrl}
-                      alt={conversation.person}
-                      fill
-                      className="rounded-full object-cover"
+                <span className="relative shrink-0">
+                  <ChatAvatar
+                    person={{
+                      name: conversation.person,
+                      avatarUrl: conversation.avatarUrl,
+                      initials: conversation.initials,
+                    }}
+                  />
+                  <span className="absolute -right-0.5 -bottom-0.5 flex">
+                    <StatusBadge
+                      status={conversation.online ? "online" : "offline"}
                     />
-                  ) : (
-                    conversation.initials
-                  )}
-                  {conversation.online && (
-                    <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-white bg-[#e77840]" />
-                  )}
+                  </span>
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex justify-between gap-2">
-                    <strong className="truncate text-sm">
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="truncate font-semibold text-sm">
                       {conversation.person}
-                    </strong>
-                    <span className="text-[10px] text-[#8f8b87]">
+                    </span>
+                    <span className="shrink-0 text-muted-foreground text-xs">
                       {conversation.time}
                     </span>
                   </span>
-                  <span className="mt-1 block truncate text-[10px] text-[#807c78]">
+                  <span className="block truncate text-muted-foreground text-xs">
                     {conversation.accountType} · {conversation.context}
                   </span>
-                  <span className="mt-1 block truncate text-xs text-[#6b6864]">
-                    {conversation.lastMessage}
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="truncate text-sm">
+                      {conversation.lastMessage}
+                    </span>
+                    {conversation.unread > 0 && (
+                      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">
+                        {conversation.unread}
+                      </span>
+                    )}
                   </span>
                 </span>
-                {conversation.unread > 0 && (
-                  <span className="mt-7 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#e7753c] px-1 text-[9px] text-white">
-                    {conversation.unread}
-                  </span>
-                )}
               </button>
             ))}
             {!filtered.length && (
-              <p className="p-8 text-center text-xs text-[#8a8682]">
+              <p className="p-8 text-center text-muted-foreground text-xs">
                 No project threads found.
               </p>
             )}
@@ -938,177 +962,151 @@ export function MessagesDashboard({
         </section>
 
         {selected ? (
-          <section className="flex min-h-0 flex-col">
-            <header className="flex shrink-0 items-center justify-between gap-4 border-b border-black/7 p-4 sm:p-5">
-              <div className="flex items-center gap-3">
-                <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#e35e1c] text-xs font-semibold text-white">
-                  {selected.avatarUrl ? (
-                    <Image
-                      src={selected.avatarUrl}
-                      alt={selected.person}
-                      fill
-                      className="rounded-full object-cover"
-                    />
-                  ) : (
-                    selected.initials
-                  )}
-                </span>
-                <div>
-                  <h2 className="text-sm font-semibold">{selected.person}</h2>
-                  <p className="mt-1 text-[10px] text-[#807c78]">
-                    {typingUser?.conversationId === selected.id
-                      ? "Typing..."
-                      : `${selected.accountType} · ${selected.online ? "Online" : "Offline"}`}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={createMeeting}
-                disabled={creatingMeeting}
-                className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-3 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${
+          <MessageConversation
+            className="rounded-none border-0"
+            participant={{
+              name: selected.person,
+              avatarUrl: selected.avatarUrl,
+              initials: selected.initials,
+            }}
+            subtitle={
+              typingUser?.conversationId === selected.id ? (
+                "Typing…"
+              ) : (
+                <>
+                  <StatusBadge
+                    status={selected.online ? "online" : "offline"}
+                  />{" "}
+                  {selected.accountType} ·{" "}
+                  {selected.online ? "online" : "offline"}
+                </>
+              )
+            }
+            headerActions={
+              <Button
+                className={
                   selected.activeMeeting
-                    ? "border-[#d1a084] bg-[#fbe9de] text-[#cc5519]"
-                    : "border-black/10"
-                }`}
+                    ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
+                    : "border-muted-foreground/30"
+                }
+                disabled={creatingMeeting}
+                onClick={createMeeting}
+                size="sm"
+                type="button"
+                variant="outline"
               >
-                <Icon icon="solar:videocamera-record-linear" width="18" />
-                {creatingMeeting
-                  ? "Starting…"
-                  : selected.activeMeeting
-                    ? "Join meeting"
-                    : "Create meeting"}
-              </button>
-            </header>
-
-            {selected.activeMeeting && (
-              <div className="flex shrink-0 items-center gap-2 border-b border-black/7 bg-[#fcf1ea] px-5 py-2.5 text-xs font-medium text-[#dd5c1b]">
-                <Icon icon="solar:videocamera-record-linear" width="15" />
-                Meeting in progress — chat is paused until it ends.
-              </div>
-            )}
-
-            <div className="flex shrink-0 items-center justify-between border-b border-black/7 bg-[#fdf9f7] px-5 py-3 text-xs">
-              <span className="truncate">{selected.context}</span>
-              <Link
-                href={selected.contextHref}
-                className="shrink-0 font-semibold text-[#dd5c1b]"
-              >
-                {selected.contextLabel}
-              </Link>
-            </div>
-
-            <div
-              ref={messagesContainerRef}
-              onWheel={() => {
-                userScrolledMessagesRef.current = true;
-              }}
-              onTouchStart={() => {
-                userScrolledMessagesRef.current = true;
-              }}
-              onScroll={(event) => {
-                if (
-                  userScrolledMessagesRef.current &&
-                  event.currentTarget.scrollTop <= 40
-                )
-                  void loadOlderMessages();
-              }}
-              className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-[#fdfaf9] p-5"
-            >
-              {isFetchingNextPage && (
-                <div className="flex justify-center py-2">
-                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-black/10 border-t-[#e7773f]" />
-                </div>
-              )}
-              {!messagesLoading &&
-                !hasNextPage &&
-                selected.messages.length > 0 && (
-                  <div className="flex items-center gap-3 py-1">
-                    <span className="h-px flex-1 bg-black/7" />
-                    <span className="text-[9px] font-medium text-[#9b9894]">
-                      Project activity
-                    </span>
-                    <span className="h-px flex-1 bg-black/7" />
+                <Video aria-hidden="true" className="size-4" />
+                <span className="hidden sm:inline">
+                  {creatingMeeting
+                    ? "Starting…"
+                    : selected.activeMeeting
+                      ? "Join meeting"
+                      : "Create meeting"}
+                </span>
+              </Button>
+            }
+            menuActions={[
+              {
+                label: selected.contextLabel,
+                icon: ExternalLink,
+                onSelect: () => router.push(selected.contextHref),
+              },
+            ]}
+            banner={
+              <>
+                {selected.activeMeeting && (
+                  <div className="flex shrink-0 items-center gap-2 border-b border-border bg-accent px-4 py-2 text-xs font-medium text-accent-foreground">
+                    <Video aria-hidden="true" className="size-3.5" />
+                    Meeting in progress — chat is paused until it ends.
                   </div>
                 )}
-              {selected.messages.map((message) => (
-                <TransactionMessage
-                  key={message.id}
-                  message={message}
-                  messages={selected.messages}
-                  onReviewMilestone={reviewMilestone}
-                />
-              ))}
-              {messagesLoading && (
-                <div className="flex justify-center py-12">
-                  <span className="h-6 w-6 animate-spin rounded-full border-2 border-black/10 border-t-[#e7773f]" />
+                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2 text-xs">
+                  <span className="truncate text-muted-foreground">
+                    {selected.context}
+                  </span>
+                  <Link
+                    href={selected.contextHref}
+                    className="shrink-0 font-medium text-foreground underline-offset-4 hover:underline"
+                  >
+                    {selected.contextLabel}
+                  </Link>
                 </div>
+              </>
+            }
+            viewportRef={messagesContainerRef}
+            onViewportWheel={() => {
+              userScrolledMessagesRef.current = true;
+            }}
+            onViewportTouchStart={() => {
+              userScrolledMessagesRef.current = true;
+            }}
+            onViewportScroll={(event) => {
+              if (
+                userScrolledMessagesRef.current &&
+                event.currentTarget.scrollTop <= 40
+              )
+                void loadOlderMessages();
+            }}
+            footer={
+              <ChatComposer
+                value={draft}
+                onChange={(value) => {
+                  setDraft(value);
+                  socketRef.current?.emit("typing:set", {
+                    conversationId: selected.id,
+                    isTyping: Boolean(value.trim()),
+                  });
+                }}
+                onBlur={() =>
+                  socketRef.current?.emit("typing:set", {
+                    conversationId: selected.id,
+                    isTyping: false,
+                  })
+                }
+                onSubmit={() => void sendMessage()}
+                onAttach={() => setAttachmentOpen(true)}
+                disabled={Boolean(selected.activeMeeting)}
+                sending={sending}
+                placeholder={
+                  selected.activeMeeting
+                    ? "Chat is paused during the meeting…"
+                    : "Reply in this project thread…"
+                }
+              />
+            }
+          >
+            {isFetchingNextPage && <ChatSpinner />}
+            {!messagesLoading &&
+              !hasNextPage &&
+              selected.messages.length > 0 && (
+                <ChatDivider label="Project activity" />
               )}
-              {!messagesLoading && !selected.messages.length && (
-                <p className="py-12 text-center text-xs text-[#8a8682]">
-                  This project thread is ready. Send the first message.
-                </p>
-              )}
-              <div ref={messagesEndRef} />
-            </div>
-
-            <div className="shrink-0 border-t border-black/7 bg-white p-4">
-              <div className="flex items-end gap-2 rounded-xl border border-black/10 p-2">
-                <button
-                  type="button"
-                  aria-label="Attach file"
-                  onClick={() => setAttachmentOpen(true)}
-                  disabled={Boolean(selected.activeMeeting)}
-                  className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-black/4 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <Icon icon="solar:paperclip-linear" width="20" />
-                </button>
-                <textarea
-                  value={draft}
-                  onChange={(event) => {
-                    setDraft(event.target.value);
-                    socketRef.current?.emit("typing:set", {
-                      conversationId: selected.id,
-                      isTyping: Boolean(event.target.value.trim()),
-                    });
-                  }}
-                  onBlur={() =>
-                    socketRef.current?.emit("typing:set", {
-                      conversationId: selected.id,
-                      isTyping: false,
-                    })
-                  }
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" && !event.shiftKey) {
-                      event.preventDefault();
-                      void sendMessage();
-                    }
-                  }}
-                  rows={1}
-                  disabled={Boolean(selected.activeMeeting)}
-                  placeholder={
-                    selected.activeMeeting
-                      ? "Chat is paused during the meeting…"
-                      : "Reply in this project thread…"
-                  }
-                  className="min-h-10 flex-1 resize-none py-2 text-sm outline-none disabled:cursor-not-allowed disabled:text-[#9e9b97]"
-                />
-                <button
-                  type="button"
-                  onClick={() => void sendMessage()}
-                  disabled={sending || Boolean(selected.activeMeeting)}
-                  aria-label="Send message"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#272624] text-white disabled:opacity-50"
-                >
-                  <Icon icon="solar:plain-2-bold" width="18" />
-                </button>
-              </div>
-            </div>
-          </section>
+            {selected.messages.map((message) => (
+              <TransactionMessage
+                key={message.id}
+                message={message}
+                messages={selected.messages}
+                me={me}
+                other={{
+                  name: selected.person,
+                  avatarUrl: selected.avatarUrl,
+                  initials: selected.initials,
+                }}
+                onReviewMilestone={reviewMilestone}
+              />
+            ))}
+            {messagesLoading && <ChatSpinner large />}
+            {!messagesLoading && !selected.messages.length && (
+              <p className="py-12 text-center text-xs text-muted-foreground">
+                This project thread is ready. Send the first message.
+              </p>
+            )}
+            <div ref={messagesEndRef} />
+          </MessageConversation>
         ) : (
           <section className="flex min-h-0 items-center justify-center p-8 text-center">
             <div>
-              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#faece4] text-[#dd5c1b]">
+              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-lg bg-muted text-foreground">
                 <Icon icon="solar:chat-round-dots-linear" width="30" />
               </span>
               <h2 className="mt-5 font-semibold">
@@ -1116,7 +1114,7 @@ export function MessagesDashboard({
                   ? "Loading conversation..."
                   : "Conversation does not exist"}
               </h2>
-              <p className="mt-2 max-w-sm text-sm leading-6 text-[#807c78]">
+              <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
                 {inboxLoading
                   ? "Please wait while the conversation is loaded."
                   : "The conversation ID is missing or you do not have access to it."}
@@ -1159,33 +1157,33 @@ function AttachmentModal({
   onAttach: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-90 grid place-items-center bg-[#221f1d]/45 p-5 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+    <div className="fixed inset-0 z-90 grid place-items-center bg-black/50 p-5 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-lg bg-card p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#faece4] text-[#dd5c1b]">
+          <span className="flex h-11 w-11 items-center justify-center rounded-md bg-muted text-foreground">
             <Icon icon="solar:paperclip-linear" width="23" />
           </span>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close attachment modal"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-black/8"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-border"
           >
             <Icon icon="solar:close-circle-linear" width="19" />
           </button>
         </div>
         <h2 className="mt-4 text-xl font-semibold">Add an attachment</h2>
-        <p className="mt-2 text-sm leading-6 text-[#797570]">
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
           Review the file before sharing it in this project thread.
         </p>
-        <label className="mt-5 flex cursor-pointer flex-col items-center rounded-2xl border border-dashed border-black/15 bg-[#fdf9f7] px-5 py-8 text-center">
+        <label className="mt-5 flex cursor-pointer flex-col items-center rounded-lg border border-dashed border-border bg-muted px-5 py-8 text-center">
           <Icon
             icon="solar:upload-minimalistic-linear"
             width="25"
-            className="text-[#dd5c1b]"
+            className="text-foreground"
           />
           <span className="mt-2 text-sm font-semibold">Choose a file</span>
-          <span className="mt-1 text-[11px] text-[#8a8682]">
+          <span className="mt-1 text-xs text-muted-foreground">
             PDF, DOCX, PNG, JPG, or TXT · Maximum 5 MB
           </span>
           <input
@@ -1196,23 +1194,23 @@ function AttachmentModal({
           />
         </label>
         {file && (
-          <div className="mt-4 flex items-center gap-3 rounded-xl bg-[#f8efe9] p-3">
+          <div className="mt-4 flex items-center gap-3 rounded-md bg-muted p-3">
             <Icon icon="solar:file-text-linear" width="21" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold">{file.name}</p>
-              <p className="mt-0.5 text-[10px] text-[#8a8682]">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 {(file.size / 1024 / 1024).toFixed(1)} MB
               </p>
             </div>
             <Icon
               icon="solar:check-circle-bold"
               width="19"
-              className="text-[#e66e32]"
+              className="text-foreground"
             />
           </div>
         )}
         {error && (
-          <p role="alert" className="mt-3 text-xs font-medium text-[#9a5953]">
+          <p role="alert" className="mt-3 text-xs font-medium text-destructive">
             {error}
           </p>
         )}
@@ -1220,7 +1218,7 @@ function AttachmentModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-10 rounded-xl border border-black/10 px-4 text-sm font-semibold"
+            className="h-10 rounded-md border border-border px-4 text-sm font-semibold"
           >
             Cancel
           </button>
@@ -1228,7 +1226,7 @@ function AttachmentModal({
             type="button"
             onClick={onAttach}
             disabled={!file || uploading}
-            className="h-10 rounded-xl bg-[#272624] px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-35"
+            className="h-10 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-35"
           >
             {uploading ? "Uploading…" : "Attach file"}
           </button>
@@ -1241,10 +1239,14 @@ function AttachmentModal({
 function TransactionMessage({
   message,
   messages,
+  me,
+  other,
   onReviewMilestone,
 }: {
   message: ClientMessage;
   messages: ClientMessage[];
+  me: ChatPerson;
+  other: ChatPerson;
   onReviewMilestone: (
     message: Extract<ClientMessage, { kind: "milestone" }>,
     action: "APPROVE" | "REQUEST_CHANGES",
@@ -1271,109 +1273,97 @@ function TransactionMessage({
     };
   }, [reviewDialog]);
   if (message.kind === "text") {
+    const isMe = message.sender === "client";
     const repliedMessage = message.replyToId
       ? messages.find((item) => item.id === message.replyToId)
       : undefined;
     return (
-      <div
-        className={`flex ${
-          message.sender === "client" ? "justify-end" : "justify-start"
-        }`}
+      <ChatBubble
+        isMe={isMe}
+        sender={isMe ? me : other}
+        text={message.text}
+        time={message.time}
       >
-        <div
-          className={`max-w-[78%] rounded-2xl px-4 py-3 text-sm leading-6 ${
-            message.sender === "client"
-              ? "bg-[#272624] text-white"
-              : "bg-[#f7ece6]"
-          }`}
-        >
-          {repliedMessage && (
-            <div
-              className={`mb-2 rounded-lg border-l-3 px-3 py-2 ${
-                message.sender === "client"
-                  ? "border-[#d1a287] bg-white/10"
-                  : "border-[#e77840] bg-white/65"
-              }`}
-            >
-              <p
-                className={`text-[9px] font-semibold tracking-wide uppercase ${
-                  message.sender === "client"
-                    ? "text-white/65"
-                    : "text-[#dd5c1b]"
-                }`}
-              >
-                Replying to proposal
-              </p>
-              <p className="mt-0.5 truncate text-[10px] font-medium opacity-80">
-                {repliedMessage.kind === "proposal"
-                  ? repliedMessage.title
-                  : "Previous message"}
-              </p>
-            </div>
-          )}
-          <p className="whitespace-pre-wrap">{message.text}</p>
-          {message.attachment && (
-            <div
-              className={`mt-3 flex items-center gap-3 rounded-xl p-3 ${message.sender === "client" ? "bg-white/10" : "bg-white"}`}
-            >
-              <Icon icon="solar:file-text-linear" width="20" />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs font-semibold">
-                  {message.attachment.name}
-                </span>
-                <span className="block text-[9px] opacity-60">
-                  {message.attachment.size}
-                </span>
-              </span>
-              {message.attachment.url && (
-                <a
-                  href={message.attachment.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Download ${message.attachment.name}`}
-                >
-                  <Icon icon="solar:download-minimalistic-linear" width="17" />
-                </a>
-              )}
-            </div>
-          )}
-          <p
-            className={`mt-1 text-[9px] ${
-              message.sender === "client" ? "text-white/50" : "text-[#8f8b87]"
+        {repliedMessage && (
+          <div
+            className={`mb-2 rounded border-l-2 px-2 py-1 ${
+              isMe
+                ? "border-primary-foreground/40 bg-primary-foreground/10"
+                : "border-primary/30 bg-card/70"
             }`}
           >
-            {message.time}
-          </p>
-        </div>
-      </div>
+            <p className="text-xs font-semibold opacity-70">
+              Replying to proposal
+            </p>
+            <p className="truncate text-xs opacity-80">
+              {repliedMessage.kind === "proposal"
+                ? repliedMessage.title
+                : "Previous message"}
+            </p>
+          </div>
+        )}
+        {message.attachment && (
+          <div
+            className={`mb-2 flex items-center gap-2 rounded px-2 py-1.5 ${
+              isMe ? "bg-primary-foreground/10" : "bg-card"
+            }`}
+          >
+            <FileText aria-hidden="true" className="size-4 shrink-0" />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-xs font-medium">
+                {message.attachment.name}
+              </span>
+              <span className="block text-xs opacity-60">
+                {message.attachment.size}
+              </span>
+            </span>
+            {message.attachment.url && (
+              <a
+                href={message.attachment.url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Download ${message.attachment.name}`}
+              >
+                <Download aria-hidden="true" className="size-4" />
+              </a>
+            )}
+          </div>
+        )}
+      </ChatBubble>
     );
   }
 
   if (message.kind === "meeting_ended") {
     return (
-      <div className="mx-auto flex items-center gap-2 text-[10px] font-medium text-[#8f8b87]">
-        <Icon icon="solar:videocamera-record-linear" width="14" />
-        Meeting ended · {message.durationMinutes} min
-      </div>
+      <ChatEvent>
+        <span className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Video aria-hidden="true" className="size-3.5" />
+          Meeting ended · {message.durationMinutes} min
+        </span>
+      </ChatEvent>
     );
   }
 
   if (message.kind === "payment") {
     return (
-      <div className="mx-auto flex max-w-xl items-center gap-3 rounded-xl border border-[#ebd1c2] bg-[#faece4] px-4 py-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#dd5c1b]">
-          <Icon icon="solar:shield-check-linear" width="19" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold text-[#c65218]">
-            Payment {message.status.toLowerCase()}
-          </p>
-          <p className="mt-1 truncate text-[10px] text-[#746e67]">
-            {message.title}
-          </p>
+      <ChatEvent>
+        <div className="flex w-full max-w-xl items-center gap-3 rounded-lg border border-border bg-accent px-4 py-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-card">
+            <ShieldCheck aria-hidden="true" className="size-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold">
+              Payment {message.status.toLowerCase()}
+            </p>
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+              {message.title}
+            </p>
+          </div>
+          <strong className="text-sm">
+            R{message.amount.toLocaleString()}
+          </strong>
         </div>
-        <strong className="text-xs">R{message.amount.toLocaleString()}</strong>
-      </div>
+      </ChatEvent>
     );
   }
 
@@ -1381,62 +1371,62 @@ function TransactionMessage({
     proposal: {
       icon: "solar:document-text-linear",
       eyebrow: "Proposal received",
-      tone: "bg-[#f8ede6] text-[#dd5c1b]",
+      tone: "bg-muted text-foreground",
     },
     meeting: {
       icon: "solar:videocamera-record-linear",
       eyebrow: "Project meeting",
-      tone: "bg-[#e8eff4] text-[#527187]",
+      tone: "bg-muted text-muted-foreground",
     },
     contract: {
       icon: "solar:case-round-linear",
       eyebrow: "Contract offer",
-      tone: "bg-[#eeeaf5] text-[#6b5d82]",
+      tone: "bg-muted text-muted-foreground",
     },
     contract_completed: {
       icon: "solar:check-circle-bold",
       eyebrow: "Contract completed",
-      tone: "bg-[#faece4] text-[#dd5c1b]",
+      tone: "bg-muted text-foreground",
     },
     milestone: {
       icon: "solar:flag-linear",
       eyebrow: "Milestone update",
-      tone: "bg-[#f2efe3] text-[#7b7044]",
+      tone: "bg-muted text-muted-foreground",
     },
   }[message.kind];
 
   return (
     <>
     <article
-      className={`w-full rounded-2xl border border-black/8 bg-white p-5 ${
+      className={`my-4 w-full rounded-lg border border-border bg-card p-4 ${
         message.sender === "client" ? "ml-auto" : "mr-auto"
       }`}
     >
       <div className="flex items-start gap-3">
         <span
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${eventStyle.tone}`}
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${eventStyle.tone}`}
         >
           <Icon icon={eventStyle.icon} width="20" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[9px] font-semibold tracking-wide text-[#807c77] uppercase">
+            <p className="text-xs font-semibold text-muted-foreground">
               {eventStyle.eyebrow}
             </p>
-            <span className="text-[9px] text-[#9b9894]">{message.time}</span>
+            <span className="text-xs text-muted-foreground">{message.time}</span>
           </div>
           <h3 className="mt-2 text-sm font-semibold">{message.title}</h3>
 
           {message.kind === "proposal" && (
             <>
-              <p className="mt-3 text-xs leading-5 text-[#736f6a]">
+              <p className="mt-3 text-xs leading-5 text-muted-foreground">
                 {message.summary}
               </p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {message.skills.slice(0, 4).map((skill) => (
                   <span
                     key={skill}
-                    className="rounded-lg bg-[#f8eee9] px-2.5 py-1.5 text-[10px]"
+                    className="rounded-lg bg-muted px-2.5 py-1.5 text-xs"
                   >
                     {skill}
                   </span>
@@ -1452,7 +1442,7 @@ function TransactionMessage({
 
           {message.kind === "meeting" &&
             (message.ended ? (
-              <p className="mt-3 border-t border-black/6 pt-3 text-[10px] font-semibold text-[#8f8b87]">
+              <p className="mt-3 border-t border-border pt-3 text-xs font-semibold text-muted-foreground">
                 Meeting ended
               </p>
             ) : (
@@ -1466,21 +1456,21 @@ function TransactionMessage({
 
           {message.kind === "contract" && (
             <>
-              <div className="mt-3 rounded-xl bg-[#f7f5fa] p-3">
-                <p className="text-[9px] font-medium text-[#81758e]">
+              <div className="mt-3 rounded-md bg-muted p-3">
+                <p className="text-xs font-medium text-muted-foreground">
                   First milestone funded
                 </p>
-                <p className="mt-1 text-lg font-semibold text-[#29252d]">
+                <p className="mt-1 text-lg font-semibold text-foreground">
                   R{message.amount.toLocaleString()}
                 </p>
               </div>
               <div
-                className={`mt-4 flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-[10px] font-semibold ${
+                className={`mt-4 flex items-center justify-between gap-3 rounded-md px-3 py-3 text-xs font-semibold ${
                   message.status === "Completed"
-                    ? "bg-[#faece4] text-[#dd5c1b]"
+                    ? "bg-muted text-foreground"
                     : message.status === "Active"
-                      ? "bg-[#faece4] text-[#dd5c1b]"
-                      : "bg-[#faf5e8] text-[#80672f]"
+                      ? "bg-muted text-foreground"
+                      : "bg-muted text-muted-foreground"
                 }`}
               >
                 <span className="flex items-center gap-2">
@@ -1509,16 +1499,16 @@ function TransactionMessage({
 
           {message.kind === "contract_completed" && (
             <>
-              <div className="mt-3 rounded-xl border border-[#f1d3c1] bg-[#faece4]/70 p-4">
-                <p className="flex items-center gap-2 text-xs font-semibold text-[#c65218]">
+              <div className="mt-3 rounded-md border border-border bg-muted p-4">
+                <p className="flex items-center gap-2 text-xs font-semibold text-foreground">
                   <Icon
                     icon="solar:check-circle-bold"
                     width="18"
-                    className="text-[#dd5c1b]"
+                    className="text-foreground"
                   />
                   The contract “{message.title}” was completed.
                 </p>
-                <p className="mt-1.5 text-xs leading-5 text-[#69625c]">
+                <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
                   This contract has been completed. Feedback has been recorded and all remaining payments have been settled.
                 </p>
               </div>
@@ -1532,8 +1522,8 @@ function TransactionMessage({
 
           {message.kind === "milestone" && (
             <>
-              <div className="mt-3 rounded-xl bg-[#faf3ee] p-4">
-                <p className="flex items-center gap-2 text-[10px] font-semibold text-[#dd5c1b]">
+              <div className="mt-3 rounded-md bg-muted p-4">
+                <p className="flex items-center gap-2 text-xs font-semibold text-foreground">
                   <Icon
                     icon={
                       message.status === "Added"
@@ -1551,7 +1541,7 @@ function TransactionMessage({
                       : "Work submitted for review"}
                 </p>
                 {message.submissionMessage && (
-                  <p className="mt-2 text-xs leading-5 text-[#706c67]">
+                  <p className="mt-2 text-xs leading-5 text-muted-foreground">
                     {message.submissionMessage}
                   </p>
                 )}
@@ -1560,20 +1550,20 @@ function TransactionMessage({
                     href={message.submissionDeliveryLink}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-3 inline-flex items-center gap-1 text-[10px] font-semibold text-[#dd5c1b] underline"
+                    className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-foreground underline"
                   >
                     Open deliverable
                     <Icon icon="solar:arrow-right-up-linear" width="12" />
                   </a>
                 )}
                 {message.status === "Added" && message.dueDate && (
-                  <p className="mt-2 text-[10px] text-[#706c67]">
+                  <p className="mt-2 text-xs text-muted-foreground">
                     Due {message.dueDate}
                   </p>
                 )}
               </div>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-black/6 pt-4">
-                <span className="text-[10px] font-semibold text-[#7b7772]">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                <span className="text-xs font-semibold text-muted-foreground">
                   R{message.amount.toLocaleString()} · {message.status}
                 </span>
                 {message.status === "Submitted" && (
@@ -1582,7 +1572,7 @@ function TransactionMessage({
                       type="button"
                       disabled={Boolean(reviewing)}
                       onClick={() => setReviewDialog("REQUEST_CHANGES")}
-                      className="h-9 rounded-lg border border-black/10 px-3 text-[10px] font-semibold disabled:opacity-50"
+                      className="h-9 rounded-lg border border-border px-3 text-xs font-semibold disabled:opacity-50"
                     >
                       {reviewing === "REQUEST_CHANGES"
                         ? "Requesting…"
@@ -1592,7 +1582,7 @@ function TransactionMessage({
                       type="button"
                       disabled={Boolean(reviewing)}
                       onClick={() => setReviewDialog("APPROVE")}
-                      className="h-9 rounded-lg bg-[#272624] px-3 text-[10px] font-semibold text-white disabled:opacity-50"
+                      className="h-9 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground disabled:opacity-50"
                     >
                       {reviewing === "APPROVE" ? "Accepting…" : "Accept work"}
                     </button>
@@ -1612,13 +1602,13 @@ function TransactionMessage({
             setReviewDialog(null);
         }}
       >
-        <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+        <div className="w-full max-w-md rounded-lg bg-card p-6 shadow-2xl">
           <h3 className="text-lg font-semibold">
             {reviewDialog === "APPROVE"
               ? "Accept submitted work?"
               : "Request modifications"}
           </h3>
-          <p className="mt-2 text-sm leading-6 text-[#77736f]">
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
             {reviewDialog === "APPROVE"
               ? "Confirming approves this milestone. TradeSafe releases the escrowed amount to the pro within 1 day."
               : "Tell the pro exactly what needs to be changed."}
@@ -1629,11 +1619,11 @@ function TransactionMessage({
               value={modificationMessage}
               onChange={(event) => setModificationMessage(event.target.value)}
               placeholder="Describe the required modifications..."
-              className="mt-4 min-h-32 w-full resize-none rounded-xl border border-black/10 p-3 text-sm outline-none focus:border-[#e7773f]"
+              className="mt-4 min-h-32 w-full resize-none rounded-md border border-border p-3 text-sm outline-none focus:border-border"
             />
           )}
           {reviewError && (
-            <p className="mt-4 rounded-xl bg-[#fff0ee] px-4 py-3 text-xs font-medium text-[#9a4d45]" role="alert">
+            <p className="mt-4 rounded-md bg-muted px-4 py-3 text-xs font-medium text-muted-foreground" role="alert">
               {reviewError}
             </p>
           )}
@@ -1645,7 +1635,7 @@ function TransactionMessage({
                 setReviewDialog(null);
                 setReviewError("");
               }}
-              className="h-10 rounded-xl border border-black/10 px-4 text-xs font-semibold disabled:opacity-50"
+              className="h-10 rounded-md border border-border px-4 text-xs font-semibold disabled:opacity-50"
             >
               Cancel
             </button>
@@ -1678,7 +1668,7 @@ function TransactionMessage({
                   )
                   .finally(() => setReviewing(null));
               }}
-              className="h-10 rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-10 rounded-md bg-primary px-4 text-xs font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
             >
               {reviewing
                 ? "Processing…"
@@ -1706,15 +1696,15 @@ function EventFooter({
   external?: boolean;
 }) {
   return (
-    <div className="mt-3 flex items-center justify-between gap-3 border-t border-black/6 pt-3">
-      <span className="truncate text-[9px] font-medium text-[#7b7772]">
+    <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
+      <span className="truncate text-xs font-medium text-muted-foreground">
         {detail}
       </span>
       <a
         href={href}
         target={external ? "_blank" : undefined}
         rel={external ? "noreferrer" : undefined}
-        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#272624] px-3 text-[9px] font-semibold text-white"
+        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground"
       >
         {action}
         <Icon icon="solar:arrow-right-up-linear" width="12" />

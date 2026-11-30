@@ -85,7 +85,7 @@ const buildJobData = (body: Record<string, any>) => {
   );
 
   if (total_budget < 5 || total_budget > 1_000_000) {
-    throw new ApiError(400, "Total budget must be between $5 and $1,000,000.");
+    throw new ApiError(400, "Total budget must be between R5 and R1,000,000.");
   }
 
   const attachments = Array.isArray(body.attachments)

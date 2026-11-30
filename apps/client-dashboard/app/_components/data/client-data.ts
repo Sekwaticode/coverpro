@@ -82,7 +82,7 @@ export type ClientContract = {
   talent: string;
   initials: string;
   accountType: "Freelancer" | "Agency";
-  status: "Active" | "Awaiting approval" | "Completed";
+  status: "Active" | "Awaiting approval" | "Completed" | "Cancelled";
   started: string;
   totalBudget: number;
   paid: number;
@@ -91,12 +91,20 @@ export type ClientContract = {
   nextDeadline: string;
   description: string;
   reviewedByCurrentUser?: boolean;
+  /** Paid through TradeSafe escrow (refunds are automatic when cancelled). */
+  escrowEnabled?: boolean;
+  /** Booked service: fixed milestone plan, no "Add milestone". */
+  isBooking?: boolean;
+  /** Not yet released to the pro (what a cancellation refunds). */
+  refundable: number;
+  cancellation?: { reason: string | null; by: string | null; at: string | null } | null;
+  cancellationRequest?: { id: string; reason: string; createdAt: string } | null;
   milestones: {
     id: number | string;
     title: string;
     amount: number;
     due: string;
-    status: "Paid" | "In progress" | "Upcoming" | "Submitted";
+    status: "Paid" | "In progress" | "Upcoming" | "Submitted" | "Cancelled";
     submissionComment?: string;
     clientRequirements?: string;
   }[];

@@ -311,7 +311,7 @@ export const createAdditionalMilestone: RequestHandler = asyncHandler(
       throw new ApiError(400, "Milestone title must be 3–120 characters.");
     }
     if (!Number.isFinite(amount) || amount < 10) {
-      throw new ApiError(400, "Milestone amount must be at least $10.");
+      throw new ApiError(400, "Milestone amount must be at least R10.");
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || Number.isNaN(Date.parse(dueDate))) {
       throw new ApiError(400, "Milestone due date is invalid.");

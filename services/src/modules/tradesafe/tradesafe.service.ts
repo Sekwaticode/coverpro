@@ -14,6 +14,7 @@ import {
   createContractFromTradeSafe,
   reviewContractMilestone,
 } from "../contracts/contracts.service.js";
+import { cancelContract } from "../contracts/cancellation.service.js";
 import type { TradeSafeTransaction } from "./tradesafe.api.js";
 
 export { getTradeSafeTransaction } from "./tradesafe.api.js";
@@ -207,6 +208,26 @@ const notifyEscrowProblems = async (transaction: TradeSafeTransaction, contractI
     transaction.allocations.some((allocation) => allocation.state === "DISPUTED");
   const refunded = REFUND_STATES.has(transaction.state);
   if (!disputed && !refunded) return;
+
+  if (refunded) {
+    const [contract] = (await db
+      .select({ status: contracts.status })
+      .from(contracts)
+      .where(eq(contracts.id, contractId))
+      .limit(1)) as { status: string }[];
+    // Cancelled from CoverPro: both sides were already told.
+    if (!contract || contract.status === "CANCELLED") return;
+    // Cancelled on TradeSafe's side (e.g. by TradeSafe admin): mirror it, which
+    // also notifies both sides. A completed contract just gets the notice below.
+    if (contract.status === "ACTIVE" || contract.status === "PENDING") {
+      await cancelContract(contractId, {
+        by: "TRADESAFE",
+        actorId: null,
+        reason: `TradeSafe marked the escrow ${transaction.state.toLowerCase().replace(/_/g, " ")}`,
+      });
+      return;
+    }
+  }
 
   const [milestone] = await loadContractMilestones(contractId);
   if (!milestone) return;

@@ -1,4 +1,11 @@
 import { Router } from "express";
+import {
+  acceptCancellationHandler,
+  cancelContractHandler,
+  declineCancellationHandler,
+  requestCancellationHandler,
+  withdrawCancellationHandler,
+} from "./cancellation.controller.js";
 import { isAuthenticated } from "../../middleware/auth.middleware.js";
 import {
   contractWebhook,
@@ -45,3 +52,9 @@ contractsRouter.post(
   createAdditionalMilestone,
 );
 contractsRouter.post("/:contractId/finish", isAuthenticated, finishContract);
+// Cancellation: the pro cancels directly; the client requests and the pro responds.
+contractsRouter.post("/:contractId/cancel", isAuthenticated, cancelContractHandler);
+contractsRouter.post("/:contractId/cancellation-requests", isAuthenticated, requestCancellationHandler);
+contractsRouter.post("/:contractId/cancellation-requests/:requestId/accept", isAuthenticated, acceptCancellationHandler);
+contractsRouter.post("/:contractId/cancellation-requests/:requestId/decline", isAuthenticated, declineCancellationHandler);
+contractsRouter.post("/:contractId/cancellation-requests/:requestId/withdraw", isAuthenticated, withdrawCancellationHandler);

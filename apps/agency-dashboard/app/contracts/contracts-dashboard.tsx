@@ -17,7 +17,11 @@ type ApiContract = {
   title: string;
   description: string;
   totalAmount: number;
-  status: "PENDING" | "ACTIVE" | "COMPLETED";
+  status: "PENDING" | "ACTIVE" | "COMPLETED" | "CANCELLED";
+  escrow?: boolean;
+  cancelledAt?: string | null;
+  cancellationReason?: string | null;
+  cancellationRequest?: { id: string; reason: string; createdAt: string } | null;
   startedAt: string | null;
   createdAt: string;
   conversationId: string | null;
@@ -29,7 +33,7 @@ type ApiContract = {
     title: string;
     amount: number;
     dueDate: string;
-    status: "PENDING" | "ACTIVE" | "COMPLETED";
+    status: "PENDING" | "ACTIVE" | "COMPLETED" | "CANCELLED";
     fundedAt: string | null;
     paymentRequestedAt: string | null;
   }>;
@@ -78,7 +82,9 @@ const mapContract = (contract: ApiContract): AgencyContract => {
           ? activeMilestone?.paymentRequestedAt
             ? "Awaiting feedback"
             : "Active"
-          : "Completed",
+          : contract.status === "CANCELLED"
+            ? "Cancelled"
+            : "Completed",
     started: formatDate(contract.startedAt ?? contract.createdAt),
     totalBudget: money(contract.totalAmount),
     earned: money(earned),
@@ -98,12 +104,30 @@ const mapContract = (contract: ApiContract): AgencyContract => {
       status:
         milestone.status === "COMPLETED"
           ? "Paid"
-          : milestone.status === "ACTIVE" || milestone.fundedAt
+          : milestone.status === "CANCELLED"
+            ? "Cancelled"
+            : milestone.status === "ACTIVE" || milestone.fundedAt
             ? "In progress"
             : "Upcoming",
       paymentRequestedAt: milestone.paymentRequestedAt,
     })),
     reviewedByCurrentUser: contract.reviewedByCurrentUser,
+    cancellationInfo: {
+      contractId: contract.id,
+      apiStatus: contract.status,
+      refundable: contract.milestones
+        .filter((milestone) => milestone.status !== "COMPLETED")
+        .reduce((total, milestone) => total + milestone.amount, 0),
+      escrowEnabled: contract.escrow ?? false,
+      cancellation:
+        contract.status === "CANCELLED"
+          ? {
+              reason: contract.cancellationReason ?? null,
+              at: contract.cancelledAt ? formatDate(contract.cancelledAt) : null,
+            }
+          : null,
+      cancellationRequest: contract.cancellationRequest ?? null,
+    },
   };
 };
 
@@ -140,6 +164,11 @@ export function ContractsDashboard() {
     },
   });
   const contracts = useMemo(() => data.map(mapContract), [data]);
+  useEffect(() => {
+    setSelected((current) =>
+      current ? (contracts.find(({ id }) => id === current.id) ?? current) : current,
+    );
+  }, [contracts]);
 
   useEffect(() => {
     if (deepLinkHandledRef.current || !deepLinkContractId) return;
@@ -391,6 +420,9 @@ export function ContractsDashboard() {
         <ContractDrawer
           contract={selected}
           onClose={() => setSelected(null)}
+          onChanged={() =>
+            queryClient.invalidateQueries({ queryKey: ["agency-contracts"] })
+          }
           onSubmit={() => {
             setSubmitTarget(selected);
             setSelected(null);

@@ -1,7 +1,25 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  Download,
+  ExternalLink,
+  FileText,
+  Video,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import MessageConversation, {
+  ChatBubble,
+  ChatComposer,
+  ChatDivider,
+  ChatEvent,
+  ChatSpinner,
+  StatusBadge,
+  type ChatPerson,
+} from "@/components/ui/messaging-conversation";
 import { Icon } from "../ui/icon";
 import type { AgencyChatMessage, AgencyConversation } from "./types";
 
@@ -42,12 +60,20 @@ export function ConversationPanel({
   creatingMeeting: boolean;
   meetingError: string;
 }) {
+  const router = useRouter();
   const [message, setMessage] = useState("");
   const [attachmentOpen, setAttachmentOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const userScrolledRef = useRef(false);
   const loadingOlderRef = useRef(false);
+
+  const me: ChatPerson = { name: agencyName };
+  const other: ChatPerson = {
+    name: conversation.client,
+    avatarUrl: conversation.avatarUrl,
+    initials: conversation.initials,
+  };
 
   useEffect(() => {
     userScrolledRef.current = false;
@@ -79,191 +105,150 @@ export function ConversationPanel({
   };
 
   return (
-    <section className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-black/8 bg-white">
-      <header className="flex items-center gap-3 border-b border-black/7 px-4 py-3.5 sm:px-5">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Back to inbox"
-          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full hover:bg-black/4 lg:hidden"
-        >
-          <span className="text-lg">←</span>
-        </button>
-        <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#cc5519] text-xs font-semibold text-white">
-          {conversation.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={conversation.avatarUrl}
-              alt=""
-              className="h-10 w-10 rounded-full object-cover"
-            />
+    <>
+      <MessageConversation
+        className="min-w-0"
+        participant={other}
+        leading={
+          <Button
+            aria-label="Back to inbox"
+            className="size-9 lg:hidden"
+            onClick={onBack}
+            size="icon"
+            type="button"
+            variant="ghost"
+          >
+            <ArrowLeft aria-hidden="true" className="size-4" />
+          </Button>
+        }
+        subtitle={
+          otherPartyTyping ? (
+            "Typing…"
           ) : (
-            conversation.initials
-          )}
-          {conversation.online && (
-            <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-white bg-[#e77840]" />
-          )}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-semibold">
-            {conversation.client}
-          </h2>
-          <p className="truncate text-[11px] text-[#7d7975]">
-            {otherPartyTyping
-              ? "Typing…"
-              : conversation.online
-                ? "Online"
-                : "Offline"}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onCreateMeeting}
-          disabled={creatingMeeting}
-          className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-3 text-xs font-semibold hover:bg-black/3 disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 ${
-            conversation.activeMeeting
-              ? "border-[#d1a084] bg-[#fbe9de] text-[#cc5519]"
-              : "border-black/9"
-          }`}
-        >
-          <Icon name="video" size={18} />
-          <span className="hidden sm:inline">
-            {creatingMeeting
-              ? "Starting…"
-              : conversation.activeMeeting
-                ? "Join meeting"
-                : "Create meeting"}
-          </span>
-        </button>
-      </header>
-
-      {meetingError && (
-        <div className="flex shrink-0 items-center gap-2 border-b border-black/7 bg-[#fdf1f0] px-5 py-2.5 text-xs font-medium text-[#a34a3f]">
-          {meetingError}
-        </div>
-      )}
-
-      {conversation.activeMeeting && (
-        <div className="flex shrink-0 items-center gap-2 border-b border-black/7 bg-[#fcf1ea] px-5 py-2.5 text-xs font-medium text-[#dd5c1b]">
-          <Icon name="video" size={15} />
-          Meeting in progress — chat is paused until it ends.
-        </div>
-      )}
-
-      <div className="flex items-center justify-between border-b border-black/6 bg-[#fdf9f7] px-5 py-2.5 text-[11px]">
-        <span className="min-w-0 truncate text-[#787470]">
-          {conversation.contextTitle}
-        </span>
-        <Link
-          href={conversation.contextHref}
-          className="ml-3 shrink-0 font-semibold text-[#dd5c1b] hover:underline"
-        >
-          {conversation.contextLabel}
-        </Link>
-      </div>
-
-      <div
-        ref={messagesContainerRef}
-        onWheel={() => {
+            <>
+              <StatusBadge
+                status={conversation.online ? "online" : "offline"}
+              />{" "}
+              {conversation.online ? "online" : "offline"}
+            </>
+          )
+        }
+        headerActions={
+          <Button
+            className={
+              conversation.activeMeeting
+                ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
+                : "border-muted-foreground/30"
+            }
+            disabled={creatingMeeting}
+            onClick={onCreateMeeting}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            <Video aria-hidden="true" className="size-4" />
+            <span className="hidden sm:inline">
+              {creatingMeeting
+                ? "Starting…"
+                : conversation.activeMeeting
+                  ? "Join meeting"
+                  : "Create meeting"}
+            </span>
+          </Button>
+        }
+        menuActions={[
+          {
+            label: conversation.contextLabel,
+            icon: ExternalLink,
+            onSelect: () => router.push(conversation.contextHref),
+          },
+        ]}
+        banner={
+          <>
+            {meetingError && (
+              <div className="shrink-0 border-b border-border bg-destructive/10 px-4 py-2 text-xs font-medium text-destructive">
+                {meetingError}
+              </div>
+            )}
+            {conversation.activeMeeting && (
+              <div className="flex shrink-0 items-center gap-2 border-b border-border bg-accent px-4 py-2 text-xs font-medium text-accent-foreground">
+                <Video aria-hidden="true" className="size-3.5" />
+                Meeting in progress — chat is paused until it ends.
+              </div>
+            )}
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2 text-xs">
+              <span className="min-w-0 truncate text-muted-foreground">
+                {conversation.contextTitle}
+              </span>
+              <Link
+                href={conversation.contextHref}
+                className="shrink-0 font-medium text-foreground underline-offset-4 hover:underline"
+              >
+                {conversation.contextLabel}
+              </Link>
+            </div>
+          </>
+        }
+        viewportRef={messagesContainerRef}
+        onViewportWheel={() => {
           userScrolledRef.current = true;
         }}
-        onTouchStart={() => {
+        onViewportTouchStart={() => {
           userScrolledRef.current = true;
         }}
-        onScroll={(event) => {
+        onViewportScroll={(event) => {
           if (userScrolledRef.current && event.currentTarget.scrollTop <= 40) {
             void loadOlder();
           }
         }}
-        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto p-4 sm:p-6"
-      >
-        {loadingMore && (
-          <div className="flex justify-center pb-3">
-            <span className="h-5 w-5 animate-spin rounded-full border-2 border-black/10 border-t-[#e7773f]" />
-          </div>
-        )}
-        {messagesLoading ? (
-          <div className="flex flex-1 items-center justify-center">
-            <span className="h-6 w-6 animate-spin rounded-full border-2 border-black/10 border-t-[#e7773f]" />
-          </div>
-        ) : conversation.messages.length === 0 ? (
-          <p className="flex flex-1 items-center justify-center text-center text-xs text-[#8a8682]">
-            This conversation is ready. Send the first message.
-          </p>
-        ) : (
-          <>
-            <div className="mb-5 flex items-center gap-3">
-              <span className="h-px flex-1 bg-black/7" />
-              <span className="text-[10px] font-medium text-[#9d9a96]">
-                Conversation
-              </span>
-              <span className="h-px flex-1 bg-black/7" />
-            </div>
-            <div className="grid min-w-0 gap-4">
-              {conversation.messages.map((item) => (
-                <TransactionMessage
-                  key={item.id}
-                  message={item}
-                  messages={conversation.messages}
-                  onAcceptOffer={onAcceptOffer}
-                  accepting={
-                    item.kind === "contract" &&
-                    acceptingContractId === item.contractId
-                  }
-                />
-              ))}
-            </div>
-          </>
-        )}
-        <div ref={messagesEndRef} />
-      </div>
-
-      <footer className="border-t border-black/7 p-3 sm:p-4">
-        <div className="flex items-end gap-2 rounded-2xl border border-black/9 bg-[#fdfaf9] p-2">
-          <button
-            type="button"
-            aria-label="Attach a file"
-            onClick={() => setAttachmentOpen(true)}
-            disabled={Boolean(conversation.activeMeeting)}
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#6e6a66] hover:bg-black/4 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Icon name="paperclip" size={20} />
-          </button>
-          <textarea
+        footer={
+          <ChatComposer
             value={message}
-            onChange={(event) => {
-              setMessage(event.target.value);
-              onTyping(Boolean(event.target.value.trim()));
+            onChange={(value) => {
+              setMessage(value);
+              onTyping(Boolean(value.trim()));
             }}
             onBlur={() => onTyping(false)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault();
-                submit();
-              }
-            }}
-            rows={1}
+            onSubmit={submit}
+            onAttach={() => setAttachmentOpen(true)}
             disabled={Boolean(conversation.activeMeeting)}
+            sending={sending || !message.trim()}
             placeholder={
               conversation.activeMeeting
                 ? "Chat is paused during the meeting…"
                 : `Write as ${agencyName}…`
             }
-            className="max-h-32 min-h-9 flex-1 resize-none bg-transparent px-1 py-2 text-sm outline-none disabled:cursor-not-allowed disabled:text-[#9e9b97]"
           />
-          <button
-            type="button"
-            onClick={submit}
-            disabled={
-              !message.trim() || sending || Boolean(conversation.activeMeeting)
-            }
-            aria-label="Send message"
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#272624] text-white disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            <Icon name="send" size={18} />
-          </button>
-        </div>
-      </footer>
+        }
+      >
+        {loadingMore && <ChatSpinner />}
+        {messagesLoading ? (
+          <ChatSpinner large />
+        ) : conversation.messages.length === 0 ? (
+          <p className="py-12 text-center text-xs text-muted-foreground">
+            This conversation is ready. Send the first message.
+          </p>
+        ) : (
+          <>
+            <ChatDivider label="Conversation" />
+            {conversation.messages.map((item) => (
+              <TransactionMessage
+                key={item.id}
+                message={item}
+                messages={conversation.messages}
+                me={me}
+                other={other}
+                onAcceptOffer={onAcceptOffer}
+                accepting={
+                  item.kind === "contract" &&
+                  acceptingContractId === item.contractId
+                }
+              />
+            ))}
+          </>
+        )}
+        <div ref={messagesEndRef} />
+      </MessageConversation>
 
       {attachmentOpen && (
         <AttachmentModal
@@ -275,115 +260,94 @@ export function ConversationPanel({
           }}
         />
       )}
-    </section>
+    </>
   );
 }
 
 function TransactionMessage({
   message,
   messages,
+  me,
+  other,
   onAcceptOffer,
   accepting,
 }: {
   message: AgencyChatMessage;
   messages: AgencyChatMessage[];
+  me: ChatPerson;
+  other: ChatPerson;
   onAcceptOffer: (contractId: string) => void;
   accepting: boolean;
 }) {
   if (message.kind === "text") {
+    const isMe = message.sender === "agency";
     const repliedMessage = message.replyToId
       ? messages.find((item) => item.id === message.replyToId)
       : undefined;
     return (
-      <div
-        className={`flex min-w-0 ${
-          message.sender === "agency" ? "justify-end" : "justify-start"
-        }`}
+      <ChatBubble
+        isMe={isMe}
+        sender={isMe ? me : other}
+        text={message.text}
+        time={message.time}
       >
-        <div
-          className="max-w-[82%] sm:max-w-[70%]"
-          style={{ maxWidth: "min(82%, 640px)" }}
-        >
+        {repliedMessage && (
           <div
-            className={`rounded-2xl px-4 py-3 text-sm leading-6 ${
-              message.sender === "agency"
-                ? "rounded-br-md bg-[#272624] text-white"
-                : "rounded-bl-md bg-[#f7ede7] text-[#383633]"
+            className={`mb-2 rounded border-l-2 px-2 py-1 ${
+              isMe
+                ? "border-primary-foreground/40 bg-primary-foreground/10"
+                : "border-primary/30 bg-card/70"
             }`}
           >
-            {repliedMessage && (
-              <div
-                className={`mb-2 rounded-lg border-l-3 px-3 py-2 ${
-                  message.sender === "agency"
-                    ? "border-[#d1a287] bg-white/10"
-                    : "border-[#e77840] bg-white/65"
-                }`}
-              >
-                <p
-                  className={`text-[9px] font-semibold tracking-wide uppercase ${
-                    message.sender === "agency"
-                      ? "text-white/65"
-                      : "text-[#dd5c1b]"
-                  }`}
-                >
-                  Replying to
-                </p>
-                <p className="mt-0.5 truncate text-[10px] font-medium opacity-80">
-                  {repliedMessage.kind === "text"
-                    ? repliedMessage.text
-                    : "Previous message"}
-                </p>
-              </div>
-            )}
-            <p className="whitespace-pre-wrap wrap-break-word">
-              {message.text}
+            <p className="text-[10px] font-semibold uppercase tracking-wide opacity-70">
+              Replying to
             </p>
-            {message.attachment && (
-              <div
-                className={`mt-3 flex items-center gap-3 rounded-xl p-3 ${
-                  message.sender === "agency" ? "bg-white/10" : "bg-white"
-                }`}
+            <p className="truncate text-xs opacity-80">
+              {repliedMessage.kind === "text"
+                ? repliedMessage.text
+                : "Previous message"}
+            </p>
+          </div>
+        )}
+        {message.attachment && (
+          <div
+            className={`mb-2 flex items-center gap-2 rounded px-2 py-1.5 ${
+              isMe ? "bg-primary-foreground/10" : "bg-card"
+            }`}
+          >
+            <FileText aria-hidden="true" className="size-4 shrink-0" />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-xs font-medium">
+                {message.attachment.name}
+              </span>
+              <span className="block text-[10px] opacity-60">
+                {message.attachment.size}
+              </span>
+            </span>
+            {message.attachment.url && (
+              <a
+                href={message.attachment.url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Download ${message.attachment.name}`}
               >
-                <Icon name="proposal" size={20} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xs font-semibold">
-                    {message.attachment.name}
-                  </span>
-                  <span className="block text-[10px] opacity-60">
-                    {message.attachment.size}
-                  </span>
-                </span>
-                {message.attachment.url && (
-                  <a
-                    href={message.attachment.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Download ${message.attachment.name}`}
-                  >
-                    <Icon name="download" size={17} />
-                  </a>
-                )}
-              </div>
+                <Download aria-hidden="true" className="size-4" />
+              </a>
             )}
           </div>
-          <p
-            className={`mt-1 text-[10px] text-[#9e9b97] ${
-              message.sender === "agency" ? "text-right" : "text-left"
-            }`}
-          >
-            {message.time}
-          </p>
-        </div>
-      </div>
+        )}
+      </ChatBubble>
     );
   }
 
   if (message.kind === "meeting_ended") {
     return (
-      <div className="mx-auto flex items-center gap-2 text-[10px] font-medium text-[#8f8b87]">
-        <Icon name="video" size={14} />
-        Meeting ended · {message.durationMinutes} min
-      </div>
+      <ChatEvent>
+        <span className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Video aria-hidden="true" className="size-3.5" />
+          Meeting ended · {message.durationMinutes} min
+        </span>
+      </ChatEvent>
     );
   }
 
@@ -391,67 +355,67 @@ function TransactionMessage({
     contract: {
       icon: "contract" as const,
       eyebrow: "Contract offer",
-      tone: "bg-[#eeeaf5] text-[#6b5d82]",
+      tone: "bg-muted text-muted-foreground",
     },
     meeting: {
       icon: "video" as const,
       eyebrow: "Project meeting",
-      tone: "bg-[#e8eff4] text-[#527187]",
+      tone: "bg-muted text-muted-foreground",
     },
     contract_completed: {
       icon: "check-circle" as const,
       eyebrow: "Contract completed",
-      tone: "bg-[#faece4] text-[#dd5c1b]",
+      tone: "bg-muted text-foreground",
     },
     milestone: {
       icon: "flag" as const,
       eyebrow: "Milestone update",
-      tone: "bg-[#f2efe3] text-[#7b7044]",
+      tone: "bg-muted text-muted-foreground",
     },
   }[message.kind];
 
   return (
     <article
-      className={`w-full min-w-0 rounded-2xl border border-black/8 bg-white p-5 ${
+      className={`my-4 w-full min-w-0 rounded-lg border border-border bg-card p-4 ${
         message.sender === "agency" ? "ml-auto" : "mr-auto"
       }`}
     >
       <div className="flex items-start gap-3">
         <span
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${eventStyle.tone}`}
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${eventStyle.tone}`}
         >
           <Icon name={eventStyle.icon} size={20} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[9px] font-semibold tracking-wide text-[#807c77] uppercase">
+            <p className="text-xs font-semibold text-muted-foreground">
               {eventStyle.eyebrow}
             </p>
-            <span className="text-[9px] text-[#9b9894]">{message.time}</span>
+            <span className="text-xs text-muted-foreground">{message.time}</span>
           </div>
           <h3 className="mt-2 text-sm font-semibold">{message.title}</h3>
 
           {message.kind === "contract" && (
             <>
-              <div className="mt-3 rounded-xl bg-[#f7f5fa] p-3">
-                <p className="text-[9px] font-medium text-[#81758e]">
+              <div className="mt-3 rounded-md bg-muted p-3">
+                <p className="text-xs font-medium text-muted-foreground">
                   First milestone funded
                 </p>
-                <p className="mt-1 text-lg font-semibold text-[#29252d]">
+                <p className="mt-1 text-lg font-semibold text-foreground">
                   R{message.amount.toLocaleString()}
                 </p>
               </div>
               {message.status === "Awaiting acceptance" ? (
                 <>
-                  <p className="mt-3 text-[10px] leading-5 text-[#7a7672]">
+                  <p className="mt-3 text-xs leading-5 text-muted-foreground">
                     Review the offer carefully. The contract becomes active
                     after you accept it.
                   </p>
-                  <div className="mt-4 flex justify-end gap-2 border-t border-black/6 pt-4">
+                  <div className="mt-4 flex justify-end gap-2 border-t border-border pt-4">
                     <button
                       type="button"
                       disabled={accepting}
-                      className="h-9 cursor-pointer rounded-lg border border-black/10 px-4 text-[10px] font-semibold text-[#6b6864] disabled:cursor-not-allowed disabled:opacity-45"
+                      className="h-9 cursor-pointer rounded-lg border border-border px-4 text-xs font-semibold text-muted-foreground disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       Decline
                     </button>
@@ -459,14 +423,14 @@ function TransactionMessage({
                       type="button"
                       onClick={() => onAcceptOffer(message.contractId)}
                       disabled={!message.contractId || accepting}
-                      className="h-9 cursor-pointer rounded-lg bg-[#272624] px-4 text-[10px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-55"
+                      className="h-9 cursor-pointer rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-55"
                     >
                       {accepting ? "Accepting…" : "Accept offer"}
                     </button>
                   </div>
                 </>
               ) : (
-                <p className="mt-3 border-t border-black/6 pt-3 text-[10px] font-semibold text-[#dd5c1b]">
+                <p className="mt-3 border-t border-border pt-3 text-xs font-semibold text-foreground">
                   {message.status === "Active"
                     ? "Contract accepted · The contract is active"
                     : message.status === "Completed"
@@ -479,16 +443,16 @@ function TransactionMessage({
 
           {message.kind === "contract_completed" && (
             <>
-              <div className="mt-3 rounded-xl border border-[#f1d3c1] bg-[#faece4]/70 p-4">
-                <p className="flex items-center gap-2 text-xs font-semibold text-[#c65218]">
+              <div className="mt-3 rounded-md border border-border bg-muted p-4">
+                <p className="flex items-center gap-2 text-xs font-semibold text-foreground">
                   <Icon
                     name="check-circle"
                     size={18}
-                    className="text-[#dd5c1b]"
+                    className="text-foreground"
                   />
                   The contract “{message.title}” was completed.
                 </p>
-                <p className="mt-1.5 text-xs leading-5 text-[#69625c]">
+                <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
                   This contract has been completed. Feedback has been
                   recorded and all remaining payments have been settled.
                 </p>
@@ -503,7 +467,7 @@ function TransactionMessage({
 
           {message.kind === "meeting" &&
             (message.ended ? (
-              <p className="mt-3 border-t border-black/6 pt-3 text-[10px] font-semibold text-[#8f8b87]">
+              <p className="mt-3 border-t border-border pt-3 text-xs font-semibold text-muted-foreground">
                 Meeting ended
               </p>
             ) : (
@@ -517,12 +481,12 @@ function TransactionMessage({
           {message.kind === "milestone" && (
             <>
               <div
-                className={`mt-3 rounded-xl p-4 ${
+                className={`mt-3 rounded-md p-4 ${
                   message.status === "Approved" || message.status === "Funded"
-                    ? "bg-[#faece4]"
+                    ? "bg-muted"
                     : message.status === "Changes requested"
-                      ? "bg-[#faf5e8]"
-                      : "bg-[#faf3ee]"
+                      ? "bg-muted"
+                      : "bg-muted"
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -542,10 +506,10 @@ function TransactionMessage({
                     className={
                       message.status === "Approved" ||
                       message.status === "Funded"
-                        ? "text-[#dd5c1b]"
+                        ? "text-foreground"
                         : message.status === "Changes requested"
-                          ? "text-[#8a6d30]"
-                          : "text-[#706a64]"
+                          ? "text-muted-foreground"
+                          : "text-muted-foreground"
                     }
                   />
                   <p className="text-xs font-semibold">
@@ -563,12 +527,12 @@ function TransactionMessage({
                 {(message.status === "Submitted" ||
                   message.status === "Funded") &&
                   message.note && (
-                    <p className="mt-2 text-xs leading-5 text-[#706c67]">
+                    <p className="mt-2 text-xs leading-5 text-muted-foreground">
                       {message.note}
                     </p>
                   )}
                 {message.status === "Added" && message.dueDate && (
-                  <p className="mt-2 text-[10px] text-[#706c67]">
+                  <p className="mt-2 text-xs text-muted-foreground">
                     Due {message.dueDate}
                   </p>
                 )}
@@ -577,7 +541,7 @@ function TransactionMessage({
                     href={message.deliveryLink}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-[#dd5c1b] underline"
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-foreground underline"
                   >
                     Open deliverable
                     <Icon name="arrow" size={12} />
@@ -611,13 +575,13 @@ function EventFooter({
   action: string;
 }) {
   return (
-    <div className="mt-3 flex items-center justify-between gap-3 border-t border-black/6 pt-3">
-      <span className="truncate text-[9px] font-medium text-[#7b7772]">
+    <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
+      <span className="truncate text-xs font-medium text-muted-foreground">
         {detail}
       </span>
       <Link
         href={href}
-        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#272624] px-3 text-[9px] font-semibold text-white"
+        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground"
       >
         {action}
         <Icon name="arrow" size={12} />
@@ -661,29 +625,29 @@ function AttachmentModal({
   };
 
   return (
-    <div className="fixed inset-0 z-90 grid place-items-center bg-[#221f1d]/45 p-5 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+    <div className="fixed inset-0 z-90 grid place-items-center bg-black/50 p-5 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-lg bg-card p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#faece4] text-[#dd5c1b]">
+          <span className="flex h-11 w-11 items-center justify-center rounded-md bg-muted text-foreground">
             <Icon name="paperclip" size={23} />
           </span>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close attachment modal"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-black/8"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-border"
           >
             <Icon name="close" size={19} />
           </button>
         </div>
         <h2 className="mt-4 text-xl font-semibold">Add an attachment</h2>
-        <p className="mt-2 text-sm leading-6 text-[#797570]">
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
           Review the file before sharing it in this conversation.
         </p>
-        <label className="mt-5 flex cursor-pointer flex-col items-center rounded-2xl border border-dashed border-black/15 bg-[#fdf9f7] px-5 py-8 text-center">
-          <Icon name="upload" size={25} className="text-[#dd5c1b]" />
+        <label className="mt-5 flex cursor-pointer flex-col items-center rounded-lg border border-dashed border-border bg-muted px-5 py-8 text-center">
+          <Icon name="upload" size={25} className="text-foreground" />
           <span className="mt-2 text-sm font-semibold">Choose a file</span>
-          <span className="mt-1 text-[11px] text-[#8a8682]">
+          <span className="mt-1 text-xs text-muted-foreground">
             PDF, DOCX, PNG, JPG, or TXT · Maximum 5 MB
           </span>
           <input
@@ -694,19 +658,19 @@ function AttachmentModal({
           />
         </label>
         {file && (
-          <div className="mt-4 flex items-center gap-3 rounded-xl bg-[#f8efe9] p-3">
+          <div className="mt-4 flex items-center gap-3 rounded-md bg-muted p-3">
             <Icon name="proposal" size={21} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold">{file.name}</p>
-              <p className="mt-0.5 text-[10px] text-[#8a8682]">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 {(file.size / 1024 / 1024).toFixed(1)} MB
               </p>
             </div>
-            <Icon name="verified" size={19} className="text-[#e66e32]" />
+            <Icon name="verified" size={19} className="text-foreground" />
           </div>
         )}
         {error && (
-          <p role="alert" className="mt-3 text-xs font-medium text-[#9a5953]">
+          <p role="alert" className="mt-3 text-xs font-medium text-destructive">
             {error}
           </p>
         )}
@@ -714,7 +678,7 @@ function AttachmentModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-sm font-semibold"
+            className="h-10 cursor-pointer rounded-md border border-border px-4 text-sm font-semibold"
           >
             Cancel
           </button>
@@ -722,7 +686,7 @@ function AttachmentModal({
             type="button"
             onClick={() => file && onAttach(file)}
             disabled={!file || sending}
-            className="h-10 cursor-pointer rounded-xl bg-[#272624] px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-35"
+            className="h-10 cursor-pointer rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-35"
           >
             {sending ? "Uploading…" : "Attach file"}
           </button>

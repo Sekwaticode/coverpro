@@ -241,7 +241,7 @@ export const createConnectsCheckout = async (
       {
         quantity: 1,
         price_data: {
-          currency: "usd",
+          currency: "zar",
           unit_amount: CONNECTS_PLANS[purchasedConnects],
           product_data: { name: `${purchasedConnects} Connects` },
         },
@@ -340,7 +340,7 @@ export const createAgencyConnectsCheckout = async (
       {
         quantity: 1,
         price_data: {
-          currency: "usd",
+          currency: "zar",
           unit_amount: CONNECTS_PLANS[purchasedConnects],
           product_data: { name: `${purchasedConnects} Agency Connects` },
         },

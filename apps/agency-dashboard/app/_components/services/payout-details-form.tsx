@@ -5,6 +5,7 @@ import { useAuth } from "@clerk/nextjs";
 import { Icon } from "@iconify/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { PayoutCard, type PayoutCardField } from "@/components/ui/payout-card";
 
 type PayoutDetailsResponse = {
   configured: boolean;
@@ -70,6 +71,11 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null);
+  const [cardFocus, setCardFocus] = useState<PayoutCardField>(null);
+  const focusCard = (field: PayoutCardField) => ({
+    onFocus: () => setCardFocus(field),
+    onBlur: () => setCardFocus(null),
+  });
   const [form, setForm] = useState({
     givenName: "",
     familyName: "",
@@ -141,6 +147,7 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
   const label = "grid gap-2 text-xs font-semibold text-[#33312f]";
   const bankName = (code: string | null) =>
     data?.banks.find((bank) => bank.code === code)?.name ?? code ?? "—";
+  const idLabel = (idType: string | null) => (idType === "PASSPORT" ? "Passport" : "SA ID");
 
   return (
     <div>
@@ -191,7 +198,17 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
               Update details
             </button>
           </div>
-          <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+          <div className="mt-5 grid gap-6 lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start">
+          <PayoutCard
+            holder={`${data.details.givenName} ${data.details.familyName}`}
+            bankName={bankName(data.details.bank)}
+            accountType={accountTypeLabels[data.details.accountType ?? ""] ?? data.details.accountType ?? undefined}
+            accountNumber={data.details.accountNumberMasked ?? ""}
+            idLabel={idLabel(data.details.idType)}
+            idNumber={data.details.idNumberMasked ?? ""}
+            verified={Boolean(data.details.verified)}
+          />
+          <dl className="grid gap-4 text-sm sm:grid-cols-2">
             {[
               ["Name", `${data.details.givenName} ${data.details.familyName}`],
               ["Email", data.details.email],
@@ -209,20 +226,37 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
               </div>
             ))}
           </dl>
+          </div>
         </section>
       ) : showForm && data ? (
-        <form onSubmit={submit} className="mt-6 space-y-6 rounded-2xl border border-black/8 bg-white p-5 sm:p-6">
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
+        <aside className="lg:sticky lg:top-6 lg:order-2">
+          <PayoutCard
+            holder={`${form.givenName} ${form.familyName}`}
+            bankName={form.bank ? bankName(form.bank) : ""}
+            accountType={accountTypeLabels[form.accountType] ?? form.accountType}
+            accountNumber={form.accountNumber || (configured ? data.details?.accountNumberMasked ?? "" : "")}
+            idLabel={idLabel(form.idType)}
+            idNumber={form.idNumber || (configured ? data.details?.idNumberMasked ?? "" : "")}
+            focus={cardFocus}
+            verified={Boolean(data.details?.verified)}
+          />
+          <p className="mt-4 text-center text-xs text-[#807c78]">
+            Preview only. Details are sent straight to TradeSafe when you save.
+          </p>
+        </aside>
+        <form onSubmit={submit} className="space-y-6 rounded-2xl border border-black/8 bg-white p-5 sm:p-6 lg:order-1">
           <fieldset className="grid gap-4 sm:grid-cols-2">
             <legend className="mb-3 text-sm font-semibold">
               {scope === "agency" ? "Account holder (company representative)" : "About you"}
             </legend>
             <label className={label}>
               First name
-              <input required value={form.givenName} onChange={set("givenName")} autoComplete="given-name" className={input} />
+              <input required value={form.givenName} onChange={set("givenName")} {...focusCard("holder")} autoComplete="given-name" className={input} />
             </label>
             <label className={label}>
               Last name
-              <input required value={form.familyName} onChange={set("familyName")} autoComplete="family-name" className={input} />
+              <input required value={form.familyName} onChange={set("familyName")} {...focusCard("holder")} autoComplete="family-name" className={input} />
             </label>
             <label className={label}>
               Email
@@ -277,6 +311,7 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
                 required={!configured}
                 value={form.idNumber}
                 onChange={set("idNumber")}
+                {...focusCard("id")}
                 inputMode={form.idType === "PASSPORT" ? "text" : "numeric"}
                 placeholder={
                   configured
@@ -294,7 +329,7 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
             <legend className="mb-3 text-sm font-semibold">Bank account</legend>
             <label className={label}>
               Bank
-              <select required={!configured} value={form.bank} onChange={set("bank")} className={input}>
+              <select required={!configured} value={form.bank} onChange={set("bank")} {...focusCard("bank")} className={input}>
                 <option value="" disabled>
                   Choose your bank
                 </option>
@@ -307,7 +342,7 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
             </label>
             <label className={label}>
               Account type
-              <select required={!configured} value={form.accountType} onChange={set("accountType")} className={input}>
+              <select required={!configured} value={form.accountType} onChange={set("accountType")} {...focusCard("account")} className={input}>
                 <option value="" disabled>
                   Choose a type
                 </option>
@@ -324,6 +359,7 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
                 required={!configured}
                 value={form.accountNumber}
                 onChange={set("accountNumber")}
+                {...focusCard("account")}
                 inputMode="numeric"
                 autoComplete="off"
                 placeholder={
@@ -355,6 +391,7 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
             </button>
           </div>
         </form>
+        </div>
       ) : null}
     </div>
   );

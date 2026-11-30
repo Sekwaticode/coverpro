@@ -339,3 +339,15 @@ export const advanceAllocation = async (
   if (position() < 4 && goal >= 4) state = await allocationMutation("allocationAcceptDelivery", allocationId);
   return state;
 };
+
+/**
+ * Cancels a transaction. TradeSafe refunds the buyer whatever is still held in escrow;
+ * allocations already released to the seller are unaffected.
+ */
+export const cancelTradeSafeTransaction = async (id: string, comment: string) => {
+  const data = await tradesafeQuery<{ transactionCancel: { id: string; state: string } }>(
+    `mutation ($id: ID!, $comment: String) { transactionCancel(id: $id, comment: $comment) { id state } }`,
+    { id, comment },
+  );
+  return data.transactionCancel.state;
+};

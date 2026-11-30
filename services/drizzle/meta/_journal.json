@@ -302,6 +302,13 @@
       "when": 1795514688890,
       "tag": "0042_agency_tradesafe_token",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1795610375631,
+      "tag": "0043_contract_cancellation",
+      "breakpoints": true
     }
   ]
 }

@@ -246,7 +246,7 @@ export const createContractCheckout = async (
       {
         quantity: 1,
         price_data: {
-          currency: "usd",
+          currency: "zar",
           unit_amount: Math.round(amount * 100),
           product_data: { name: firstMilestone.title },
         },
@@ -364,7 +364,7 @@ export const createMilestoneFundingCheckout = async (
       {
         quantity: 1,
         price_data: {
-          currency: "usd",
+          currency: "zar",
           unit_amount: Math.round(amount * 100),
           product_data: { name: milestone.milestoneTitle },
         },
@@ -425,7 +425,7 @@ export const fundContractMilestoneFromPayment = async (
         customerId !== milestone.customerId ||
         session.amount_total !==
           Math.round(Number(milestone.milestoneAmount) * 100) ||
-        session.currency !== "usd"
+        session.currency !== "zar"
       ) {
         throw new ApiError(400, "Stripe milestone payment does not match.");
       }
@@ -605,6 +605,17 @@ export const getAccountContracts = async (
       startedAt: contracts.started_at,
       completedAt: contracts.completed_at,
       createdAt: contracts.created_at,
+      cancelledAt: contracts.cancelled_at,
+      cancelledBy: contracts.cancelled_by,
+      cancellationReason: contracts.cancellation_reason,
+      isBooking: sql<boolean>`${contracts.booking_id} is not null`,
+      escrow: sql<boolean>`${contracts.tradesafe_transaction_id} is not null`,
+      cancellationRequest: sql<{ id: string; reason: string; createdAt: string } | null>`(
+        select json_build_object('id', request.id, 'reason', request.reason, 'createdAt', request.created_at)
+        from contract_cancellation_requests request
+        where request.contract_id = ${contracts.id} and request.status = 'REQUESTED'
+        limit 1
+      )`,
       conversationId: conversations.id,
       clientCompanyName: client_metadata.company_name,
       milestoneId: contract_milestones.id,
@@ -723,6 +734,12 @@ export const getAccountContracts = async (
       startedAt: row.startedAt,
       completedAt: row.completedAt,
       createdAt: row.createdAt,
+      cancelledAt: row.cancelledAt,
+      cancelledBy: row.cancelledBy,
+      cancellationReason: row.cancellationReason,
+      cancellationRequest: row.cancellationRequest,
+      isBooking: row.isBooking,
+      escrow: row.escrow,
       conversationId: row.conversationId,
       counterpartyId,
       counterpartyName: isAgencyCounterparty
@@ -1704,7 +1721,7 @@ export const createContractFromPayment = async (
   if (
     stripeCustomerId !== offer.stripeCustomerId ||
     session.amount_total !== firstMilestoneAmount ||
-    session.currency !== "usd"
+    session.currency !== "zar"
   ) {
     throw new ApiError(400, "Stripe contract payment does not match.");
   }

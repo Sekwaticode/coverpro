@@ -81,7 +81,7 @@ const JobPostsList = () => {
                 </div>
                 <h2 className="mt-3 text-lg font-semibold">{job.title}</h2>
                 <p className="mt-2 text-xs text-[#7b7773]">
-                  Fixed price · ${Number(job.total_budget).toLocaleString()} ·{" "}
+                  Fixed price · R{Number(job.total_budget).toLocaleString()} ·{" "}
                   {job.expertise_level} · {job.expected_duration}
                 </p>
               </div>

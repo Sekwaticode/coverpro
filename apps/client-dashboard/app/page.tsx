@@ -156,7 +156,7 @@ export default function ClientDashboardPage() {
                     <div>
                       <h3 className="text-sm font-semibold">{job.title}</h3>
                       <p className="mt-2 text-xs text-[#807c78]">
-                        Fixed price · ${job.budget.toLocaleString()} ·{" "}
+                        Fixed price · R{job.budget.toLocaleString()} ·{" "}
                         {job.level} · {job.duration}
                       </p>
                     </div>

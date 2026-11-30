@@ -439,7 +439,7 @@ export function AgencyJobFeed() {
                   R{Math.round(earningsSummary.currentMonthTotal).toLocaleString()}
                 </p>
                 <p className="mt-1 text-xs text-[#b6b2ad]">
-                  {earningsChange >= 0 ? "+" : "-"}$
+                  {earningsChange >= 0 ? "+" : "-"}R
                   {Math.round(Math.abs(earningsChange)).toLocaleString()} from
                   last month
                 </p>

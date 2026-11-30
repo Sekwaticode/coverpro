@@ -165,7 +165,7 @@ export function AgencyProposalModal({
                   Company bid
                   <span className="relative">
                     <span className="absolute inset-y-0 left-3.5 flex items-center text-[#7c7874]">
-                      $
+                      R
                     </span>
                     <input
                       required

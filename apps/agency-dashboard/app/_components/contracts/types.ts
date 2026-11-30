@@ -1,9 +1,12 @@
-export type AgencyMilestoneStatus = "Paid" | "In progress" | "Upcoming";
+import type { ContractCancellationInfo } from "./pro-cancellation-panel";
+
+export type AgencyMilestoneStatus = "Paid" | "In progress" | "Upcoming" | "Cancelled";
 export type AgencyContractStatus =
   | "Pending"
   | "Active"
   | "Awaiting feedback"
-  | "Completed";
+  | "Completed"
+  | "Cancelled";
 
 export type AgencyMilestone = {
   id: string;
@@ -34,4 +37,5 @@ export type AgencyContract = {
   description: string;
   milestones: AgencyMilestone[];
   reviewedByCurrentUser?: boolean;
+  cancellationInfo?: ContractCancellationInfo;
 };

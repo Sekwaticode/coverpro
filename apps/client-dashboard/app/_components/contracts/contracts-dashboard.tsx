@@ -2,29 +2,37 @@
 
 import { Icon } from "@iconify/react";
 import { useAuth } from "@clerk/nextjs";
+import { EscrowCard } from "@/components/ui/escrow-card";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { type ClientContract } from "../data/client-data";
+import { CancellationPanel } from "./cancellation-panel";
 
 type ApiContract = {
   id: string;
   title: string;
   description: string;
   totalAmount: number;
-  status: "PENDING" | "ACTIVE" | "COMPLETED";
+  status: "PENDING" | "ACTIVE" | "COMPLETED" | "CANCELLED";
   startedAt: string | null;
   createdAt: string;
   conversationId: string | null;
   counterpartyName: string;
   reviewedByCurrentUser: boolean;
+  escrow?: boolean;
+  isBooking?: boolean;
+  cancelledAt?: string | null;
+  cancelledBy?: string | null;
+  cancellationReason?: string | null;
+  cancellationRequest?: { id: string; reason: string; createdAt: string } | null;
   milestones: Array<{
     id: string;
     title: string;
     amount: number;
     dueDate: string;
-    status: "PENDING" | "ACTIVE" | "COMPLETED";
+    status: "PENDING" | "ACTIVE" | "COMPLETED" | "CANCELLED";
     fundedAt: string | null;
     completedAt: string | null;
   }>;
@@ -43,11 +51,17 @@ const mapContract = (contract: ApiContract): ClientContract => {
     .reduce((total, milestone) => total + milestone.amount, 0);
   const escrow = contract.milestones
     .filter(
-      (milestone) => milestone.fundedAt && milestone.status !== "COMPLETED",
+      (milestone) =>
+        milestone.fundedAt &&
+        milestone.status !== "COMPLETED" &&
+        milestone.status !== "CANCELLED",
     )
     .reduce((total, milestone) => total + milestone.amount, 0);
+  const refundable = contract.milestones
+    .filter((milestone) => milestone.status !== "COMPLETED")
+    .reduce((total, milestone) => total + milestone.amount, 0);
   const nextMilestone = contract.milestones.find(
-    (milestone) => milestone.status !== "COMPLETED",
+    (milestone) => milestone.status !== "COMPLETED" && milestone.status !== "CANCELLED",
   );
 
   return {
@@ -65,7 +79,9 @@ const mapContract = (contract: ApiContract): ClientContract => {
         ? "Awaiting approval"
         : contract.status === "ACTIVE"
           ? "Active"
-          : "Completed",
+          : contract.status === "CANCELLED"
+            ? "Cancelled"
+            : "Completed",
     started: formatDate(contract.startedAt ?? contract.createdAt),
     totalBudget: contract.totalAmount,
     paid,
@@ -73,11 +89,26 @@ const mapContract = (contract: ApiContract): ClientContract => {
     progress: contract.totalAmount
       ? Math.round((paid / contract.totalAmount) * 100)
       : 0,
-    nextDeadline: nextMilestone
-      ? formatDate(nextMilestone.dueDate)
-      : "Completed",
+    nextDeadline:
+      contract.status === "CANCELLED"
+        ? "Cancelled"
+        : nextMilestone
+          ? formatDate(nextMilestone.dueDate)
+          : "Completed",
     description: contract.description,
     reviewedByCurrentUser: contract.reviewedByCurrentUser,
+    escrowEnabled: contract.escrow ?? false,
+    isBooking: contract.isBooking ?? false,
+    refundable,
+    cancellation:
+      contract.status === "CANCELLED"
+        ? {
+            reason: contract.cancellationReason ?? null,
+            by: contract.cancelledBy ?? null,
+            at: contract.cancelledAt ? formatDate(contract.cancelledAt) : null,
+          }
+        : null,
+    cancellationRequest: contract.cancellationRequest ?? null,
     milestones: contract.milestones.map((milestone) => ({
       id: milestone.id,
       title: milestone.title,
@@ -86,7 +117,9 @@ const mapContract = (contract: ApiContract): ClientContract => {
       status:
         milestone.status === "COMPLETED"
           ? "Paid"
-          : milestone.status === "ACTIVE" || milestone.fundedAt
+          : milestone.status === "CANCELLED"
+            ? "Cancelled"
+            : milestone.status === "ACTIVE" || milestone.fundedAt
             ? "In progress"
             : "Upcoming",
     })),
@@ -117,7 +150,12 @@ export function ContractsDashboard() {
   });
 
   useEffect(() => {
-    if (data) setContracts(data.map(mapContract));
+    if (!data) return;
+    const mapped = data.map(mapContract);
+    setContracts(mapped);
+    setSelected((current) =>
+      current ? (mapped.find(({ id }) => id === current.id) ?? current) : current,
+    );
   }, [data]);
 
   useEffect(() => {
@@ -308,7 +346,7 @@ export function ContractsDashboard() {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${contract.status === "Awaiting approval" ? "bg-[#f5eed4] text-[#806d31]" : "bg-[#fae7dc] text-[#d85a1b]"}`}
+                    className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${contract.status === "Awaiting approval" ? "bg-[#f5eed4] text-[#806d31]" : contract.status === "Cancelled" ? "bg-[#f0eeec] text-[#7c7874]" : "bg-[#fae7dc] text-[#d85a1b]"}`}
                   >
                     {contract.status}
                   </span>
@@ -478,6 +516,7 @@ function ContractDrawer({
     milestone: ClientContract["milestones"][number];
   } | null>(null);
   const [addingMilestone, setAddingMilestone] = useState(false);
+  const queryClient = useQueryClient();
   const allMilestonesCompleted =
     contract.status === "Active" &&
     contract.milestones.length > 0 &&
@@ -636,15 +675,21 @@ function ContractDrawer({
             >
               Finish contract
             </button>
-            <button
-              type="button"
-              onClick={() => setAddingMilestone(true)}
-              className="h-10 cursor-pointer rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white"
-            >
-              Add milestone
-            </button>
+            {!contract.isBooking && (
+              <button
+                type="button"
+                onClick={() => setAddingMilestone(true)}
+                className="h-10 cursor-pointer rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white"
+              >
+                Add milestone
+              </button>
+            )}
           </div>
         )}
+        <CancellationPanel
+          contract={contract}
+          onChanged={() => queryClient.invalidateQueries({ queryKey: ["client-contracts"] })}
+        />
         {contract.status === "Completed" && !contract.reviewedByCurrentUser && (
           <div className="mt-6 flex justify-end border-t border-black/8 pt-5">
             <button
@@ -1006,29 +1051,17 @@ function MilestoneDecisionModal({
             title="Fund and activate milestone"
             onClose={onClose}
           />
-          <MilestoneSummary
-            title={decision.milestone.title}
+          <EscrowCard
+            className="mt-5"
             amount={decision.milestone.amount}
+            payee={contract.talent}
+            label="Milestone"
+            description={decision.milestone.title}
           />
-
-          <div className="mt-5 rounded-xl border border-black/8 p-4">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#faece4] text-[#dd5c1b]">
-                  <Icon icon="solar:card-linear" width="19" />
-                </span>
-                <div>
-                  <p className="text-xs font-semibold">Milestone payment</p>
-                  <p className="mt-1 text-[9px] text-[#87837f]">
-                    Continue to secure checkout
-                  </p>
-                </div>
-              </div>
-              <strong className="text-sm">
-                R{decision.milestone.amount.toLocaleString()}
-              </strong>
-            </div>
-          </div>
+          <p className="mt-3 text-center text-xs text-[#87837f]">
+            You&apos;ll enter your card details on TradeSafe&apos;s secure
+            checkout.
+          </p>
 
           <label className="mt-5 block text-xs font-semibold">
             Additional requirements{" "}

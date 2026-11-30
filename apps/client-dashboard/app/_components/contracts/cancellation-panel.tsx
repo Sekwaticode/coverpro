@@ -1,0 +1,169 @@
+"use client";
+
+import { useAuth } from "@clerk/nextjs";
+import { Icon } from "@iconify/react";
+import { useState } from "react";
+import type { ClientContract } from "../data/client-data";
+
+const rand = (value: number) =>
+  `R${value.toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/**
+ * Client side of cancellation: request one (the pro accepts or declines), see/withdraw
+ * an open request, or see why a contract was cancelled.
+ */
+export function CancellationPanel({
+  contract,
+  onChanged,
+}: {
+  contract: ClientContract;
+  onChanged: () => Promise<unknown>;
+}) {
+  const { getToken } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const call = async (path: string, body?: Record<string, unknown>) => {
+    setBusy(true);
+    setError("");
+    try {
+      const token = await getToken();
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URI}/contracts/${contract.id}${path}?role=client`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body: JSON.stringify(body ?? {}),
+        },
+      );
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message);
+      await onChanged();
+      return true;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (contract.status === "Cancelled") {
+    return (
+      <div className="mt-6 rounded-xl border border-black/8 bg-[#f6f3f0] p-4">
+        <p className="flex items-center gap-2 text-xs font-semibold text-[#5f5b57]">
+          <Icon icon="solar:close-circle-linear" width="18" />
+          Contract cancelled{contract.cancellation?.at ? ` on ${contract.cancellation.at}` : ""}
+        </p>
+        {contract.cancellation?.reason && (
+          <p className="mt-2 text-xs leading-5 text-[#77736f]">Reason: {contract.cancellation.reason}</p>
+        )}
+        {contract.escrowEnabled && contract.refundable > 0 && (
+          <p className="mt-2 text-xs leading-5 text-[#77736f]">
+            {rand(contract.refundable)} that was still in escrow is refunded to you by TradeSafe.
+            Milestones already paid stay with the pro.
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  if (contract.status !== "Active" && contract.status !== "Awaiting approval") return null;
+
+  const request = contract.cancellationRequest;
+
+  return (
+    <div className="mt-6 border-t border-black/8 pt-5">
+      {request ? (
+        <div className="rounded-xl border border-[#ebd9b0] bg-[#fdf6e6] p-4">
+          <p className="text-xs font-semibold text-[#7d6420]">Cancellation requested</p>
+          <p className="mt-1 text-xs leading-5 text-[#77736f]">
+            Waiting for the pro to accept or decline. Reason: {request.reason}
+          </p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void call(`/cancellation-requests/${request.id}/withdraw`)}
+            className="mt-3 h-9 cursor-pointer rounded-lg border border-black/10 bg-white px-3 text-xs font-semibold disabled:opacity-50"
+          >
+            {busy ? "Withdrawing…" : "Withdraw request"}
+          </button>
+        </div>
+      ) : (
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <p className="text-[11px] leading-5 text-[#7b7772]">
+            Need to stop this contract? Ask the pro to cancel. If they agree, whatever is still in
+            escrow{contract.refundable > 0 ? ` (${rand(contract.refundable)})` : ""} is refunded to
+            you.
+          </p>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="h-9 shrink-0 cursor-pointer rounded-lg border border-black/10 px-3 text-xs font-semibold text-[#a65050] hover:bg-[#fff0ee]"
+          >
+            Request cancellation
+          </button>
+        </div>
+      )}
+      {error && !open && <p className="mt-3 text-xs text-[#a65050]">{error}</p>}
+
+      {open && (
+        <div
+          className="fixed inset-0 z-60 flex items-center justify-center bg-black/35 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !busy) setOpen(false);
+          }}
+        >
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <h3 className="text-lg font-semibold">Request cancellation</h3>
+            <p className="mt-2 text-sm leading-6 text-[#77736f]">
+              The pro will be asked to accept. If they do, the contract ends and TradeSafe refunds
+              {contract.refundable > 0 ? ` ${rand(contract.refundable)}` : " whatever is"} still in
+              escrow. Milestones you&apos;ve already approved stay paid.
+            </p>
+            <textarea
+              autoFocus
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              maxLength={1000}
+              placeholder="Why do you want to cancel?"
+              className="mt-4 min-h-28 w-full resize-none rounded-xl border border-black/10 p-3 text-sm outline-none focus:border-[#e7773f]"
+            />
+            {error && (
+              <p className="mt-3 rounded-xl bg-[#fff0ee] px-4 py-3 text-xs font-medium text-[#9a4d45]" role="alert">
+                {error}
+              </p>
+            )}
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setOpen(false)}
+                className="h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold disabled:opacity-50"
+              >
+                Keep contract
+              </button>
+              <button
+                type="button"
+                disabled={busy || reason.trim().length < 10}
+                onClick={() =>
+                  void call("/cancellation-requests", { reason: reason.trim() }).then((ok) => {
+                    if (ok) {
+                      setOpen(false);
+                      setReason("");
+                    }
+                  })
+                }
+                className="h-10 cursor-pointer rounded-xl bg-[#a65050] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {busy ? "Sending…" : "Send request"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

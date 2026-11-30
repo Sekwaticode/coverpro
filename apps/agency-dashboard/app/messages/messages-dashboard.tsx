@@ -828,15 +828,15 @@ export function MessagesDashboard({
               }}
             />
           ) : conversationId ? (
-            <section className="grid h-full min-h-0 place-items-center rounded-2xl border border-black/8 bg-white p-8 text-center">
+            <section className="grid h-full min-h-0 place-items-center rounded-lg border border-border bg-card p-8 text-center">
               <div>
-                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#faece4] text-[#dd5c1b]">
+                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-lg bg-muted text-foreground">
                   <Icon name="message" size={31} />
                 </span>
                 <h2 className="mt-5 text-lg font-semibold">
                   {inboxLoading ? "Loading conversation..." : "Conversation not found"}
                 </h2>
-                <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-[#807c78]">
+                <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-muted-foreground">
                   {inboxLoading
                     ? "Please wait while the conversation is loaded."
                     : "This conversation does not exist or you do not have access to it."}
@@ -844,15 +844,15 @@ export function MessagesDashboard({
               </div>
             </section>
           ) : (
-            <section className="grid h-full min-h-0 place-items-center rounded-2xl border border-black/8 bg-white p-8 text-center">
+            <section className="grid h-full min-h-0 place-items-center rounded-lg border border-border bg-card p-8 text-center">
               <div>
-                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#faece4] text-[#dd5c1b]">
+                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-lg bg-muted text-foreground">
                   <Icon name="message" size={31} />
                 </span>
                 <h2 className="mt-5 text-lg font-semibold">
                   Select a conversation
                 </h2>
-                <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-[#807c78]">
+                <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-muted-foreground">
                   Choose a client conversation to view messages, share files,
                   or create a project meeting.
                 </p>

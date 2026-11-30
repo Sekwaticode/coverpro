@@ -118,7 +118,7 @@ export const connectsWebhook: RequestHandler = asyncHandler(
             attributes: {
               "payment.provider": "stripe",
               "payment.amount": CONNECTS_PLANS[purchasedConnects],
-              "payment.currency": "USD",
+              "payment.currency": "ZAR",
               "user.id": freelancerId,
               "payment.transaction_id": session.id,
             },
@@ -136,7 +136,7 @@ export const connectsWebhook: RequestHandler = asyncHandler(
             attributes: {
               "payment.provider": "stripe",
               "payment.amount": CONNECTS_PLANS[purchasedConnects],
-              "payment.currency": "USD",
+              "payment.currency": "ZAR",
               "team.id": agencyId,
               "payment.transaction_id": session.id,
             },

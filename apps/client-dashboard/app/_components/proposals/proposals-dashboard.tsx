@@ -2,6 +2,7 @@
 
 import { Icon } from "@iconify/react";
 import { useAuth } from "@clerk/nextjs";
+import { EscrowCard } from "@/components/ui/escrow-card";
 import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
@@ -658,7 +659,7 @@ function JobProposalCard({
             </div>
             <h2 className="mt-3 text-lg font-semibold">{job.title}</h2>
             <p className="mt-2 text-xs text-[#7b7773]">
-              Fixed price · ${job?.budget?.toLocaleString()} · {job.level} ·{" "}
+              Fixed price · R{job?.budget?.toLocaleString()} · {job.level} ·{" "}
               {job.duration}
             </p>
             <p className="mt-4 line-clamp-2 max-w-4xl text-sm leading-6 text-[#75716d]">
@@ -1036,24 +1037,17 @@ function FundContractModal({
 
         {milestone ? (
           <>
-            <div className="mt-6 rounded-2xl border border-black/8 bg-[#fbf5f2] p-5">
-              <div className="flex items-start justify-between gap-5">
-                <div>
-                  <p className="text-[10px] font-semibold tracking-[.1em] text-[#75716d] uppercase">
-                    Milestone 1
-                  </p>
-                  <h3 className="mt-2 text-sm font-semibold">
-                    {milestone.title}
-                  </h3>
-                  <p className="mt-1 text-xs text-[#827e7a]">
-                    Due {milestone.duration}
-                  </p>
-                </div>
-                <strong className="text-lg">
-                  R{milestone.amount.toLocaleString()}
-                </strong>
-              </div>
-            </div>
+            <EscrowCard
+              className="mt-6"
+              amount={milestone.amount}
+              payee={proposal.bidder}
+              label="Milestone 1"
+              description={milestone.title}
+            />
+            <p className="mt-3 text-center text-xs text-[#827e7a]">
+              Due {milestone.duration} · You&apos;ll enter your card details on
+              TradeSafe&apos;s secure checkout.
+            </p>
 
             <div className="mt-5 grid gap-3 border-y border-black/7 py-4 text-sm">
               <div className="flex items-center justify-between text-[#736f6b]">

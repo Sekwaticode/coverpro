@@ -1,11 +1,13 @@
 "use client";
 
+import { ProCancellationPanel } from "./pro-cancellation-panel";
 import { Icon } from "@iconify/react";
 import Link from "next/link";
 import type { Contract, MilestoneStatus } from "./types";
 
 const milestoneStyle: Record<MilestoneStatus, string> = {
   Paid: "bg-[#fbe6da] text-[#cc5519]",
+  Cancelled: "bg-[#f0eeec] text-[#8a8682] line-through",
   "In progress": "bg-[#e8eff4] text-[#496c86]",
   Upcoming: "bg-[#f1f0ee] text-[#797571]",
 };
@@ -17,6 +19,8 @@ type ContractDrawerProps = {
   onAccept: () => void;
   onReject: () => void;
   onFinish: () => void;
+  /** Refetch after a cancellation action. */
+  onChanged?: () => Promise<unknown>;
 };
 
 export function ContractDrawer({
@@ -26,6 +30,7 @@ export function ContractDrawer({
   onAccept,
   onReject,
   onFinish,
+  onChanged,
 }: ContractDrawerProps) {
   const pending = contract.status === "Pending";
   const awaiting = contract.status === "Awaiting feedback";
@@ -145,6 +150,13 @@ export function ContractDrawer({
               ) : null}
             </div>
           </section>
+
+          {contract.cancellationInfo && onChanged && (
+            <ProCancellationPanel
+              info={contract.cancellationInfo}
+              onChanged={onChanged}
+            />
+          )}
         </div>
       </div>
     </div>

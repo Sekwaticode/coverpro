@@ -160,7 +160,7 @@ export const processDuePayouts = async (): Promise<PayoutRunSummary> => {
       const transfer = await stripe.transfers.create(
         {
           amount: Math.round(netAmount * 100),
-          currency: "usd",
+          currency: "zar",
           destination: row.stripeConnectAccountId,
           description: `OneMarketplace.io payout for earning ${row.earningHistoryId}`,
           metadata:
@@ -199,7 +199,7 @@ export const processDuePayouts = async (): Promise<PayoutRunSummary> => {
         attributes: {
           "payment.provider": "stripe",
           "payment.amount": netAmount,
-          "payment.currency": "USD",
+          "payment.currency": "ZAR",
           "payment.transaction_id": transfer.id,
           ...(row.recipient.kind === "freelancer"
             ? { "user.id": row.recipient.freelancerId }
@@ -214,7 +214,7 @@ export const processDuePayouts = async (): Promise<PayoutRunSummary> => {
                 recipientId: row.recipient.freelancerId,
                 type: "PAYOUT_COMPLETED",
                 title: "Payment sent",
-                message: `The payment of $${netAmount.toFixed(2)} is ready for withdrawal now.`,
+                message: `The payment of R${netAmount.toFixed(2)} is ready for withdrawal now.`,
                 link: "/settings?section=earnings",
                 metadata: {
                   earningHistoryId: row.earningHistoryId,
@@ -226,7 +226,7 @@ export const processDuePayouts = async (): Promise<PayoutRunSummary> => {
                 agencyId: row.recipient.agencyId,
                 type: "PAYOUT_COMPLETED",
                 title: "Payment sent",
-                message: `The payment of $${netAmount.toFixed(2)} is ready for withdrawal now.`,
+                message: `The payment of R${netAmount.toFixed(2)} is ready for withdrawal now.`,
                 link: "/finances?section=withdrawals",
                 metadata: {
                   earningHistoryId: row.earningHistoryId,
@@ -253,7 +253,7 @@ export const processDuePayouts = async (): Promise<PayoutRunSummary> => {
         attributes: {
           "payment.provider": "stripe",
           "payment.amount": netAmount,
-          "payment.currency": "USD",
+          "payment.currency": "ZAR",
           "error.type": error instanceof Error ? error.name : "UnknownError",
           ...(row.recipient.kind === "freelancer"
             ? { "user.id": row.recipient.freelancerId }

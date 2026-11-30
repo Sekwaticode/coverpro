@@ -21,11 +21,13 @@ export const contractStatus = pgEnum("contract_status", [
   "PENDING",
   "ACTIVE",
   "COMPLETED",
+  "CANCELLED",
 ]);
 export const contractMilestoneStatus = pgEnum("contract_milestone_status", [
   "PENDING",
   "ACTIVE",
   "COMPLETED",
+  "CANCELLED",
 ]);
 
 export const accounts = pgTable("accounts", {
@@ -651,6 +653,11 @@ export const contracts = pgTable(
     }).notNull(),
     status: contractStatus().notNull().default("PENDING"),
     tradesafe_transaction_id: text("tradesafe_transaction_id").unique(),
+    // Set when cancelled: unreleased escrow is refunded to the client.
+    cancelled_at: timestamp("cancelled_at", { withTimezone: true }),
+    // CLIENT (pro accepted their request) | PRO | TRADESAFE (cancelled on TradeSafe's side)
+    cancelled_by: text("cancelled_by"),
+    cancellation_reason: text("cancellation_reason"),
     started_at: timestamp("started_at", { withTimezone: true }),
     completed_at: timestamp("completed_at", { withTimezone: true }),
     created_at: timestamp("created_at", { withTimezone: true })
@@ -1363,5 +1370,33 @@ export const service_bookings = pgTable(
       "service_bookings_owner_check",
       sql`(${table.freelancer_id} IS NOT NULL) <> (${table.agency_id} IS NOT NULL)`,
     ),
+  ],
+);
+
+/** A client's request to cancel an active contract; the pro accepts or declines. */
+export const contract_cancellation_requests = pgTable(
+  "contract_cancellation_requests",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    contract_id: uuid("contract_id")
+      .notNull()
+      .references(() => contracts.id, { onDelete: "cascade" }),
+    requested_by: text("requested_by")
+      .notNull()
+      .references(() => accounts.auth_id, { onDelete: "cascade" }),
+    reason: text("reason").notNull(),
+    // REQUESTED | ACCEPTED | DECLINED | WITHDRAWN
+    status: text("status").notNull().default("REQUESTED"),
+    response_note: text("response_note"),
+    responded_at: timestamp("responded_at", { withTimezone: true }),
+    created_at: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    // At most one open request per contract.
+    uniqueIndex("contract_cancellation_requests_open_unique")
+      .on(table.contract_id)
+      .where(sql`${table.status} = 'REQUESTED'`),
   ],
 );

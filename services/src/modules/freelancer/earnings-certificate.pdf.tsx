@@ -113,11 +113,12 @@ const styles = StyleSheet.create({
   footerText: { fontSize: 7, color: "#737870", lineHeight: 1.3 },
 });
 
+// Rands, written as "R 12,345.67" (comma thousands so the PDF reads the same everywhere).
 const formatCurrency = (value: number) =>
-  `$${value.toLocaleString("en-US", {
+  `R ${value.toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })} USD`;
+  })}`;
 
 const formatLongDate = (date: Date) =>
   date.toLocaleDateString("en-US", {
