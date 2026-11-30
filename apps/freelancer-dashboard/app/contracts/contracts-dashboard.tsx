@@ -1,5 +1,6 @@
 "use client";
 
+import type { ContractCancellationInfo } from "../_components/contracts/pro-cancellation-panel";
 import { Icon } from "@iconify/react";
 import { useAuth } from "@clerk/nextjs";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -23,6 +24,7 @@ type ApiContract = {
   cancelledAt?: string | null;
   cancellationReason?: string | null;
   cancellationRequest?: { id: string; reason: string; createdAt: string } | null;
+  dispute?: ContractCancellationInfo["dispute"];
   startedAt: string | null;
   createdAt: string;
   conversationId: string | null;
@@ -128,6 +130,7 @@ const mapContract = (contract: ApiContract): Contract => {
             }
           : null,
       cancellationRequest: contract.cancellationRequest ?? null,
+      dispute: contract.dispute ?? null,
     },
   };
 };

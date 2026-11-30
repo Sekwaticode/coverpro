@@ -18,6 +18,7 @@ import {
   getAgencyTags,
   getMyAgencyInvitations,
   getPublicAgencyProfile,
+  isAgencyVisible,
   ImageInput,
   inviteAgencyMember,
   PublicAgencyFeedPage,
@@ -407,9 +408,10 @@ export const submitAgencyProposalHandler: RequestHandler = asyncHandler(
 
 export const getPublicAgencyHandler: RequestHandler = asyncHandler(
   async (request, response) => {
-    const profile = await getPublicAgencyProfile(
-      requireText(request.params.id, "Agency"),
-    );
+    const agencyId = requireText(request.params.id, "Agency");
+    const profile = (await isAgencyVisible(agencyId))
+      ? await getPublicAgencyProfile(agencyId)
+      : null;
     if (!profile) throw new ApiError(404, "Agency profile not found.");
 
     const body: ApiResponse<AgencyData> = {

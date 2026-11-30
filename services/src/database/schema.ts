@@ -41,6 +41,11 @@ export const accounts = pgTable("accounts", {
   identityVerified: boolean("identityVerified").default(false),
   paymentMethodVerified: boolean("paymentMethodVerified").default(false),
   isOnboardingComplete: boolean("isOnboardingComplete").default(false),
+  // Blocked by an admin (or deleted): can't sign in, and hidden from the marketplace.
+  suspended_at: timestamp("suspended_at", { withTimezone: true }),
+  suspended_reason: text("suspended_reason"),
+  // The person deleted their account: personal details are gone, financial records stay.
+  deleted_at: timestamp("deleted_at", { withTimezone: true }),
   created_at: timestamp("created_at", { withTimezone: true }),
   updated_at: timestamp("updated_at", { withTimezone: true }),
 });
@@ -452,6 +457,8 @@ export const conversation_participants = pgTable(
     ),
     last_read_at: timestamp("last_read_at", { withTimezone: true }),
     unread_count: integer("unread_count").notNull().default(0),
+    // When they were last emailed about unread messages here.
+    unread_emailed_at: timestamp("unread_emailed_at", { withTimezone: true }),
     joined_at: timestamp("joined_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -653,6 +660,9 @@ export const contracts = pgTable(
     }).notNull(),
     status: contractStatus().notNull().default("PENDING"),
     tradesafe_transaction_id: text("tradesafe_transaction_id").unique(),
+    // TradeSafe's own processing fee for the whole escrow (incl. VAT), taken from the pro.
+    // Null when unknown (Stripe contracts, or created before this was recorded).
+    escrow_fee: numeric("escrow_fee", { precision: 12, scale: 2 }),
     // Set when cancelled: unreleased escrow is refunded to the client.
     cancelled_at: timestamp("cancelled_at", { withTimezone: true }),
     // CLIENT (pro accepted their request) | PRO | TRADESAFE (cancelled on TradeSafe's side)
@@ -869,6 +879,10 @@ export const earning_history = pgTable(
       precision: 12,
       scale: 2,
     })
+      .notNull()
+      .default("0"),
+    // This milestone's share of contracts.escrow_fee.
+    escrow_fee_amount: numeric("escrow_fee_amount", { precision: 12, scale: 2 })
       .notNull()
       .default("0"),
     description: text("description").notNull(),
@@ -1302,8 +1316,9 @@ export const service_listings = pgTable(
     price: numeric("price", { precision: 12, scale: 2 }).notNull(),
     milestones: jsonb("milestones").$type<ListingMilestone[]>().notNull(),
     delivery_days: integer("delivery_days").notNull(),
-    // ACTIVE | PAUSED
+    // ACTIVE | PAUSED | REMOVED (by an admin; the owner can't bring it back)
     status: text("status").notNull().default("ACTIVE"),
+    removed_reason: text("removed_reason"),
     created_at: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -1399,6 +1414,208 @@ export const contract_cancellation_requests = pgTable(
       .on(table.contract_id)
       .where(sql`${table.status} = 'REQUESTED'`),
   ],
+);
+
+/**
+ * A problem on a contract that CoverPro has to sort out with TradeSafe: either side
+ * disputing the work or payment, or a cancellation whose remaining escrow can't be
+ * refunded automatically. Pauses auto-approval while open.
+ */
+export const contract_disputes = pgTable(
+  "contract_disputes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    contract_id: uuid("contract_id")
+      .notNull()
+      .references(() => contracts.id, { onDelete: "cascade" }),
+    // DISPUTE | REFUND
+    kind: text("kind").notNull().default("DISPUTE"),
+    // CLIENT | PRO
+    opened_by_role: text("opened_by_role").notNull(),
+    opened_by: text("opened_by")
+      .notNull()
+      .references(() => accounts.auth_id, { onDelete: "cascade" }),
+    reason: text("reason").notNull(),
+    // OPEN | RESOLVED | WITHDRAWN
+    status: text("status").notNull().default("OPEN"),
+    // Whether TradeSafe was also told (its own dispute process holds the funds).
+    tradesafe_disputed: boolean("tradesafe_disputed").notNull().default(false),
+    resolution: text("resolution"),
+    resolved_by: uuid("resolved_by").references((): AnyPgColumn => admin_users.id, {
+      onDelete: "set null",
+    }),
+    resolved_at: timestamp("resolved_at", { withTimezone: true }),
+    created_at: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    // At most one open dispute per contract.
+    uniqueIndex("contract_disputes_open_unique")
+      .on(table.contract_id)
+      .where(sql`${table.status} = 'OPEN'`),
+    index("contract_disputes_status_idx").on(table.status, table.created_at),
+  ],
+);
+
+/** A pro's identity check with VerifyNow. No ID numbers or images are stored. */
+export const identity_verifications = pgTable(
+  "identity_verifications",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    account_id: text("account_id")
+      .notNull()
+      .references(() => accounts.auth_id, { onDelete: "cascade" }),
+    // SA_ID | PASSPORT | REFUGEE_ID
+    document_type: text("document_type").notNull(),
+    // Keyed hash of the document number, to spot one ID used on several accounts.
+    id_hash: text("id_hash"),
+    // PENDING | PASSED | FAILED | REVIEW (a person decides)
+    status: text("status").notNull().default("PENDING"),
+    // Something needs a person's eye even if the selfie check passes.
+    review_reason: text("review_reason"),
+    failure_reason: text("failure_reason"),
+    // VerifyNow's liveness session, used to fetch the result. Never sent to the browser.
+    session_token: text("session_token"),
+    consented_at: timestamp("consented_at", { withTimezone: true }).notNull(),
+    reviewed_by: uuid("reviewed_by").references((): AnyPgColumn => admin_users.id, {
+      onDelete: "set null",
+    }),
+    checked_at: timestamp("checked_at", { withTimezone: true }),
+    completed_at: timestamp("completed_at", { withTimezone: true }),
+    created_at: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("identity_verifications_account_idx").on(table.account_id, table.created_at),
+    index("identity_verifications_status_idx").on(table.status, table.created_at),
+    // One document can only verify one account.
+    uniqueIndex("identity_verifications_passed_id_unique")
+      .on(table.id_hash)
+      .where(sql`${table.status} = 'PASSED' and ${table.id_hash} is not null`),
+  ],
+);
+
+/** Emails waiting to be sent, or sent. Retried until delivered to the provider. */
+export const email_outbox = pgTable(
+  "email_outbox",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    dedupe_key: text("dedupe_key").notNull().unique(),
+    to_email: text("to_email").notNull(),
+    subject: text("subject").notNull(),
+    html: text("html").notNull(),
+    text: text("text").notNull(),
+    // PENDING | SENT | FAILED
+    status: text("status").notNull().default("PENDING"),
+    attempts: integer("attempts").notNull().default(0),
+    next_attempt_at: timestamp("next_attempt_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    last_error: text("last_error"),
+    sent_at: timestamp("sent_at", { withTimezone: true }),
+    created_at: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("email_outbox_due_idx").on(table.status, table.next_attempt_at)],
+);
+
+/** A user flagging a listing, profile or booking to CoverPro's team. */
+export const reports = pgTable(
+  "reports",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    reporter_id: text("reporter_id")
+      .notNull()
+      .references(() => accounts.auth_id, { onDelete: "cascade" }),
+    // LISTING | FREELANCER | AGENCY | BOOKING
+    target_type: text("target_type").notNull(),
+    target_id: uuid("target_id").notNull(),
+    // The account it is about, and what it was called when reported.
+    target_account_id: text("target_account_id").references(() => accounts.auth_id, {
+      onDelete: "set null",
+    }),
+    target_label: text("target_label").notNull(),
+    // SCAM | ABUSE | OFF_PLATFORM | FAKE | ILLEGAL | OTHER
+    reason: text("reason").notNull(),
+    details: text("details").notNull(),
+    // OPEN | RESOLVED
+    status: text("status").notNull().default("OPEN"),
+    resolution: text("resolution"),
+    resolved_by: uuid("resolved_by").references((): AnyPgColumn => admin_users.id, {
+      onDelete: "set null",
+    }),
+    resolved_at: timestamp("resolved_at", { withTimezone: true }),
+    created_at: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("reports_open_unique")
+      .on(table.reporter_id, table.target_type, table.target_id)
+      .where(sql`${table.status} = 'OPEN'`),
+    index("reports_status_idx").on(table.status, table.created_at),
+  ],
+);
+
+/** A message to CoverPro's support team from a signed-in user. */
+export const support_requests = pgTable(
+  "support_requests",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    account_id: text("account_id")
+      .notNull()
+      .references(() => accounts.auth_id, { onDelete: "cascade" }),
+    subject: text("subject").notNull(),
+    message: text("message").notNull(),
+    // OPEN | RESOLVED
+    status: text("status").notNull().default("OPEN"),
+    reply: text("reply"),
+    resolved_by: uuid("resolved_by").references((): AnyPgColumn => admin_users.id, {
+      onDelete: "set null",
+    }),
+    resolved_at: timestamp("resolved_at", { withTimezone: true }),
+    created_at: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("support_requests_status_idx").on(table.status, table.created_at)],
+);
+
+/** People who can sign in to the admin dashboard. Created with `npm run admin`. */
+export const admin_users = pgTable("admin_users", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  email: text("email").notNull().unique(),
+  name: text("name").notNull(),
+  password_hash: text("password_hash").notNull(),
+  // Sessions issued before this are rejected.
+  password_changed_at: timestamp("password_changed_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  disabled_at: timestamp("disabled_at", { withTimezone: true }),
+  last_login_at: timestamp("last_login_at", { withTimezone: true }),
+  created_at: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+/** Who did what in the admin dashboard. Rows are never updated or deleted by the app. */
+export const admin_audit_log = pgTable(
+  "admin_audit_log",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    admin_id: uuid("admin_id").references(() => admin_users.id, { onDelete: "set null" }),
+    admin_email: text("admin_email").notNull(),
+    action: text("action").notNull(),
+    target: text("target"),
+    ip: text("ip"),
+    created_at: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("admin_audit_log_created_idx").on(table.created_at)],
 );
 
 /**

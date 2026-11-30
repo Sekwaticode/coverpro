@@ -9,6 +9,8 @@ import type {
   TOTPResource,
 } from "@clerk/shared/types";
 import { format } from "timeago.js";
+import { IdentityVerification } from "../identity/identity-verification";
+import { DeleteAccount } from "./delete-account";
 
 const extractClerkError = (error: unknown): string => {
   if (error && typeof error === "object" && "errors" in error) {
@@ -332,7 +334,7 @@ export function EarningsPanel({
           value={earnings ? formatCurrency(earnings.lifetime) : "..."}
         />
         <StatTile
-          label={`Platform fees${earnings ? ` (${earnings.feeRatePercent}%)` : ""}`}
+          label="CoverPro & TradeSafe fees"
           value={earnings ? `-${formatCurrency(earnings.totalFees)}` : "..."}
         />
       </div>
@@ -498,77 +500,14 @@ export function WithdrawalPanel() {
   );
 }
 
-export function IdentityVerificationPanel({
-  onStart,
-}: {
-  onStart: () => void;
-}) {
-  const { user } = useUser();
-  const { getToken } = useAuth();
-  const { data: profile, isLoading } = useQuery({
-    queryKey: ["profile-metadata"],
-    enabled: Boolean(user),
-    queryFn: async () => {
-      const token = await getToken();
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URI}/freelancer/profile?role=freelancer`,
-        { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" },
-      );
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message);
-      return result.data;
-    },
-  });
-  const verified = profile?.identityVerified === true;
-
+export function IdentityVerificationPanel() {
   return (
     <Panel
       title="Identity verification"
-      description="Verify your identity to build trust and unlock marketplace contracts."
+      description="Clients only book verified pros. You need this before you can publish services or accept bookings."
     >
-      <div className="grid gap-5 p-5 sm:p-6">
-        <div className="flex flex-col gap-4 rounded-2xl border border-black/8 p-5 sm:flex-row sm:items-center">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#faece4] text-[#dd5c1b]">
-            <Icon icon="solar:user-id-linear" width="24" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-semibold">
-              {verified ? "Identity verified" : "Verify your identity"}
-            </h3>
-            <p className="mt-1 text-xs leading-5 text-[#807c78]">
-              {verified
-                ? "Your identity verification is complete."
-                : "Complete verification before accepting your first contract."}
-            </p>
-          </div>
-          {verified ? (
-            <span className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#fae7dc] px-4 text-xs font-semibold text-[#d85a1b]">
-              <Icon icon="solar:verified-check-bold" width="18" />
-              Verification done
-            </span>
-          ) : (
-            <button
-              type="button"
-              data-stripe-identity-trigger
-              onClick={onStart}
-              disabled={isLoading}
-              className="h-11 cursor-pointer rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-50"
-            >
-              {isLoading ? "Checking..." : "Start verification"}
-            </button>
-          )}
-        </div>
-        <div className="flex gap-3 rounded-xl bg-[#f9f2ee] p-4 text-xs leading-5 text-[#706a64]">
-          <Icon
-            icon="solar:shield-check-linear"
-            width="19"
-            className="shrink-0 text-[#dd5c1b]"
-          />
-          <p>
-            Verification is securely handled by Stripe. CoverPro does not
-            store your identity document.
-          </p>
-        </div>
+      <div className="p-5 sm:p-6">
+        <IdentityVerification />
       </div>
     </Panel>
   );
@@ -1339,35 +1278,20 @@ export function AccountPanel({ kind }: { kind: "security" | "notifications" }) {
         <PasswordSection />
         <TwoFactorSection />
         <ActiveSessionsSection />
+        <DeleteAccount role="freelancer" />
       </div>
     );
 
   return (
     <Panel
-      title="Notification preferences"
-      description="Control which account updates you receive."
+      title="Notifications"
+      description="What CoverPro emails you about."
     >
-      <div className="divide-y divide-black/6 p-5 sm:p-6">
-        {[
-          "Proposal and interview activity",
-          "Contract and milestone updates",
-          "Messages from clients",
-          "Payments and withdrawals",
-          "Product news and recommendations",
-        ].map((label, index) => (
-          <label
-            key={label}
-            className="flex cursor-pointer items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
-          >
-            <span className="text-sm font-medium">{label}</span>
-            <input
-              type="checkbox"
-              defaultChecked={index < 4}
-              className="h-4 w-4 accent-[#e67036]"
-            />
-          </label>
-        ))}
-      </div>
+      <p className="p-5 text-sm leading-6 text-[#77736f] sm:p-6">
+        We email you about bookings, contracts, payments, disputes, your account and unread
+        messages, as these often need a reply in time. Everything also appears in your notification
+        bell.
+      </p>
     </Panel>
   );
 }

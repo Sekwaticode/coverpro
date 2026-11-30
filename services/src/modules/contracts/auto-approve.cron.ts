@@ -5,12 +5,12 @@
  * it, and resubmitting starts it again. A reminder goes to the client a day before.
  */
 import cron from "node-cron";
-import { and, eq, isNotNull, lte } from "drizzle-orm";
+import { and, eq, isNotNull, lte, notExists, sql } from "drizzle-orm";
 import { AUTO_APPROVE_AFTER_DAYS } from "../../config/constants.js";
 import { logger } from "../../config/logger.js";
 import { redis } from "../../config/redis.js";
 import { db } from "../../database/client.js";
-import { contract_milestones, contracts } from "../../database/schema.js";
+import { contract_disputes, contract_milestones, contracts } from "../../database/schema.js";
 import { sendNotification } from "../../events/publisher.js";
 import { emitConversationUpdate } from "../messaging/messaging.socket.js";
 import { reviewContractMilestone } from "./contracts.service.js";
@@ -51,6 +51,18 @@ const findAwaitingReview = async (cutoff: Date): Promise<AwaitingReview[]> =>
         eq(contract_milestones.status, "ACTIVE"),
         isNotNull(contract_milestones.payment_requested_at),
         lte(contract_milestones.payment_requested_at, cutoff),
+        // Nothing is approved automatically while the contract is in dispute.
+        notExists(
+          db
+            .select({ one: sql`1` })
+            .from(contract_disputes)
+            .where(
+              and(
+                eq(contract_disputes.contract_id, contracts.id),
+                eq(contract_disputes.status, "OPEN"),
+              ),
+            ),
+        ),
       ),
     )) as AwaitingReview[];
 

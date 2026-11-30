@@ -9,6 +9,7 @@ import {
   Empty,
   Segments,
 } from "@/components/ui/dashboard-kit";
+import { SupportForm } from "@/components/ui/support-form";
 import type { DashboardRole } from "@/lib/dashboard-data";
 
 type Topic = "Escrow" | "Bookings" | "Payments" | "Dashboard";
@@ -36,7 +37,7 @@ const FAQ: { topic: Topic; for?: Audience; q: string; a: string }[] = [
     topic: "Escrow",
     for: "client",
     q: "Can I get my money back?",
-    a: "You can request a cancellation from the contract. If the pro accepts, TradeSafe refunds what is still in escrow. If part of the contract has already been paid out, contact us so we can help with the rest.",
+    a: "You can request a cancellation from the contract. If the pro accepts, TradeSafe refunds what is still in escrow. If part of the contract has already been paid out, CoverPro arranges the rest with TradeSafe. If you can't agree, open a dispute on the contract.",
   },
   {
     topic: "Bookings",
@@ -59,7 +60,7 @@ const FAQ: { topic: Topic; for?: Audience; q: string; a: string }[] = [
     topic: "Payments",
     for: "pro",
     q: "What fee does CoverPro charge?",
-    a: "10% of each milestone, taken when it is released. The amounts on your dashboard are shown after this fee.",
+    a: "10% of each milestone, taken when it is released. TradeSafe also deducts its own processing fee, which depends on how the client paid. Released amounts are shown after both; amounts still in escrow are estimates after the 10% only.",
   },
   {
     topic: "Payments",
@@ -138,6 +139,7 @@ export function HelpCenter({ role }: { role: Exclude<DashboardRole, "admin"> }) 
         <section aria-label="Contact" className="cpd-swirl rounded-[20px] p-5 shadow-[var(--cpd-shadow)]">
           <CardHead title="Still stuck?" />
           <p className="mt-2 text-sm text-[#e6cfc2]">Send us the details and the name of your project.</p>
+          <SupportForm role={audience === "client" ? "client" : "freelancer"} />
           <a
             href="mailto:hello@coverpro.co.za"
             className="cpd-focus mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-[#fdf3ed] px-5 text-[#8a3610]"

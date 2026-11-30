@@ -6,7 +6,7 @@ import { ApiError } from "../../utils/api-error.js";
 import { asyncHandler } from "../../utils/async-handler.js";
 import { requireClient } from "../proposals/proposals.controller.js";
 import { requireFreelancer } from "../freelancer/freelancer.controller.js";
-import { getAgencyIdForMember } from "../agency/agency.service.js";
+import { getAgencyIdForMember, requireAgencyAccess } from "../agency/agency.service.js";
 import {
   acceptContract,
   createContractCheckout,
@@ -111,10 +111,7 @@ export const acceptContractOffer: RequestHandler = asyncHandler(
     const auth = requireFreelancer(request);
     const scope = request.query.scope === "agency" ? "agency" : "default";
     const agencyId =
-      scope === "agency" ? await getAgencyIdForMember(auth.userId) : null;
-    if (scope === "agency" && !agencyId) {
-      throw new ApiError(403, "No agency account found.");
-    }
+      scope === "agency" ? await requireAgencyAccess(auth.userId, "manager") : null;
     const contract = await acceptContract(
       requireUuid(request.params.contractId, "Contract"),
       auth.userId,

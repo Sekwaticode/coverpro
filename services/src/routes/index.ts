@@ -19,6 +19,7 @@ import { invitationRouter } from "../modules/invitations/invitations.route.js";
 import { listingRouter } from "../modules/listings/listings.route.js";
 import { dashboardRouter } from "../modules/dashboard/dashboard.route.js";
 import { workspaceRouter } from "../modules/workspace/workspace.route.js";
+import { accountRouter } from "../modules/account/account.route.js";
 import { bookingRouter } from "../modules/bookings/bookings.route.js";
 
 export const apiRouter = Router();
@@ -30,6 +31,7 @@ apiRouter.use("/jobs", jobRouter);
 apiRouter.use("/invitations", invitationRouter);
 apiRouter.use("/listings", listingRouter);
 apiRouter.use("/bookings", bookingRouter);
+apiRouter.use("/account", accountRouter);
 apiRouter.use("/dashboard", dashboardRouter);
 apiRouter.use("/workspace", workspaceRouter);
 apiRouter.use("/connects", connectsRouter);

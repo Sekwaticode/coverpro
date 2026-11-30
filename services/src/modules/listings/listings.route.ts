@@ -7,6 +7,7 @@ import {
   getPublicListingHandler,
   getPublicListingsHandler,
   setListingStatusHandler,
+  suggestMilestonesHandler,
   updateListingHandler,
 } from "./listings.controller.js";
 
@@ -19,6 +20,7 @@ listingRouter.get("/public/:id", getPublicListingHandler);
 // Pro / agency (agency dashboard adds ?scope=agency).
 listingRouter.get("/mine", isAuthenticated, getMyListingsHandler);
 listingRouter.post("/", isAuthenticated, createListingHandler);
+listingRouter.post("/suggest-milestones", isAuthenticated, suggestMilestonesHandler);
 listingRouter.put("/:id", isAuthenticated, updateListingHandler);
 listingRouter.patch("/:id/status", isAuthenticated, setListingStatusHandler);
 listingRouter.delete("/:id", isAuthenticated, deleteListingHandler);

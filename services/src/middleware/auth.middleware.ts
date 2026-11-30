@@ -3,6 +3,7 @@ import { RequestHandler } from "express";
 import { asyncHandler } from "../utils/async-handler.js";
 import { ApiError } from "../utils/api-error.js";
 import { env } from "../config/env.js";
+import { enforceUserRateLimit } from "./rate-limit.middleware.js";
 import {
   ACCOUNT_AUTH_CACHE_TTL_SECONDS,
   getAccountAuthCacheKey,
@@ -15,7 +16,7 @@ import { and, eq } from "drizzle-orm";
 const accountRoles = ["client", "freelancer"] as const;
 
 // With CLERK_JWT_KEY set, tokens are verified offline instead of fetching Clerk JWKS on each cold start.
-const verifyClerkToken = (token: string) =>
+export const verifyClerkToken = (token: string) =>
   verifyToken(
     token,
     env.clerkJwtKey
@@ -29,6 +30,7 @@ interface CachedAccountAuth {
   role: "client" | "freelancer";
   accountExists: boolean;
   isOnboarded: boolean;
+  suspended: boolean;
 }
 
 const isAccountRole = (value: unknown): value is AccountRole =>
@@ -52,14 +54,16 @@ const isAccountAvailable = async (
   const cachedValue = await redis.get(cacheKey);
 
   if (cachedValue) {
-    await redis.expire(cacheKey, ACCOUNT_AUTH_CACHE_TTL_SECONDS);
     return JSON.parse(cachedValue) as CachedAccountAuth;
   }
 
   const databaseRole = requestedRole === "client" ? "CLIENT" : "FREELANCER";
 
   const [account] = await db
-    .select({ isOnboardingComplete: accounts.isOnboardingComplete })
+    .select({
+      isOnboardingComplete: accounts.isOnboardingComplete,
+      suspendedAt: accounts.suspended_at,
+    })
     .from(accounts)
     .where(and(eq(accounts.auth_id, userId), eq(accounts.role, databaseRole)))
     .limit(1);
@@ -69,16 +73,36 @@ const isAccountAvailable = async (
     accountExists: Boolean(account),
     role: requestedRole,
     isOnboarded: account?.isOnboardingComplete === true,
+    suspended: Boolean(account?.suspendedAt),
   };
 
-  await redis.setEx(
-    cacheKey,
-    ACCOUNT_AUTH_CACHE_TTL_SECONDS,
-    JSON.stringify(accountAuth),
-  );
+  // Only real accounts are cached, so a new sign-up is recognised straight away.
+  if (accountAuth.accountExists && !accountAuth.suspended) {
+    await redis.setEx(
+      cacheKey,
+      ACCOUNT_AUTH_CACHE_TTL_SECONDS,
+      JSON.stringify(accountAuth),
+    );
+  }
 
   return accountAuth;
 };
+
+const assertNotSuspended = (account: CachedAccountAuth) => {
+  if (account.suspended) {
+    throw new ApiError(
+      403,
+      `Your account is suspended. Contact ${env.email.support} if you think this is a mistake.`,
+    );
+  }
+};
+
+/** Makes the next request look the account up again (after suspending it, for example). */
+export const forgetAccountAuth = (userId: string) =>
+  redis.del([
+    getAccountAuthCacheKey(userId, "client"),
+    getAccountAuthCacheKey(userId, "freelancer"),
+  ]);
 
 export const authenticateAccount = async (
   token: unknown,
@@ -96,8 +120,10 @@ export const authenticateAccount = async (
 
   try {
     const claims = await verifyClerkToken(token);
+    const account = await isAccountAvailable(requestedRole, claims.sub);
+    assertNotSuspended(account);
     return {
-      ...(await isAccountAvailable(requestedRole, claims.sub)),
+      ...account,
       sessionId: typeof claims.sid === "string" ? claims.sid : undefined,
     };
   } catch (error) {
@@ -107,8 +133,12 @@ export const authenticateAccount = async (
   }
 };
 
-export const isAuthenticated: RequestHandler = asyncHandler(
-  async (request, _response, next) => {
+/**
+ * Verifies the Clerk token and looks up the caller's account for the role they asked for.
+ * Doesn't require that account to exist: only for sign-up status checks.
+ */
+export const isSignedIn: RequestHandler = asyncHandler(
+  async (request, response, next) => {
     const token = getBearerToken(request?.headers.authorization);
     const requestedRole = request.body?.role ?? request?.query.role;
 
@@ -129,7 +159,10 @@ export const isAuthenticated: RequestHandler = asyncHandler(
       throw new ApiError(401, "Authentication token is invalid or expired.");
     }
 
+    await enforceUserRateLimit(claims.sub, response);
+
     const accountAuth = await isAccountAvailable(requestedRole, claims.sub);
+    assertNotSuspended(accountAuth);
 
     request.auth = {
       userId: claims.sub,
@@ -142,3 +175,17 @@ export const isAuthenticated: RequestHandler = asyncHandler(
     next();
   },
 );
+
+/**
+ * The role in a request is only what the caller claims to be, so every other route also
+ * requires an account registered with that role. Each user has exactly one account.
+ */
+const requireAccount: RequestHandler = (request, _response, next) => {
+  next(
+    request.auth?.accountExists
+      ? undefined
+      : new ApiError(403, "Your account doesn't have access to this."),
+  );
+};
+
+export const isAuthenticated: RequestHandler[] = [isSignedIn, requireAccount];

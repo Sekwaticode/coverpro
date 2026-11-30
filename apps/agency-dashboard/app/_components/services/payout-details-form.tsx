@@ -26,6 +26,8 @@ type PayoutDetailsResponse = {
   defaults: { givenName: string; familyName: string; email: string } | null;
   banks: { code: string; name: string }[];
   accountTypes: string[];
+  /** Only the company owner may see and change an agency's details. */
+  canManage: boolean;
 };
 
 const accountTypeLabels: Record<string, string> = {
@@ -158,7 +160,8 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
       <p className="mt-2 max-w-2xl text-sm text-[#77736f]">
         Where escrow pays you when a client approves a milestone. Your details are stored securely
         by TradeSafe, our escrow partner — CoverPro never stores your ID or account number. A 10%
-        CoverPro fee is deducted from each payout.
+        CoverPro fee and TradeSafe&apos;s processing fee (it depends on how the client pays) are
+        deducted from your payouts.
       </p>
 
       {message && (
@@ -176,6 +179,11 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
         <div className="mt-6 h-64 animate-pulse rounded-2xl border border-black/8 bg-white" />
       ) : isError ? (
         <p className="mt-6 text-sm text-[#a65050]">{error.message}</p>
+      ) : data && !data.canManage ? (
+        <p className="mt-6 rounded-2xl border border-black/8 bg-white p-5 text-sm text-[#77736f]">
+          {configured ? "Payouts are set up." : "Payouts aren't set up yet."} Only the company
+          owner can view or change payout details.
+        </p>
       ) : configured && !editing && data?.details ? (
         <section className="mt-6 rounded-2xl border border-black/8 bg-white p-5 sm:p-6">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">

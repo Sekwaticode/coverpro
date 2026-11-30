@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createSessionToken, SESSION_COOKIE } from "../../../lib/admin-session";
+import { SESSION_COOKIE } from "../../../lib/admin-session";
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
+  const email = typeof body?.email === "string" ? body.email : "";
   const password = typeof body?.password === "string" ? body.password : "";
 
   const backendResponse = await fetch(
@@ -10,7 +11,7 @@ export async function POST(request: NextRequest) {
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ email, password }),
     },
   ).catch(() => null);
 
@@ -21,29 +22,20 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const result = await backendResponse.json().catch(() => ({ message: "Login failed." }));
-  if (!backendResponse.ok) {
+  const result = await backendResponse.json().catch(() => null);
+  if (!backendResponse.ok || typeof result?.data?.token !== "string") {
     return NextResponse.json(
-      { success: false, message: result.message ?? "Incorrect password." },
-      { status: backendResponse.status },
+      { success: false, message: result?.message ?? "Sign-in failed." },
+      { status: backendResponse.ok ? 502 : backendResponse.status },
     );
   }
 
-  const secret = process.env.ADMIN_SESSION_SECRET;
-  if (!secret) {
-    return NextResponse.json(
-      { success: false, message: "Admin session is not configured." },
-      { status: 503 },
-    );
-  }
-
-  const { token, maxAgeSeconds } = await createSessionToken(secret);
   const response = NextResponse.json({ success: true });
-  response.cookies.set(SESSION_COOKIE, token, {
+  response.cookies.set(SESSION_COOKIE, result.data.token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-    maxAge: maxAgeSeconds,
+    maxAge: result.data.maxAgeSeconds,
     path: "/",
   });
   return response;

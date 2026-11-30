@@ -1,4 +1,5 @@
 import { createClerkClient } from "@clerk/backend";
+import { eq } from "drizzle-orm";
 import { env } from "../../config/env.js";
 import { ApiError } from "../../utils/api-error.js";
 import { db } from "../../database/client.js";
@@ -54,7 +55,7 @@ export const receiveSignup = async (input: SignupInput): Promise<void> => {
 
   const now = new Date();
 
-  await db
+  const [created] = await db
     .insert(accounts)
     .values({
       auth_id: input.userId,
@@ -67,7 +68,25 @@ export const receiveSignup = async (input: SignupInput): Promise<void> => {
     })
     .onConflictDoNothing({
       target: accounts.auth_id,
-    });
+    })
+    .returning({ id: accounts.id });
+
+  // One account per user: someone registered as a client can't also become a pro (or the
+  // other way round), which would let them book and review themselves.
+  if (!created) {
+    const [existing] = await db
+      .select({ role: accounts.role })
+      .from(accounts)
+      .where(eq(accounts.auth_id, input.userId))
+      .limit(1);
+    if (existing?.role !== toDatabaseRole(input.role)) {
+      throw new ApiError(
+        409,
+        "You already have a CoverPro account of a different type. Please sign in with that one.",
+      );
+    }
+    return;
+  }
 
   await redis.setEx(
     getAccountAuthCacheKey(input.userId, input.role),
@@ -77,6 +96,7 @@ export const receiveSignup = async (input: SignupInput): Promise<void> => {
       role: input.role,
       accountExists: true,
       isOnboarded: false,
+      suspended: false,
     }),
   );
 };

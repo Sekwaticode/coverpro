@@ -14,26 +14,22 @@ const sections = [
   "finances",
   "company",
   "notifications",
-  "verifications",
   "account",
 ];
 
 export default async function ClientSettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ section?: string; active?: string }>;
+  searchParams: Promise<{ section?: string }>;
 }) {
-  const { section, active } = await searchParams;
+  const { section } = await searchParams;
   if (!section || !sections.includes(section)) {
     redirect("/settings?section=overview");
   }
 
   return (
     <ClientShell>
-      <ClientSettings
-        initialSection={section}
-        verificationActive={active === "true"}
-      />
+      <ClientSettings initialSection={section} />
     </ClientShell>
   );
 }

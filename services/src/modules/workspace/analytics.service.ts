@@ -50,7 +50,7 @@ export const getAnalytics = async (scope: DashboardScope, days: AnalyticsRange) 
     db
       .select({
         gross: earning_history.amount,
-        fee: earning_history.platform_fee_amount,
+        fee: sql<string>`${earning_history.platform_fee_amount} + ${earning_history.escrow_fee_amount}`,
         at: earning_history.created_at,
         category: service_listings.category,
         fromBooking: sql<boolean>`${contracts.booking_id} is not null`,

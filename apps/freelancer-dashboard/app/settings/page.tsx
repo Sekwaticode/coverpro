@@ -15,10 +15,9 @@ export default async function SettingsPage({
   searchParams: Promise<{
     section?: string;
     payment?: string;
-    active?: string;
   }>;
 }) {
-  const { section, payment, active } = await searchParams;
+  const { section, payment } = await searchParams;
   const validSection = settingsSections.some((item) => item.id === section);
 
   if (!validSection) {
@@ -30,7 +29,6 @@ export default async function SettingsPage({
       key={section}
       initialSection={section}
       paymentStatus={payment}
-      verificationActive={active === "true"}
     />
   );
 }

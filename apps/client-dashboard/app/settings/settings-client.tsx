@@ -10,6 +10,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { format } from "timeago.js";
+import { DeleteAccount } from "../_components/settings/delete-account";
 
 const extractClerkError = (error: unknown): string => {
   if (error && typeof error === "object" && "errors" in error) {
@@ -65,20 +66,16 @@ const navigation = [
   { id: "finances", label: "Finances", description: "Cards and billing details", icon: "solar:wallet-money-linear" },
   { id: "company", label: "Hiring profile", description: "Individual or business", icon: "solar:buildings-2-linear" },
   { id: "notifications", label: "Notifications", description: "Email and product alerts", icon: "solar:bell-linear" },
-  { id: "verifications", label: "Verification", description: "Secure identity check by Stripe", icon: "solar:verified-check-linear" },
   { id: "account", label: "Password & security", description: "Password, 2FA, and devices", icon: "solar:shield-keyhole-linear" },
 ];
 
 export function ClientSettings({
   initialSection,
-  verificationActive,
 }: {
   initialSection: string;
-  verificationActive: boolean;
 }) {
   const { getToken } = useAuth();
   const [notice, setNotice] = useState("");
-  const [verificationOpen, setVerificationOpen] = useState(false);
   const { data: profileMetaData } = useQuery<ClientProfileMetadata>({
     queryKey: ["profile-metadata"],
     queryFn: async () => {
@@ -92,16 +89,6 @@ export function ClientSettings({
       return result.data;
     },
   });
-
-  useEffect(() => {
-    if (
-      initialSection === "verifications" &&
-      verificationActive &&
-      profileMetaData?.identityVerified === false
-    ) {
-      setVerificationOpen(true);
-    }
-  }, [initialSection, profileMetaData?.identityVerified, verificationActive]);
 
   const saveNotice = (message: string) => {
     setNotice(message);
@@ -140,7 +127,6 @@ export function ClientSettings({
                   ? "Hiring as an individual"
                   : profileMetaData?.companyName ?? undefined
               }
-              identityVerified={profileMetaData?.identityVerified === true}
             />
           )}
           {initialSection === "finances" && <Finances onNotice={saveNotice} />}
@@ -150,22 +136,11 @@ export function ClientSettings({
               onSave={() => saveNotice("Hiring profile updated.")}
             />
           )}
-          {initialSection === "notifications" && <NotificationSettings onSave={() => saveNotice("Notification preferences saved.")} />}
-          {initialSection === "verifications" && (
-            <StripeVerification
-              verified={profileMetaData?.identityVerified === true}
-              onStart={() => setVerificationOpen(true)}
-            />
-          )}
+          {initialSection === "notifications" && <NotificationSettings />}
           {initialSection === "account" && <AccountSettings />}
         </div>
       </div>
 
-      {verificationOpen && (
-        <IdentityVerificationModal
-          onClose={() => setVerificationOpen(false)}
-        />
-      )}
     </>
   );
 }
@@ -174,17 +149,10 @@ function SectionCard({ title, description, children }: { title: string; descript
   return <section className="rounded-2xl border border-black/8 bg-white p-5 sm:p-6"><h2 className="text-lg font-semibold">{title}</h2>{description && <p className="mt-1.5 text-sm text-[#7d7975]">{description}</p>}<div className="mt-5">{children}</div></section>;
 }
 
-function Overview({
-  hiringAs,
-  identityVerified,
-}: {
-  hiringAs?: string;
-  identityVerified: boolean;
-}) {
+function Overview({ hiringAs }: { hiringAs?: string }) {
   const items = [
     { label: "Payment methods", value: "Cards & billing, managed in Stripe", href: "finances", icon: "solar:card-linear" },
     { label: "Hiring profile", value: hiringAs || "Not set yet", href: "company", icon: "solar:buildings-2-linear" },
-    { label: "Identity verification", value: identityVerified ? "Verified" : "Not verified", href: "verifications", icon: "solar:verified-check-linear" },
     { label: "Password & security", value: "Password, 2FA, and devices", href: "account", icon: "solar:shield-keyhole-linear" },
   ];
   return <div className="grid gap-4 sm:grid-cols-2">{items.map((item) => <Link key={item.label} href={`/settings?section=${item.href}`} className="rounded-2xl border border-black/8 bg-white p-5 hover:bg-[#fdf9f7]"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#faece4] text-[#dd5c1b]"><Icon icon={item.icon} width="20" /></span><h2 className="mt-5 font-semibold">{item.label}</h2><p className="mt-1 text-xs text-[#7d7975]">{item.value}</p><span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-[#dd5c1b]">Manage <Icon icon="solar:arrow-right-linear" width="13" /></span></Link>)}</div>;
@@ -511,88 +479,15 @@ function CompanySettings({
   );
 }
 
-function NotificationSettings({ onSave }: { onSave: () => void }) {
-  return <SectionCard title="Notification preferences" description="Choose the marketplace activity that should reach your inbox."><div className="divide-y divide-black/7">{["New proposals on my jobs", "Messages from talent", "Contract and milestone updates", "Payment and billing activity", "Product news and recommendations"].map((label, index) => <label key={label} className="flex items-center justify-between gap-4 py-4 first:pt-0"><span className="text-sm">{label}</span><input type="checkbox" defaultChecked={index < 4} className="h-4 w-4 accent-[#e66e32]" /></label>)}</div><button type="button" onClick={onSave} className="mt-3 h-10 rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white">Save preferences</button></SectionCard>;
-}
-
-function StripeVerification({
-  verified,
-  onStart,
-}: {
-  verified: boolean;
-  onStart: () => void;
-}) {
-  return <SectionCard title="Identity verification" description="Identity checks are securely completed and processed by Stripe Identity.">
-    <div className="flex flex-wrap items-center gap-4 rounded-xl border border-black/8 p-4">
-      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#faece4] text-[#dd5c1b]"><Icon icon="solar:user-id-linear" width="22" /></span>
-      <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{verified ? "Identity verified" : "Verify your identity"}</p><p className="mt-1 text-[10px] leading-5 text-[#817d79]">{verified ? "Your identity verification is complete." : "Required while managing an active contract."}</p></div>
-      {verified ? (
-        <span className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#faece4] px-4 text-xs font-semibold text-[#dd5c1b]"><Icon icon="solar:verified-check-bold" width="17" />Verification done</span>
-      ) : (
-        <button type="button" data-stripe-identity-trigger onClick={onStart} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white"><Icon icon="solar:shield-check-linear" width="17" />Verify with Stripe</button>
-      )}
-    </div>
-    <div className="mt-5 flex gap-3 rounded-xl bg-[#f9f2ee] p-4 text-xs leading-5 text-[#706a64]"><Icon icon="solar:lock-keyhole-linear" width="18" className="shrink-0 text-[#dd5c1b]" /><p>CoverPro does not manually collect or review identity documents. Stripe securely handles the verification session and returns only its result.</p></div>
-  </SectionCard>;
-}
-
-function IdentityVerificationModal({ onClose }: { onClose: () => void }) {
-  const { getToken } = useAuth();
-  const [redirecting, setRedirecting] = useState(false);
-  const [error, setError] = useState("");
-
-  const startVerification = async () => {
-    setRedirecting(true);
-    setError("");
-    try {
-      const token = await getToken();
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URI}/identity/session?role=client`,
-        {
-          method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
-      const result = await response.json();
-      if (!response.ok || !result.data?.url) {
-        throw new Error(result.message || "Verification could not start.");
-      }
-      window.location.assign(result.data.url);
-    } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Verification could not start.",
-      );
-      setRedirecting(false);
-    }
-  };
-
+function NotificationSettings() {
   return (
-    <div className="fixed inset-0 z-90 grid place-items-center bg-[#201a17]/45 p-5 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-        <div className="flex items-start justify-between gap-4">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#faece4] text-[#dd5c1b]">
-            <Icon icon="solar:user-id-linear" width="23" />
-          </span>
-          <button type="button" onClick={onClose} disabled={redirecting} aria-label="Close verification modal">
-            <Icon icon="solar:close-circle-linear" width="23" />
-          </button>
-        </div>
-        <h2 className="mt-4 text-xl font-semibold">Verify your identity</h2>
-        <p className="mt-2 text-sm leading-6 text-[#797570]">
-          You’ll be redirected to Stripe to securely verify your identity.
-          CoverPro does not store your identity document.
-        </p>
-        {error && <p className="mt-4 text-xs text-red-600">{error}</p>}
-        <div className="mt-6 flex justify-end gap-2">
-          <button type="button" onClick={onClose} disabled={redirecting} className="h-10 rounded-xl border border-black/10 px-4 text-xs font-semibold disabled:opacity-40">
-            Cancel
-          </button>
-          <button type="button" onClick={() => void startVerification()} disabled={redirecting} className="h-10 rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:opacity-50">
-            {redirecting ? "Redirecting..." : "Continue to verification"}
-          </button>
-        </div>
-      </div>
-    </div>
+    <SectionCard title="Notifications" description="What CoverPro emails you about.">
+      <p className="text-sm leading-6 text-[#77736f]">
+        We email you about bookings, contracts, payments, disputes, your account and unread
+        messages, as these often need a reply in time. Everything also appears in your notification
+        bell.
+      </p>
+    </SectionCard>
   );
 }
 
@@ -602,6 +497,7 @@ function AccountSettings() {
       <PasswordSection />
       <TwoFactorSection />
       <ActiveSessionsSection />
+      <DeleteAccount role="client" />
     </div>
   );
 }

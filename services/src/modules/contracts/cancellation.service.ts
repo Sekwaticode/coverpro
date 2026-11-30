@@ -14,6 +14,7 @@ import {
   agency_earning,
   client_spents,
   contract_cancellation_requests,
+  contract_disputes,
   contract_milestones,
   contracts,
   conversation_participants,
@@ -31,7 +32,7 @@ export type ProActor = { userId: string; agencyId?: string | null };
 
 const CANCELLABLE = ["ACTIVE", "PENDING"] as const;
 
-type ContractForCancel = {
+export type ContractForCancel = {
   id: string;
   title: string;
   status: string;
@@ -48,7 +49,7 @@ type ContractForCancel = {
   releasedMilestones: number;
 };
 
-const loadContract = async (contractId: string): Promise<ContractForCancel> => {
+export const loadContract = async (contractId: string): Promise<ContractForCancel> => {
   const [row] = (await db
     .select({
       id: contracts.id,
@@ -59,21 +60,23 @@ const loadContract = async (contractId: string): Promise<ContractForCancel> => {
       agencyId: contracts.agency_id,
       conversationId: contracts.conversation_id,
       tradesafeTransactionId: contracts.tradesafe_transaction_id,
+      // Written out with table names: Drizzle leaves them off columns in a query without
+      // joins, so inside these subqueries "id" would mean the milestone's own id.
       refundable: sql<string>`coalesce((
-        select sum(${contract_milestones.amount}) from ${contract_milestones}
-        where ${contract_milestones.contract_id} = ${contracts.id}
-          and ${contract_milestones.status} not in ('COMPLETED', 'CANCELLED')
+        select sum(item.amount) from contract_milestones item
+        where item.contract_id = contracts.id
+          and item.status not in ('COMPLETED', 'CANCELLED')
       ), 0)`,
       stripeFundedOpen: sql<number>`(
-        select count(*)::int from ${contract_milestones}
-        where ${contract_milestones.contract_id} = ${contracts.id}
-          and ${contract_milestones.funded_at} is not null
-          and ${contract_milestones.status} not in ('COMPLETED', 'CANCELLED')
+        select count(*)::int from contract_milestones item
+        where item.contract_id = contracts.id
+          and item.funded_at is not null
+          and item.status not in ('COMPLETED', 'CANCELLED')
       )`,
       releasedMilestones: sql<number>`(
-        select count(*)::int from ${contract_milestones}
-        where ${contract_milestones.contract_id} = ${contracts.id}
-          and ${contract_milestones.status} = 'COMPLETED'
+        select count(*)::int from contract_milestones item
+        where item.contract_id = contracts.id
+          and item.status = 'COMPLETED'
       )`,
     })
     .from(contracts)
@@ -83,7 +86,7 @@ const loadContract = async (contractId: string): Promise<ContractForCancel> => {
   return { ...row, refundable: Number(row.refundable) };
 };
 
-const assertPro = (contract: ContractForCancel, actor: ProActor) => {
+export const assertPro = (contract: ContractForCancel, actor: ProActor) => {
   const owns = actor.agencyId
     ? contract.agencyId === actor.agencyId
     : contract.freelancerId === actor.userId;
@@ -100,7 +103,7 @@ const rand = (value: number) =>
   `R${value.toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /** Posts a system message to the contract chat and bumps unread for the other side. */
-const postContractMessage = async (
+export const postContractMessage = async (
   contract: ContractForCancel,
   senderId: string | null,
   eventType: string,
@@ -144,7 +147,7 @@ const postContractMessage = async (
   await emitConversationUpdate(conversationId, senderId ?? undefined);
 };
 
-const notifyPro = async (
+export const notifyPro = async (
   contract: ContractForCancel,
   notification: { type: string; title: string; message: string },
 ) => {
@@ -160,7 +163,7 @@ const notifyPro = async (
   }
 };
 
-const notifyClient = (
+export const notifyClient = (
   contract: ContractForCancel,
   notification: { type: string; title: string; message: string },
 ) =>
@@ -170,6 +173,52 @@ const notifyClient = (
     link: `/contracts?contractId=${contract.id}`,
     metadata: { contractId: contract.id },
   });
+
+/** Hands a cancellation TradeSafe can't do automatically to CoverPro's team (once). */
+const openRefundCase = async (
+  contract: ContractForCancel,
+  input: { by: CancelledBy; actorId: string | null; reason: string },
+) => {
+  const [opened] = (await db
+    .insert(contract_disputes)
+    .values({
+      contract_id: contract.id,
+      kind: "REFUND",
+      // The actor is always on the pro's side: they cancelled, or accepted the client's request.
+      opened_by_role: "PRO",
+      opened_by: input.actorId!,
+      reason: input.reason,
+    })
+    .onConflictDoNothing()
+    .returning({ id: contract_disputes.id })) as { id: string }[];
+  // Already with CoverPro's team.
+  if (!opened) return;
+
+  await logger.error({
+    message: "Refund case opened: remaining escrow must be refunded manually",
+    eventName: "contract.refund_case.opened",
+    attributes: {
+      "coverpro.contract_id": contract.id,
+      "coverpro.dispute_id": opened.id,
+      "tradesafe.transaction_id": contract.tradesafeTransactionId ?? "",
+      "payment.amount": contract.refundable,
+    },
+  });
+  await postContractMessage(
+    contract,
+    input.actorId,
+    "CONTRACT_REFUND_CASE_OPENED",
+    `Cancellation agreed. CoverPro is arranging the refund of ${rand(contract.refundable)} still in escrow. Reason: ${input.reason}`,
+    true,
+  );
+  const notification = {
+    type: "CONTRACT_REFUND_CASE_OPENED",
+    title: "Refund being arranged",
+    message: `CoverPro is arranging the refund of the remaining escrow on “${contract.title}”.`,
+  };
+  await notifyClient(contract, notification);
+  await notifyPro(contract, notification);
+};
 
 /**
  * Cancels the contract: refunds unreleased escrow on TradeSafe (unless TradeSafe already
@@ -187,9 +236,10 @@ export const cancelContract = async (
     // milestone failed AND left it in PAYMENT_ERROR. Until TradeSafe confirms how to
     // refund only the unreleased milestones, don't attempt it.
     if (contract.tradesafeTransactionId && contract.releasedMilestones > 0) {
+      await openRefundCase(contract, input);
       throw new ApiError(
         409,
-        "Part of this contract has already been paid out, so it can't be cancelled automatically yet. Please contact CoverPro support to refund the remaining escrow.",
+        "Part of this contract has already been paid out, so the rest can't be refunded automatically. We've opened a refund case: CoverPro will arrange it with TradeSafe and update you both here.",
       );
     }
     if (contract.tradesafeTransactionId) {
@@ -255,6 +305,21 @@ export const cancelContract = async (
         and(
           eq(contract_cancellation_requests.contract_id, contract.id),
           eq(contract_cancellation_requests.status, "REQUESTED"),
+        ),
+      );
+
+    // So is any dispute: there's nothing left to argue over.
+    await transaction
+      .update(contract_disputes)
+      .set({
+        status: "RESOLVED",
+        resolution: "The contract was cancelled.",
+        resolved_at: now,
+      })
+      .where(
+        and(
+          eq(contract_disputes.contract_id, contract.id),
+          eq(contract_disputes.status, "OPEN"),
         ),
       );
 
@@ -396,7 +461,7 @@ export const respondToCancellation = async (
   await notifyClient(contract, {
     type: "CONTRACT_CANCELLATION_DECLINED",
     title: "Cancellation declined",
-    message: `The pro declined your request to cancel “${contract.title}”. Talk it through in the chat, or contact support if you can't agree.`,
+    message: `The pro declined your request to cancel “${contract.title}”. Talk it through in the chat, or open a dispute on the contract if you can't agree.`,
   });
   return null;
 };

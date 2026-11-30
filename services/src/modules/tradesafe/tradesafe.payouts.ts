@@ -126,7 +126,7 @@ export const getPayoutDetails = async (owner: ListingOwner, actorId: string) => 
 // Validation
 
 /** South African ID numbers are 13 digits with a Luhn check digit. */
-const isValidSaId = (id: string) => {
+export const isValidSaId = (id: string) => {
   if (!/^\d{13}$/.test(id)) return false;
   let sum = 0;
   for (let index = 0; index < 13; index += 1) {

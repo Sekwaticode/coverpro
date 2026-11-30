@@ -11,6 +11,9 @@ import {
 } from "./events/consumer.js";
 import { initializeMessagingSocket } from "./modules/messaging/messaging.socket.js";
 import { startPayoutCron } from "./modules/payouts/payouts.cron.js";
+import { startEmailCron } from "./modules/email/email.cron.js";
+import { startIdentityCron } from "./modules/identity/identity.cron.js";
+import { startReconcileCron } from "./modules/tradesafe/tradesafe.reconcile.cron.js";
 import { startAutoApproveCron } from "./modules/contracts/auto-approve.cron.js";
 
 let server: Server | undefined;
@@ -24,6 +27,9 @@ const start = async (): Promise<void> => {
   initializeMessagingSocket(server);
   startPayoutCron();
   startAutoApproveCron();
+  startReconcileCron();
+  startEmailCron();
+  startIdentityCron();
   server.listen(env.port, () => {
     console.log(
       `${SERVICE_NAME} listening on http://localhost:${env.port} in ${env.nodeEnv} mode`,

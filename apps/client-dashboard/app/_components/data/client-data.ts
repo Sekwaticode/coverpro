@@ -1,3 +1,4 @@
+import type { ContractDispute } from "../contracts/dispute-panel";
 export type JobStatus = "Open" | "Draft" | "Closed";
 
 export type ClientJob = {
@@ -99,6 +100,7 @@ export type ClientContract = {
   refundable: number;
   cancellation?: { reason: string | null; by: string | null; at: string | null } | null;
   cancellationRequest?: { id: string; reason: string; createdAt: string } | null;
+  dispute?: ContractDispute | null;
   milestones: {
     id: number | string;
     title: string;

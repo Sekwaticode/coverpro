@@ -7,6 +7,7 @@ import {
   Pagination,
   TableShell,
 } from "../../_components/ui";
+import { ModerationAction } from "../../_components/moderation-action";
 import { fetchAdmin } from "../../_components/fetch-admin";
 import { formatDate, initialsFor } from "../../_components/format";
 
@@ -23,6 +24,9 @@ interface AdminAccount {
   verified: boolean;
   paymentVerified: boolean;
   onboarded: boolean;
+  suspended: boolean;
+  suspendedReason: string | null;
+  deleted: boolean;
   createdAt: string;
 }
 
@@ -68,6 +72,7 @@ export default async function AccountsPage({
               <th className="px-5 py-3">Email</th>
               <th className="px-5 py-3">Status</th>
               <th className="px-5 py-3">Joined</th>
+              <th className="px-5 py-3">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -97,6 +102,8 @@ export default async function AccountsPage({
                 <td className="px-5 py-4 text-[#76726e]">{account.email}</td>
                 <td className="px-5 py-4">
                   <div className="flex flex-wrap gap-1.5">
+                    {account.deleted && <Badge label="Deleted" tone="gray" />}
+                    {account.suspended && <Badge label="Suspended" tone="red" />}
                     {account.verified && <Badge label="Verified" tone="green" />}
                     {account.onboarded ? (
                       <Badge label="Onboarded" tone="blue" />
@@ -107,6 +114,25 @@ export default async function AccountsPage({
                 </td>
                 <td className="px-5 py-4 text-[#8a8682]">
                   {formatDate(account.createdAt)}
+                </td>
+                <td className="px-5 py-4">
+                  {account.deleted || account.type === "Agency" ? null : account.suspended ? (
+                    <ModerationAction
+                      path={`accounts/${account.id}/reinstate`}
+                      label="Reinstate"
+                      title={`Reinstate ${account.name}?`}
+                      description={`Suspended because: ${account.suspendedReason ?? "no reason recorded"}`}
+                    />
+                  ) : (
+                    <ModerationAction
+                      path={`accounts/${account.id}/suspend`}
+                      label="Suspend"
+                      title={`Suspend ${account.name}?`}
+                      description="They're signed out, hidden and can't use CoverPro, and so is any company they own. Escrow isn't touched."
+                      noteLabel="Reason (sent to them)"
+                      danger
+                    />
+                  )}
                 </td>
               </tr>
             ))}

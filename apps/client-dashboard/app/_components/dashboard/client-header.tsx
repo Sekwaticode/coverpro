@@ -35,44 +35,8 @@ export function ClientHeader() {
       return result.data;
     },
   });
-  const { data: contracts = [] } = useQuery<
-    Array<{ status: "PENDING" | "ACTIVE" | "COMPLETED" }>
-  >({
-    queryKey: ["client-contracts"],
-    enabled: profileMetaData?.identityVerified === false,
-    queryFn: async () => {
-      const token = await getToken();
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URI}/contracts/client?role=client`,
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message);
-      return result.data;
-    },
-  });
-  const showVerificationWarning =
-    profileMetaData?.identityVerified === false &&
-    contracts.some((contract) => contract.status === "ACTIVE");
-
   return (
     <>
-      {showVerificationWarning && (
-        <div className="border-b border-[#a92f2f] bg-[#c83d3d]">
-          <div className="mx-auto flex min-h-10 max-w-360 items-center px-5 py-2 sm:px-8">
-            <p className="text-xs font-semibold text-white text-center w-full">
-              Please verify your identity as soon as possible to prevent account
-              restrictions.{" "}
-              <Link
-                href="/settings?section=verifications&active=true"
-                className="pl-2 underline underline-offset-2"
-              >
-                Verify identity
-              </Link>
-            </p>
-          </div>
-        </div>
-      )}
       <header className="sticky top-0 z-40 border-b border-black/7 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-17 max-w-360 items-center gap-5 px-5 sm:px-8">
           <Link href="/" className="flex shrink-0 items-center gap-2.5">

@@ -18,8 +18,14 @@ const navigation: Array<{ label: string; icon: IconName; href: string }> = [
   { label: "Proposals", icon: "proposal", href: "/proposals" },
   { label: "Contracts", icon: "contract", href: "/contracts" },
   { label: "Transactions", icon: "wallet", href: "/transactions" },
+  { label: "Disputes", icon: "bell", href: "/disputes" },
+  { label: "Services", icon: "jobs", href: "/listings" },
+  { label: "Identity checks", icon: "verified", href: "/verifications" },
+  { label: "Reports", icon: "shield", href: "/reports" },
+  { label: "Support", icon: "users", href: "/support" },
   { label: "Logs", icon: "logs", href: "/logs" },
   { label: "Systems", icon: "server", href: "/systems" },
+  { label: "Audit log", icon: "shield", href: "/audit-log" },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {

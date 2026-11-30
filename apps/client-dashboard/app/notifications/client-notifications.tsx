@@ -82,18 +82,6 @@ const initialNotifications: Notification[] = [
     category: "Contracts",
     unread: false,
   },
-  {
-    id: 6,
-    icon: "solar:verified-check-linear",
-    title: "Identity verification required",
-    description:
-      "Complete the secure Stripe Identity check before your first hire.",
-    time: "July 25",
-    date: "Earlier",
-    href: "/settings?section=verifications",
-    category: "Account",
-    unread: false,
-  },
 ];
 
 const filters = [

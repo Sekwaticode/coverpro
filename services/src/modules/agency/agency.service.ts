@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import { createClerkClient } from "@clerk/backend";
-import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import { db } from "../../database/client.js";
 import {
   accounts,
@@ -23,6 +23,7 @@ import { env } from "../../config/env.js";
 import { stripe } from "../../config/stripe.js";
 import { addAgencyConnects } from "../connects/connects.service.js";
 import { sendNotification } from "../../events/publisher.js";
+import { queueEmail } from "../email/email.service.js";
 import {
   EARNINGS_HOLD_PERIOD_MS,
   INITIAL_CONNECTS,
@@ -303,7 +304,7 @@ export const getAgencyMonthlyEarnings = async (agencyId: string) => {
   const rows = await db
     .select({
       month: sql<string>`to_char(date_trunc('month', ${earning_history.created_at}), 'YYYY-MM')`,
-      total: sql<string>`sum(${earning_history.amount} - ${earning_history.platform_fee_amount})`,
+      total: sql<string>`sum(${earning_history.amount} - ${earning_history.platform_fee_amount} - ${earning_history.escrow_fee_amount})`,
     })
     .from(earning_history)
     .where(
@@ -341,7 +342,7 @@ export const getAgencyEarningsOverview = async (agencyId: string) => {
     .select({
       id: earning_history.id,
       amount: earning_history.amount,
-      platformFeeAmount: earning_history.platform_fee_amount,
+      platformFeeAmount: sql<string>`${earning_history.platform_fee_amount} + ${earning_history.escrow_fee_amount}`,
       createdAt: earning_history.created_at,
       contractTitle: contracts.title,
       clientCompany: client_metadata.company_name,
@@ -682,6 +683,17 @@ export const getPublicAgencyProfile = async (
   });
 };
 
+/** Whether clients may see an agency: its owner isn't suspended. */
+export const isAgencyVisible = async (agencyId: string): Promise<boolean> => {
+  const [row] = await db
+    .select({ id: agency_metadata.id })
+    .from(agency_metadata)
+    .innerJoin(accounts, eq(accounts.auth_id, agency_metadata.owner_id))
+    .where(and(eq(agency_metadata.id, agencyId), isNull(accounts.suspended_at)))
+    .limit(1);
+  return Boolean(row);
+};
+
 export const getAgencyForMember = async (
   freelancerId: string,
 ): Promise<AgencyData | null> => {
@@ -956,6 +968,67 @@ export const getAgencyIdForMember = async (
   return membership?.agencyId ?? null;
 };
 
+/**
+ * What someone may do for their agency:
+ *   member  - see its work, chat, submit milestones
+ *   manager - also listings, bookings, cancelling contracts, disputes
+ *   owner   - also payout (bank) details
+ */
+export type AgencyAccess = "member" | "manager" | "owner";
+
+const ACCESS_LEVEL: Record<AgencyAccess, number> = { member: 0, manager: 1, owner: 2 };
+
+/** The caller's agency and access, or null if they aren't in one. */
+export const getAgencyAccess = async (
+  freelancerId: string,
+): Promise<{ agencyId: string; access: AgencyAccess } | null> => {
+  const [membership] = await db
+    .select({
+      agencyId: agency_members.agency_id,
+      role: agency_members.role,
+      ownerId: agency_metadata.owner_id,
+      ownerSuspendedAt: accounts.suspended_at,
+    })
+    .from(agency_members)
+    .innerJoin(agency_metadata, eq(agency_metadata.id, agency_members.agency_id))
+    .innerJoin(accounts, eq(accounts.auth_id, agency_metadata.owner_id))
+    .where(eq(agency_members.freelancer_id, freelancerId))
+    .limit(1);
+  if (!membership) return null;
+  if (membership.ownerSuspendedAt) {
+    throw new ApiError(403, "This company is suspended.");
+  }
+  return {
+    agencyId: membership.agencyId,
+    access:
+      membership.ownerId === freelancerId
+        ? "owner"
+        : membership.role === "Business manager"
+          ? "manager"
+          : "member",
+  };
+};
+
+/** The caller's agency ID, if they have at least `required` access to it. */
+export const requireAgencyAccess = async (
+  freelancerId: string,
+  required: AgencyAccess,
+): Promise<string> => {
+  const membership = await getAgencyAccess(freelancerId);
+  if (!membership) {
+    throw new ApiError(404, "No agency workspace was found for this account.");
+  }
+  if (ACCESS_LEVEL[membership.access] < ACCESS_LEVEL[required]) {
+    throw new ApiError(
+      403,
+      required === "owner"
+        ? "Only the company owner can do this."
+        : "Only the company owner or a business manager can do this.",
+    );
+  }
+  return membership.agencyId;
+};
+
 export const getAgencyOwnerVerification = async (
   agencyId: string,
 ): Promise<{ ownerId: string; identityVerified: boolean } | null> => {
@@ -1167,6 +1240,22 @@ export const inviteAgencyMember = async (
   if (!invitation) throw new ApiError(500, "The invitation could not be sent.");
 
   const notifiedInApp = await notifyInvitee(email, agencyId, agencyName);
+  // People with an account are emailed through their notification.
+  if (!notifiedInApp) {
+    await queueEmail({
+      dedupeKey: `agency-invitation:${invitation.id}`,
+      to: email,
+      subject: `${agencyName} invited you to join CoverPro`,
+      heading: "You've been invited",
+      paragraphs: [
+        `${agencyName} invited you to join their team on CoverPro.`,
+        "Sign up as a service provider with this email address, then accept the invitation from your dashboard.",
+      ],
+      button: env.landingPage
+        ? { label: "Sign up", url: `${env.landingPage}/signup?role=freelancer` }
+        : undefined,
+    });
+  }
 
   return { ...invitation, avatarUrl: null, notifiedInApp };
 };
@@ -1493,7 +1582,7 @@ export const searchPublicAgencies = async (
     WHERE ${agency_members.agency_id} = ${agency_metadata.id}
   )`;
 
-  const conditions = [eq(agency_metadata.is_onboarded, true)];
+  const conditions = [eq(agency_metadata.is_onboarded, true), isNull(accounts.suspended_at)];
   if (filters.specialty) {
     conditions.push(eq(agency_metadata.specialty, filters.specialty));
   }

@@ -1,5 +1,6 @@
 "use client";
 
+import { DisputePanel } from "./dispute-panel";
 import { ProCancellationPanel } from "./pro-cancellation-panel";
 import Link from "next/link";
 import { Icon } from "../ui/icon";
@@ -232,6 +233,16 @@ export function ContractDrawer({
           {contract.cancellationInfo && onChanged && (
             <ProCancellationPanel
               info={contract.cancellationInfo}
+              scope="agency"
+              onChanged={onChanged}
+            />
+          )}
+          {contract.cancellationInfo && onChanged && (
+            <DisputePanel
+              contractId={contract.cancellationInfo.contractId}
+              active={contract.cancellationInfo.apiStatus === "ACTIVE"}
+              dispute={contract.cancellationInfo.dispute}
+              side="pro"
               scope="agency"
               onChanged={onChanged}
             />

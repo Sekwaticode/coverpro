@@ -13,6 +13,7 @@ import {
 } from "../modules/notifications/notification.sse.js";
 import { getNats } from "../config/nats.js";
 import { logger } from "../config/logger.js";
+import { queueNotificationEmails } from "../modules/email/notification-emails.js";
 
 const codec = JSONCodec<NotificationEvent>();
 const buffer: Array<{ event: NotificationEvent; message: JsMsg }> = [];
@@ -42,6 +43,10 @@ const flush = async () => {
       )
       .onConflictDoNothing({ target: notifications.event_id })
       .returning();
+
+    // Before acknowledging, and for the whole batch: a redelivered event may be stored
+    // already without its email having been queued (queueing twice is harmless).
+    await queueNotificationEmails(batch.map(({ event }) => event));
 
     batch.forEach(({ message }) => message.ack());
     inserted.forEach((notification) =>

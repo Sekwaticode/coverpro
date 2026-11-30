@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import { db } from "../../database/client.js";
 import {
   accounts,
@@ -235,7 +235,7 @@ export const getFreelancerMonthlyEarnings = async (userId: string) => {
   const rows = await db
     .select({
       month: sql<string>`to_char(date_trunc('month', ${earning_history.created_at}), 'YYYY-MM')`,
-      total: sql<string>`sum(${earning_history.amount} - ${earning_history.platform_fee_amount})`,
+      total: sql<string>`sum(${earning_history.amount} - ${earning_history.platform_fee_amount} - ${earning_history.escrow_fee_amount})`,
     })
     .from(earning_history)
     .where(
@@ -273,7 +273,8 @@ export const getFreelancerEarningsOverview = async (userId: string) => {
     .select({
       id: earning_history.id,
       amount: earning_history.amount,
-      platformFeeAmount: earning_history.platform_fee_amount,
+      // CoverPro's fee plus TradeSafe's: everything taken off what the client paid.
+      platformFeeAmount: sql<string>`${earning_history.platform_fee_amount} + ${earning_history.escrow_fee_amount}`,
       createdAt: earning_history.created_at,
       contractTitle: contracts.title,
       clientCompany: client_metadata.company_name,
@@ -395,7 +396,8 @@ export const getFreelancerEarningsCertificateData = async (
   const rows = await db
     .select({
       amount: earning_history.amount,
-      platformFeeAmount: earning_history.platform_fee_amount,
+      // CoverPro's fee plus TradeSafe's: everything taken off what the client paid.
+      platformFeeAmount: sql<string>`${earning_history.platform_fee_amount} + ${earning_history.escrow_fee_amount}`,
       createdAt: earning_history.created_at,
     })
     .from(earning_history)
@@ -748,6 +750,7 @@ export const saveFreelancerProfile = async (
       role: "freelancer",
       accountExists: true,
       isOnboarded: true,
+      suspended: false,
     }),
   );
 
@@ -962,7 +965,8 @@ export const getPublicFreelancerProfile = async (profileId: string) => {
   const [freelancer] = await db
     .select({ userId: freelancer_metadata.auth_id })
     .from(freelancer_metadata)
-    .where(eq(freelancer_metadata.id, profileId))
+    .innerJoin(accounts, eq(accounts.auth_id, freelancer_metadata.auth_id))
+    .where(and(eq(freelancer_metadata.id, profileId), isNull(accounts.suspended_at)))
     .limit(1);
   if (!freelancer) return null;
 
@@ -1036,7 +1040,7 @@ export const searchPublicFreelancers = async (
   const offset = pagination.offset ?? 0;
   const normalizedQuery = (filters.query ?? "").trim().toLowerCase();
 
-  const conditions = [];
+  const conditions = [isNull(accounts.suspended_at)];
   if (filters.verifiedOnly) conditions.push(eq(accounts.identityVerified, true));
   if (filters.availableOnly) {
     conditions.push(eq(freelancer_metadata.availability_status, "AVAILABLE"));

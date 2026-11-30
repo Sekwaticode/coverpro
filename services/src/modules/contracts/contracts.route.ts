@@ -6,6 +6,10 @@ import {
   requestCancellationHandler,
   withdrawCancellationHandler,
 } from "./cancellation.controller.js";
+import {
+  openDisputeHandler,
+  withdrawDisputeHandler,
+} from "./disputes.controller.js";
 import { isAuthenticated } from "../../middleware/auth.middleware.js";
 import {
   contractWebhook,
@@ -52,6 +56,9 @@ contractsRouter.post(
   createAdditionalMilestone,
 );
 contractsRouter.post("/:contractId/finish", isAuthenticated, finishContract);
+// Disputes: either side opens one; CoverPro's team resolves it.
+contractsRouter.post("/:contractId/disputes", isAuthenticated, openDisputeHandler);
+contractsRouter.post("/:contractId/disputes/:disputeId/withdraw", isAuthenticated, withdrawDisputeHandler);
 // Cancellation: the pro cancels directly; the client requests and the pro responds.
 contractsRouter.post("/:contractId/cancel", isAuthenticated, cancelContractHandler);
 contractsRouter.post("/:contractId/cancellation-requests", isAuthenticated, requestCancellationHandler);

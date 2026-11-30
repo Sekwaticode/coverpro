@@ -1,5 +1,6 @@
 import { Icon } from "@iconify/react";
 import Link from "next/link";
+import { ReportButton } from "../report-button";
 import { ProfileServices } from "../services/profile-services";
 import type { ClientProposal } from "../data/client-data";
 import { OngoingProjects } from "./ongoing-projects";
@@ -128,10 +129,16 @@ export function PublicMarketplaceProfile({
                 Identity verified
               </div>
               <p className="mt-2 text-xs leading-5 text-[#706a63]">
-                Securely verified through Stripe Identity.
+                Verified by CoverPro with VerifyNow.
               </p>
             </section>
           )}
+          <ReportButton
+            targetType="FREELANCER"
+            targetId={profile.freelancerId ?? String(profile.id)}
+            label="Report this pro"
+            role="client"
+          />
           {profile.agency && (
             <section className="rounded-2xl border border-black/8 bg-white p-5">
               <p className="text-xs font-semibold tracking-wide text-[#8a8682] uppercase">

@@ -2,6 +2,8 @@ import { RequestHandler } from "express";
 import type { ListingMilestone } from "../../database/schema.js";
 import { ApiError } from "../../utils/api-error.js";
 import { asyncHandler } from "../../utils/async-handler.js";
+import { requireVerifiedOwner } from "../identity/identity.service.js";
+import { suggestMilestones } from "./milestone-suggestions.js";
 import { resolveProOwner } from "./listings.owner.js";
 import {
   createListing,
@@ -84,13 +86,15 @@ export const getMyListingsHandler: RequestHandler = asyncHandler(async (request,
 });
 
 export const createListingHandler: RequestHandler = asyncHandler(async (request, response) => {
-  const owner = await resolveProOwner(request);
+  const owner = await resolveProOwner(request, "manager");
+  await requireVerifiedOwner(owner);
   const listing = await createListing(owner, parseListing(request.body ?? {}));
   response.status(201).json({ success: true, message: "Service published.", data: listing });
 });
 
 export const updateListingHandler: RequestHandler = asyncHandler(async (request, response) => {
-  const owner = await resolveProOwner(request);
+  const owner = await resolveProOwner(request, "manager");
+  await requireVerifiedOwner(owner);
   const body = (request.body ?? {}) as Record<string, unknown>;
   const listing = await updateListing(owner, idParam(request.params.id), {
     ...parseListing(body),
@@ -100,16 +104,31 @@ export const updateListingHandler: RequestHandler = asyncHandler(async (request,
 });
 
 export const setListingStatusHandler: RequestHandler = asyncHandler(async (request, response) => {
-  const owner = await resolveProOwner(request);
+  const owner = await resolveProOwner(request, "manager");
   const status = parseStatus(request.body?.status);
   if (!status) throw new ApiError(400, "Status is required.");
+  if (status === "ACTIVE") await requireVerifiedOwner(owner);
   const listing = await setListingStatus(owner, idParam(request.params.id), status);
   response.status(200).json({ success: true, message: "Service updated.", data: listing });
 });
 
 export const deleteListingHandler: RequestHandler = asyncHandler(async (request, response) => {
-  await deleteListing(await resolveProOwner(request), idParam(request.params.id));
+  await deleteListing(await resolveProOwner(request, "manager"), idParam(request.params.id));
   response.status(200).json({ success: true, message: "Service deleted.", data: null });
+});
+
+/** POST /listings/suggest-milestones { title, description, category, budget? } */
+export const suggestMilestonesHandler: RequestHandler = asyncHandler(async (request, response) => {
+  await resolveProOwner(request, "manager");
+  const body = (request.body ?? {}) as Record<string, unknown>;
+  const budget = Number(body.budget);
+  const data = await suggestMilestones(request.auth!.userId, {
+    title: text(body.title, "Title", 5, 120),
+    description: text(body.description, "Description", 30, 5000),
+    category: text(body.category, "Category", 1, 60),
+    budget: Number.isFinite(budget) && budget >= 1 && budget <= MAX_PRICE ? budget : null,
+  });
+  response.status(200).json({ success: true, message: "Milestones suggested.", data });
 });
 
 const queryText = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : undefined);

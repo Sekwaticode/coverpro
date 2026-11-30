@@ -18,7 +18,8 @@ export type ServiceListing = {
   price: number;
   milestones: Milestone[];
   deliveryDays: number;
-  status: "ACTIVE" | "PAUSED";
+  status: "ACTIVE" | "PAUSED" | "REMOVED";
+  removedReason: string | null;
 };
 
 type Draft = {
@@ -175,7 +176,11 @@ export function ServicesManager({ scope }: { scope?: "agency" }) {
                         : "bg-[#f0eeec] text-[#7c7874]"
                     }`}
                   >
-                    {listing.status === "ACTIVE" ? "Live" : "Paused"}
+                    {listing.status === "ACTIVE"
+                      ? "Live"
+                      : listing.status === "REMOVED"
+                        ? "Removed by CoverPro"
+                        : "Paused"}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-[#807c78]">
@@ -186,10 +191,14 @@ export function ServicesManager({ scope }: { scope?: "agency" }) {
                 <p className="mt-3 line-clamp-2 text-sm leading-6 text-[#5f5b57]">
                   {listing.description}
                 </p>
+                {listing.status === "REMOVED" && listing.removedReason && (
+                  <p className="mt-2 text-xs text-[#a65050]">Reason: {listing.removedReason}</p>
+                )}
               </div>
               <div className="flex shrink-0 flex-wrap gap-2">
                 <button
                   type="button"
+                  hidden={listing.status === "REMOVED"}
                   onClick={() => setEditing(listing)}
                   className="h-9 cursor-pointer rounded-xl border border-black/10 px-3 text-xs font-semibold hover:bg-black/3"
                 >
@@ -197,6 +206,7 @@ export function ServicesManager({ scope }: { scope?: "agency" }) {
                 </button>
                 <button
                   type="button"
+                  hidden={listing.status === "REMOVED"}
                   disabled={toggleStatus.isPending}
                   onClick={() => toggleStatus.mutate(listing)}
                   className="h-9 cursor-pointer rounded-xl border border-black/10 px-3 text-xs font-semibold hover:bg-black/3 disabled:opacity-50"
@@ -226,6 +236,12 @@ export function ServicesManager({ scope }: { scope?: "agency" }) {
           <ServiceForm
             listing={editing === "new" ? null : editing}
             onClose={() => setEditing(null)}
+            onSuggest={(body) =>
+              call(`/listings/suggest-milestones?role=freelancer${scopeParam}`, {
+                method: "POST",
+                body: JSON.stringify(body),
+              })
+            }
             onSave={async (body, id) => {
               await call(
                 id
@@ -246,10 +262,12 @@ export function ServicesManager({ scope }: { scope?: "agency" }) {
 function ServiceForm({
   listing,
   onClose,
+  onSuggest,
   onSave,
 }: {
   listing: ServiceListing | null;
   onClose: () => void;
+  onSuggest: (body: Record<string, unknown>) => Promise<Milestone[]>;
   onSave: (body: Record<string, unknown>, id?: string) => Promise<void>;
 }) {
   const [draft, setDraft] = useState<Draft>(() =>
@@ -278,6 +296,41 @@ function ServiceForm({
       document.body.style.overflow = previousOverflow;
     };
   }, []);
+
+  const [suggesting, setSuggesting] = useState(false);
+  const canSuggest =
+    draft.title.trim().length >= 5 &&
+    draft.description.trim().length >= 30 &&
+    Boolean(draft.category.trim());
+
+  const suggest = async () => {
+    const started = draft.milestones.some((m) => m.title || m.description || m.days);
+    if (started && !window.confirm("Replace your milestones with suggested ones?")) return;
+    setSuggesting(true);
+    setError("");
+    try {
+      const milestones = await onSuggest({
+        title: draft.title,
+        description: draft.description,
+        category: draft.category,
+        // A price that's already filled in is kept as the total.
+        budget: total || undefined,
+      });
+      setDraft((current) => ({
+        ...current,
+        milestones: milestones.map((m) => ({
+          title: m.title,
+          description: m.description,
+          amount: String(m.amount),
+          days: String(m.days),
+        })),
+      }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Milestones could not be suggested.");
+    } finally {
+      setSuggesting(false);
+    }
+  };
 
   const total = draft.milestones.reduce((sum, m) => sum + (Number(m.amount) || 0), 0);
   const totalDays = draft.milestones.reduce((sum, m) => sum + (Number(m.days) || 0), 0);
@@ -416,6 +469,21 @@ function ServiceForm({
                 {totalDays} {totalDays === 1 ? "day" : "days"}
               </p>
             </div>
+
+            <button
+              type="button"
+              disabled={suggesting || !canSuggest}
+              onClick={() => void suggest()}
+              className="mt-3 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-black/10 px-3 text-xs font-semibold hover:bg-black/3 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Icon icon="solar:magic-stick-3-linear" width="16" />
+              {suggesting ? "Thinking…" : "Suggest milestones with AI"}
+            </button>
+            <p className="mt-1 text-[11px] text-[#807c78]">
+              {canSuggest
+                ? "A starting point to edit. Check the amounts and days before you publish."
+                : "Fill in the title, category and description first."}
+            </p>
 
             <div className="mt-3 grid gap-3">
               {draft.milestones.map((milestone, index) => (

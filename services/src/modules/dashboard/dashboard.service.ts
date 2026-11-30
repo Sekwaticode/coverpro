@@ -197,11 +197,17 @@ const getMilestoneTotals = async (where: SQL | undefined) => {
   return row;
 };
 
-const getReleasedTotals = async (where: SQL | undefined) => {
+/** Pros also pay TradeSafe's fee; for everyone else only CoverPro's fee is of interest. */
+const releasedFee = (scope: DashboardScope) =>
+  scope.role === "pro" || scope.role === "agency"
+    ? sql<string>`${earning_history.platform_fee_amount} + ${earning_history.escrow_fee_amount}`
+    : sql<string>`${earning_history.platform_fee_amount}`;
+
+const getReleasedTotals = async (scope: DashboardScope, where: SQL | undefined) => {
   const [row] = await db
     .select({
       gross: sql<string>`coalesce(sum(${earning_history.amount}), 0)`,
-      fees: sql<string>`coalesce(sum(${earning_history.platform_fee_amount}), 0)`,
+      fees: sql<string>`coalesce(sum(${releasedFee(scope)}), 0)`,
     })
     .from(earning_history)
     .innerJoin(contracts, eq(contracts.id, earning_history.contract_id))
@@ -209,7 +215,7 @@ const getReleasedTotals = async (where: SQL | undefined) => {
   return row;
 };
 
-const getMonthlyReleased = async (where: SQL | undefined) => {
+const getMonthlyReleased = async (scope: DashboardScope, where: SQL | undefined) => {
   const keys = recentMonthKeys();
   const spanStart = new Date(Date.parse(`${keys[0]}-01T00:00:00Z`) - SA_OFFSET_MS);
   const month = sql<string>`to_char(${earning_history.created_at} at time zone 'Africa/Johannesburg', 'YYYY-MM')`;
@@ -217,7 +223,7 @@ const getMonthlyReleased = async (where: SQL | undefined) => {
     .select({
       month,
       gross: sql<string>`sum(${earning_history.amount})`,
-      fees: sql<string>`sum(${earning_history.platform_fee_amount})`,
+      fees: sql<string>`sum(${releasedFee(scope)})`,
     })
     .from(earning_history)
     .innerJoin(contracts, eq(contracts.id, earning_history.contract_id))
@@ -362,7 +368,7 @@ const getRecentProjects = async (scope: DashboardScope, where: SQL | undefined) 
   });
 };
 
-const getRecentPayments = async (where: SQL | undefined): Promise<DashboardData["payments"]> => {
+const getRecentPayments = async (scope: DashboardScope, where: SQL | undefined): Promise<DashboardData["payments"]> => {
   const [released, escrowed, legacyFunded, refunds] = await Promise.all([
     db
       .select({
@@ -370,7 +376,7 @@ const getRecentPayments = async (where: SQL | undefined): Promise<DashboardData[
         contractId: contracts.id,
         title: contract_milestones.title,
         amount: earning_history.amount,
-        fee: earning_history.platform_fee_amount,
+        fee: releasedFee(scope),
         date: earning_history.created_at,
       })
       .from(earning_history)
@@ -472,13 +478,13 @@ export const getDashboard = async (scope: DashboardScope): Promise<DashboardData
   const [totals, released, months, contractCounts, bookings, upcoming, recentProjects, payments] =
     await Promise.all([
       getMilestoneTotals(where),
-      getReleasedTotals(where),
-      getMonthlyReleased(where),
+      getReleasedTotals(scope, where),
+      getMonthlyReleased(scope, where),
       getContractCounts(where),
       getBookingTotals(bookingScope(scope)),
       getUpcomingMilestones(where),
       getRecentProjects(scope, where),
-      getRecentPayments(where),
+      getRecentPayments(scope, where),
     ]);
 
   const pending = contractCounts.pending + bookings.requested + bookings.awaitingPayment;

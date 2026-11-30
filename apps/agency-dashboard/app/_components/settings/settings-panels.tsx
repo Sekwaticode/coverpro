@@ -1,5 +1,6 @@
 "use client";
 
+import { IdentityVerification } from "../identity/identity-verification";
 import { Icon } from "@iconify/react";
 import { useAuth } from "@clerk/nextjs";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -124,7 +125,7 @@ export function OverviewPanel({
       title: "Identity verification",
       detail: verification
         ? verification.identityVerified
-          ? "Company owner verified through Stripe"
+          ? "Company owner verified"
           : "Company owner not verified yet"
         : "Loading...",
       section: "verification" as const,
@@ -827,24 +828,6 @@ export function MembersPanel() {
 
 export function VerificationPanel() {
   const { getToken } = useAuth();
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [redirecting, setRedirecting] = useState(false);
-  const [error, setError] = useState("");
-
-  const { data: agency } = useQuery({
-    queryKey: ["agency-mine"],
-    queryFn: async () => {
-      const token = await getToken();
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URI}/agency/mine?role=freelancer`,
-        { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" },
-      );
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message);
-      return result.data as { members: AgencyMemberSummary[] } | null;
-    },
-  });
-
   const { data: verification, isLoading } = useQuery({
     queryKey: ["agency-verification"],
     queryFn: async () => {
@@ -859,135 +842,24 @@ export function VerificationPanel() {
     },
   });
 
-  const owner = agency?.members.find((member) => member.isOwner);
-  const verified = verification?.identityVerified === true;
-
-  const startVerification = async () => {
-    setRedirecting(true);
-    setError("");
-    try {
-      const token = await getToken();
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URI}/identity/session?role=freelancer&context=agency`,
-        { method: "POST", headers: { Authorization: `Bearer ${token}` } },
-      );
-      const result = await response.json();
-      if (!response.ok || !result.data?.url) {
-        throw new Error(result.message || "Verification could not start.");
-      }
-      window.location.assign(result.data.url);
-    } catch (caughtError) {
-      setError(
-        caughtError instanceof Error
-          ? caughtError.message
-          : "Verification could not start.",
-      );
-      setRedirecting(false);
-    }
-  };
-
   return (
     <Panel
       title="Identity verification"
-      description="The company owner completes identity verification securely through Stripe Identity."
+      description="The company owner verifies their identity before the company can publish services or accept bookings."
     >
       <div className="p-5 sm:p-6">
-        <div className="flex flex-wrap items-center gap-4 rounded-xl border border-black/8 p-4">
-          {owner?.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={owner.avatarUrl}
-              alt=""
-              className="h-11 w-11 shrink-0 rounded-xl object-cover"
-            />
-          ) : (
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#faece4] text-[#dd5c1b]">
-              <Icon icon="solar:user-id-linear" width="22" />
-            </span>
-          )}
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold">
-              {owner?.name ?? "Company owner"}
-            </p>
-            <p className="mt-1 text-xs text-[#807c78]">
-              {isLoading
-                ? "Checking verification status..."
-                : verified
-                  ? "Company owner identity verified by Stripe."
-                  : "The company owner has not verified their identity yet."}
-            </p>
-          </div>
-          {verified ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#faece4] px-3 py-1.5 text-xs font-semibold text-[#dd5c1b]">
-              <Icon icon="solar:verified-check-bold" width="15" />
-              Verified
-            </span>
-          ) : verification?.isOwner ? (
-            <button
-              type="button"
-              onClick={() => setConfirmOpen(true)}
-              className="h-10 cursor-pointer rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white"
-            >
-              Verify with Stripe
-            </button>
-          ) : (
-            !isLoading && (
-              <span className="text-xs text-[#8a8682]">
-                Only the company owner can verify identity.
-              </span>
-            )
-          )}
-        </div>
-        <p className="mt-4 rounded-xl bg-[#f9f2ee] p-4 text-xs leading-5 text-[#706a64]">
-          Stripe securely handles identity information. CoverPro does not
-          manually collect or review identity documents.
-        </p>
+        {isLoading ? (
+          <div className="h-24 animate-pulse rounded-2xl bg-[#f6f1ed]" />
+        ) : verification?.isOwner ? (
+          <IdentityVerification scope="agency" />
+        ) : (
+          <p className="text-sm text-[#77736f]">
+            {verification?.identityVerified
+              ? "The company owner is verified."
+              : "The company owner hasn't verified their identity yet. Only they can do this."}
+          </p>
+        )}
       </div>
-
-      {confirmOpen && (
-        <div className="fixed inset-0 z-90 grid place-items-center bg-[#201a17]/45 p-5 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-4">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#faece4] text-[#dd5c1b]">
-                <Icon icon="solar:user-id-linear" width="23" />
-              </span>
-              <button
-                type="button"
-                onClick={() => setConfirmOpen(false)}
-                disabled={redirecting}
-                aria-label="Close verification modal"
-              >
-                <Icon icon="solar:close-circle-linear" width="23" />
-              </button>
-            </div>
-            <h2 className="mt-4 text-xl font-semibold">Verify your identity</h2>
-            <p className="mt-2 text-sm leading-6 text-[#797570]">
-              You&apos;ll be redirected to Stripe to securely verify your
-              identity as the company owner. CoverPro does not store your
-              identity document.
-            </p>
-            {error && <p className="mt-4 text-xs text-red-600">{error}</p>}
-            <div className="mt-6 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmOpen(false)}
-                disabled={redirecting}
-                className="h-10 rounded-xl border border-black/10 px-4 text-xs font-semibold disabled:opacity-40"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => void startVerification()}
-                disabled={redirecting}
-                className="h-10 rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:opacity-50"
-              >
-                {redirecting ? "Redirecting..." : "Continue to verification"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </Panel>
   );
 }
@@ -1018,8 +890,8 @@ export function NotificationsPanel() {
         ))}
       </div>
       <p className="border-t border-black/7 px-5 py-4 text-xs leading-5 text-[#807c78] sm:px-6">
-        Every current team member sees these updates in the notification bell in
-        real time. Per-notification preferences aren&apos;t configurable yet.
+        Every team member sees these in the notification bell. The owner and business managers are
+        also emailed about bookings, contracts, payments and unread messages.
       </p>
     </Panel>
   );

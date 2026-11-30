@@ -1,8 +1,10 @@
 import { createClerkClient } from "@clerk/backend";
-import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, or, type SQL } from "drizzle-orm";
 import { env } from "../../config/env.js";
 import { db } from "../../database/client.js";
 import {
+  accounts,
+  agency_metadata,
   contracts,
   conversation_participants,
   conversations,
@@ -13,14 +15,20 @@ import {
 import { sendNotification } from "../../events/publisher.js";
 import { ApiError } from "../../utils/api-error.js";
 import type { ListingMilestone } from "../../database/schema.js";
-import { getListingOwners } from "../listings/listings.service.js";
+import { getListingOwners, ownerNotSuspended } from "../listings/listings.service.js";
 import type { ListingOwner } from "../listings/listings.owner.js";
+import { getAgencyIdForMember } from "../agency/agency.service.js";
+import { logger } from "../../config/logger.js";
 import { sendMessage } from "../messaging/messaging.service.js";
 import { getClientTradeSafeToken } from "../contracts/contracts.service.js";
 import {
+  cancelTradeSafeTransaction,
+  CLOSED_STATES,
   createEscrowTransaction,
   getCheckoutLink,
   getPlatformToken,
+  getTradeSafeTransaction,
+  UNPAID_STATES,
 } from "../tradesafe/tradesafe.api.js";
 import { getSellerToken, hasPayoutDetails } from "../tradesafe/tradesafe.payouts.js";
 import { PLATFORM_FEE_RATE } from "../../config/constants.js";
@@ -79,10 +87,16 @@ export const requestBooking = async (
   const [listing]: ListingRow[] = await db
     .select()
     .from(service_listings)
-    .where(eq(service_listings.id, input.listingId))
+    .where(and(eq(service_listings.id, input.listingId), ownerNotSuspended))
     .limit(1);
   if (!listing || listing.status !== "ACTIVE") {
     throw new ApiError(404, "This service is no longer available.");
+  }
+  if (
+    listing.freelancer_id === clientId ||
+    (listing.agency_id && (await getAgencyIdForMember(clientId)) === listing.agency_id)
+  ) {
+    throw new ApiError(403, "You can't book your own service.");
   }
 
   const [open] = await db
@@ -310,36 +324,112 @@ export const declineBooking = async (owner: ListingOwner, id: string, reason: st
   return fromRow(updated as BookingRow);
 };
 
-export const cancelBooking = async (clientId: string, id: string) => {
-  // Once money is moving through TradeSafe, the booking can't simply be cancelled.
-  const [payment] = (await db
-    .select({ state: tradesafe_transactions.state })
-    .from(tradesafe_transactions)
-    .where(
-      and(
-        eq(tradesafe_transactions.booking_id, id),
-        eq(tradesafe_transactions.client_id, clientId),
-        ne(tradesafe_transactions.state, "CREATED"),
-      ),
-    )
-    .limit(1)) as { state: string }[];
-  if (payment) {
-    throw new ApiError(409, "Your payment is already being processed, so this booking can't be cancelled.");
+/** Asks TradeSafe where a payment really stands; our stored state can be out of date. */
+const livePaymentState = async (transactionId: string) => {
+  try {
+    return (await getTradeSafeTransaction(transactionId)).state;
+  } catch (error) {
+    await logger.error({
+      message: "TradeSafe transaction lookup failed",
+      eventName: "tradesafe.transaction.lookup_failed",
+      attributes: {
+        "tradesafe.transaction_id": transactionId,
+        "error.message": error instanceof Error ? error.message : String(error),
+      },
+    });
+    throw new ApiError(502, "We couldn't reach TradeSafe to check this payment. Please try again.");
   }
+};
 
-  const [updated]: BookingRow[] = await db
-    .update(service_bookings)
-    .set({ status: "CANCELLED", updated_at: new Date() })
+/** No money goes into escrow for a pro who is suspended or gone. */
+const assertProActive = async (booking: BookingRow) => {
+  const [pro] = (await db
+    .select({ suspendedAt: accounts.suspended_at })
+    .from(accounts)
+    .leftJoin(agency_metadata, eq(agency_metadata.owner_id, accounts.auth_id))
     .where(
-      and(
-        eq(service_bookings.id, id),
-        eq(service_bookings.client_id, clientId),
-        inArray(service_bookings.status, OPEN_STATUSES),
-      ),
+      booking.agency_id
+        ? eq(agency_metadata.id, booking.agency_id)
+        : eq(accounts.auth_id, booking.freelancer_id!),
     )
-    .returning();
-  if (!updated) throw new ApiError(404, "Open booking request not found.");
+    .limit(1)) as { suspendedAt: Date | null }[];
+  if (!pro || pro.suspendedAt) {
+    throw new ApiError(409, "This pro is no longer available. Please cancel this booking.");
+  }
+};
 
+/**
+ * Closes a request or an accepted booking that hasn't been paid, and kills any checkout
+ * link. Refuses once money is moving.
+ */
+const closeUnpaidBooking = async (id: string, party: SQL, reason: string) =>
+  // The lock keeps a payment from being started, or a contract created, meanwhile.
+  db.transaction(async (transaction) => {
+    const [booking]: BookingRow[] = await transaction
+      .select()
+      .from(service_bookings)
+      .where(
+        and(
+          eq(service_bookings.id, id),
+          party,
+          inArray(service_bookings.status, OPEN_STATUSES),
+        ),
+      )
+      .for("update");
+    if (!booking) throw new ApiError(404, "Open booking request not found.");
+
+    const payments = (await transaction
+      .select({ transactionId: tradesafe_transactions.transaction_id })
+      .from(tradesafe_transactions)
+      .where(eq(tradesafe_transactions.booking_id, id))) as { transactionId: string }[];
+    for (const { transactionId } of payments) {
+      const state = await livePaymentState(transactionId);
+      if (CLOSED_STATES.has(state)) continue;
+      // Once money is moving through TradeSafe, the booking can't simply be cancelled.
+      if (!UNPAID_STATES.has(state)) {
+        throw new ApiError(
+          409,
+          "Your payment is already being processed, so this booking can't be cancelled.",
+        );
+      }
+      try {
+        // Kills the checkout link, so it can't be paid later.
+        const cancelled = await cancelTradeSafeTransaction(
+          transactionId,
+          reason,
+        );
+        await transaction
+          .update(tradesafe_transactions)
+          .set({ state: cancelled, updated_at: new Date() })
+          .where(eq(tradesafe_transactions.transaction_id, transactionId));
+      } catch (error) {
+        // Not fatal: a late payment on a cancelled booking is refunded when it arrives.
+        await logger.error({
+          message: "Unpaid escrow could not be cancelled",
+          eventName: "tradesafe.transaction.cancel_failed",
+          attributes: {
+            "tradesafe.transaction_id": transactionId,
+            "coverpro.booking_id": id,
+            "error.message": error instanceof Error ? error.message : String(error),
+          },
+        });
+      }
+    }
+
+    const [row] = await transaction
+      .update(service_bookings)
+      .set({ status: "CANCELLED", updated_at: new Date() })
+      .where(eq(service_bookings.id, id))
+      .returning();
+    return row as BookingRow;
+  });
+
+export const cancelBooking = async (clientId: string, id: string) => {
+  const updated = await closeUnpaidBooking(
+    id,
+    eq(service_bookings.client_id, clientId),
+    "Booking cancelled by the client before payment",
+  );
   await sendNotification({
     ...proRecipient(updated),
     type: "BOOKING_CANCELLED",
@@ -349,6 +439,33 @@ export const cancelBooking = async (clientId: string, id: string) => {
     metadata: { bookingId: updated.id },
   });
   return fromRow(updated);
+};
+
+/** Closes all of someone's unpaid bookings, on either side, when they delete their account. */
+export const closeBookingsOfAccount = async (accountId: string) => {
+  const party = or(
+    eq(service_bookings.client_id, accountId),
+    eq(service_bookings.freelancer_id, accountId),
+  )!;
+  const open = (await db
+    .select({ id: service_bookings.id })
+    .from(service_bookings)
+    .where(and(party, inArray(service_bookings.status, OPEN_STATUSES)))) as { id: string }[];
+  for (const { id } of open) {
+    const booking = await closeUnpaidBooking(id, party, "An account was closed before payment");
+    const notification = {
+      type: "BOOKING_CANCELLED",
+      title: "Booking cancelled",
+      message: `“${booking.title}” was cancelled because the other person closed their account.`,
+      link: "/bookings",
+      metadata: { bookingId: booking.id },
+    };
+    await sendNotification(
+      booking.client_id === accountId
+        ? { ...notification, ...proRecipient(booking) }
+        : { ...notification, recipientId: booking.client_id },
+    );
+  }
 };
 
 // TradeSafe's minimum; delivery is only completed once the client approves.
@@ -364,73 +481,89 @@ export const createBookingCheckout = async (clientId: string, bookingId: string)
     throw new ApiError(503, "Booking payments need TradeSafe (PAYMENT_PROVIDER=tradesafe).");
   }
 
-  const [booking]: BookingRow[] = await db
+  const [found]: BookingRow[] = await db
     .select()
     .from(service_bookings)
     .where(and(eq(service_bookings.id, bookingId), eq(service_bookings.client_id, clientId)))
     .limit(1);
-  if (!booking) throw new ApiError(404, "Booking not found.");
-  if (booking.status === "PAID") throw new ApiError(409, "This booking is already paid.");
-  if (booking.status !== "ACCEPTED") {
-    throw new ApiError(409, "You can pay once the pro has accepted your request.");
-  }
-
-  // Reuse an unpaid escrow from an earlier attempt instead of creating a duplicate.
-  const [existing] = (await db
-    .select({
-      transactionId: tradesafe_transactions.transaction_id,
-      state: tradesafe_transactions.state,
-    })
-    .from(tradesafe_transactions)
-    .where(eq(tradesafe_transactions.booking_id, booking.id))
-    .orderBy(desc(tradesafe_transactions.created_at))
-    .limit(1)) as { transactionId: string; state: string }[];
-  if (existing) {
-    if (existing.state === "CREATED") return getCheckoutLink(existing.transactionId);
-    throw new ApiError(409, "Payment for this booking is already being processed.");
-  }
+  if (!found) throw new ApiError(404, "Booking not found.");
+  await assertProActive(found);
 
   // Seller = the pro or agency (paid out to their bank); CoverPro is the AGENT and
-  // takes its commission from the seller's side.
+  // takes its commission from the seller's side. Looked up before the transaction below,
+  // which must not wait for a second database connection.
   const [buyerToken, sellerToken, agentToken] = await Promise.all([
     getClientTradeSafeToken(clientId),
     getSellerToken(
-      booking.agency_id
-        ? { agencyId: booking.agency_id }
-        : { freelancerId: booking.freelancer_id! },
+      found.agency_id ? { agencyId: found.agency_id } : { freelancerId: found.freelancer_id! },
     ),
     getPlatformToken(),
   ]);
 
-  const amounts = booking.milestones.map((milestone: ListingMilestone) => Number(milestone.amount));
-  let elapsedDays = 0;
-  const transaction = await createEscrowTransaction({
-    title: booking.title,
-    description: `CoverPro booking: ${booking.title}`,
-    reference: `CPB-${booking.id}`,
-    buyerToken,
-    sellerToken,
-    agent: { token: agentToken, feePercent: PLATFORM_FEE_RATE * 100 },
-    allocations: booking.milestones.map((milestone: ListingMilestone, position: number) => {
-      elapsedDays += milestone.days;
-      return {
-        title: milestone.title,
-        description: milestone.description || milestone.title,
-        value: amounts[position]!,
-        daysToDeliver: elapsedDays,
-        daysToInspect: BOOKING_INSPECTION_DAYS,
-      };
-    }),
+  // One payment attempt at a time per booking, so it can never have two payable escrows.
+  const transactionId = await db.transaction(async (transaction) => {
+    const [booking]: BookingRow[] = await transaction
+      .select()
+      .from(service_bookings)
+      .where(eq(service_bookings.id, bookingId))
+      .for("update");
+    if (!booking) throw new ApiError(404, "Booking not found.");
+    if (booking.status === "PAID") throw new ApiError(409, "This booking is already paid.");
+    if (booking.status !== "ACCEPTED") {
+      throw new ApiError(409, "You can pay once the pro has accepted your request.");
+    }
+
+    // Reuse an unpaid escrow from an earlier attempt instead of creating a duplicate.
+    const attempts = (await transaction
+      .select({ transactionId: tradesafe_transactions.transaction_id })
+      .from(tradesafe_transactions)
+      .where(eq(tradesafe_transactions.booking_id, booking.id))
+      .orderBy(desc(tradesafe_transactions.created_at))) as { transactionId: string }[];
+    let reusable: string | null = null;
+    for (const attempt of attempts) {
+      const state = await livePaymentState(attempt.transactionId);
+      if (CLOSED_STATES.has(state)) continue;
+      if (!UNPAID_STATES.has(state)) {
+        throw new ApiError(409, "Payment for this booking is already being processed.");
+      }
+      reusable ??= attempt.transactionId;
+    }
+    if (reusable) return reusable;
+
+    const amounts = booking.milestones.map((milestone: ListingMilestone) =>
+      Number(milestone.amount),
+    );
+    let elapsedDays = 0;
+    const escrow = await createEscrowTransaction({
+      title: booking.title,
+      description: `CoverPro booking: ${booking.title}`,
+      // Earlier attempts that were closed keep their reference.
+      reference: attempts.length ? `CPB-${booking.id}-${attempts.length + 1}` : `CPB-${booking.id}`,
+      buyerToken,
+      sellerToken,
+      agent: { token: agentToken, feePercent: PLATFORM_FEE_RATE * 100 },
+      allocations: booking.milestones.map((milestone: ListingMilestone, position: number) => {
+        elapsedDays += milestone.days;
+        return {
+          title: milestone.title,
+          description: milestone.description || milestone.title,
+          value: amounts[position]!,
+          daysToDeliver: elapsedDays,
+          daysToInspect: BOOKING_INSPECTION_DAYS,
+        };
+      }),
+    });
+
+    await transaction.insert(tradesafe_transactions).values({
+      transaction_id: escrow.id,
+      booking_id: booking.id,
+      client_id: clientId,
+      amount: amounts.reduce((total: number, amount: number) => total + amount, 0).toFixed(2),
+      allocation_ids: escrow.allocationIds,
+      state: escrow.state,
+    });
+    return escrow.id;
   });
 
-  await db.insert(tradesafe_transactions).values({
-    transaction_id: transaction.id,
-    booking_id: booking.id,
-    client_id: clientId,
-    amount: amounts.reduce((total: number, amount: number) => total + amount, 0).toFixed(2),
-    allocation_ids: transaction.allocationIds,
-    state: transaction.state,
-  });
-
-  return getCheckoutLink(transaction.id);
+  return getCheckoutLink(transactionId);
 };

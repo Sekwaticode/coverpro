@@ -1,7 +1,7 @@
 import { RequestHandler } from "express";
 import { ApiError } from "../../utils/api-error.js";
 import { asyncHandler } from "../../utils/async-handler.js";
-import { getAgencyIdForMember } from "../agency/agency.service.js";
+import { requireAgencyAccess } from "../agency/agency.service.js";
 import { requireFreelancer } from "../freelancer/freelancer.controller.js";
 import { requireClientAuth } from "../listings/listings.owner.js";
 import {
@@ -13,12 +13,12 @@ import {
 } from "./cancellation.service.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const uuid = (value: unknown, label: string) => {
+export const uuid = (value: unknown, label: string) => {
   if (typeof value !== "string" || !UUID.test(value)) throw new ApiError(400, `${label} is invalid.`);
   return value;
 };
 
-const reasonFrom = (body: unknown) => {
+export const reasonFrom = (body: unknown) => {
   const reason =
     typeof (body as { reason?: unknown })?.reason === "string"
       ? (body as { reason: string }).reason.trim()
@@ -32,13 +32,11 @@ const optionalNote = (body: unknown) => {
   return typeof note === "string" && note.trim() ? note.trim().slice(0, 1000) : null;
 };
 
-/** The pro side acting: the freelancer, or (with ?scope=agency) their agency. */
-const proActor = async (request: Parameters<RequestHandler>[0]): Promise<ProActor> => {
+/** The pro side acting: the freelancer, or (with ?scope=agency) a manager of their agency. */
+export const proActor = async (request: Parameters<RequestHandler>[0]): Promise<ProActor> => {
   const auth = requireFreelancer(request);
   if (request.query.scope !== "agency") return { userId: auth.userId };
-  const agencyId = await getAgencyIdForMember(auth.userId);
-  if (!agencyId) throw new ApiError(404, "No agency workspace was found for this account.");
-  return { userId: auth.userId, agencyId };
+  return { userId: auth.userId, agencyId: await requireAgencyAccess(auth.userId, "manager") };
 };
 
 /** POST /contracts/:contractId/cancel (pro) { reason } */

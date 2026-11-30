@@ -1,3 +1,4 @@
+import { requireVerifiedOwner } from "../identity/identity.service.js";
 import { RequestHandler } from "express";
 import { ApiError } from "../../utils/api-error.js";
 import { asyncHandler } from "../../utils/async-handler.js";
@@ -46,6 +47,7 @@ export const getLoggedInFreelancerProfile: RequestHandler = asyncHandler(
 export const upsertFreelanceProfile: RequestHandler = asyncHandler(
   async (request, response) => {
     const auth = requireFreelancer(request);
+    await requireVerifiedOwner({ freelancerId: auth.userId });
     const metadata = request.body?.freelancer_metadata as
       | Record<string, any>
       | undefined;

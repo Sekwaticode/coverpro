@@ -202,6 +202,9 @@ export const getAdminAccounts = async (pagination: Pagination) => {
         identityVerified: accounts.identityVerified,
         paymentMethodVerified: accounts.paymentMethodVerified,
         isOnboardingComplete: accounts.isOnboardingComplete,
+        suspendedAt: accounts.suspended_at,
+        suspendedReason: accounts.suspended_reason,
+        deletedAt: accounts.deleted_at,
         createdAt: accounts.created_at,
         companyName: client_metadata.company_name,
       })
@@ -219,6 +222,7 @@ export const getAdminAccounts = async (pagination: Pagination) => {
         createdAt: agency_metadata.created_at,
         ownerEmail: accounts.email,
         ownerIdentityVerified: accounts.identityVerified,
+        ownerSuspendedAt: accounts.suspended_at,
       })
       .from(agency_metadata)
       .innerJoin(accounts, eq(accounts.auth_id, agency_metadata.owner_id))
@@ -240,6 +244,9 @@ export const getAdminAccounts = async (pagination: Pagination) => {
     verified: row.identityVerified === true,
     paymentVerified: row.paymentMethodVerified === true,
     onboarded: row.isOnboardingComplete === true,
+    suspended: Boolean(row.suspendedAt) && !row.deletedAt,
+    suspendedReason: row.suspendedReason,
+    deleted: Boolean(row.deletedAt),
     createdAt: row.createdAt,
   }));
 
@@ -252,6 +259,10 @@ export const getAdminAccounts = async (pagination: Pagination) => {
     verified: row.ownerIdentityVerified === true,
     paymentVerified: false,
     onboarded: row.isOnboarded === true,
+    // An agency is suspended through its owner's account.
+    suspended: Boolean(row.ownerSuspendedAt),
+    suspendedReason: null,
+    deleted: false,
     createdAt: row.createdAt,
   }));
 

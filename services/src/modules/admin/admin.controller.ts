@@ -1,4 +1,3 @@
-import { timingSafeEqual } from "crypto";
 import { RequestHandler } from "express";
 import { asyncHandler } from "../../utils/async-handler.js";
 import { ApiError } from "../../utils/api-error.js";
@@ -23,7 +22,7 @@ import { getStream } from "@oneminutelogs/express";
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 100;
 
-const parsePagination = (request: Parameters<RequestHandler>[0]): Pagination => {
+export const parsePagination = (request: Parameters<RequestHandler>[0]): Pagination => {
   const rawLimit = Number(request.query.limit);
   const limit = Number.isFinite(rawLimit) && rawLimit > 0
     ? Math.min(Math.floor(rawLimit), MAX_PAGE_SIZE)
@@ -34,50 +33,6 @@ const parsePagination = (request: Parameters<RequestHandler>[0]): Pagination => 
 
   return { limit, offset };
 };
-
-const passwordsMatch = (provided: string, expected: string) => {
-  const providedBuffer = Buffer.from(provided);
-  const expectedBuffer = Buffer.from(expected);
-  return (
-    providedBuffer.length === expectedBuffer.length &&
-    timingSafeEqual(providedBuffer, expectedBuffer)
-  );
-};
-
-export const loginAdminHandler: RequestHandler = asyncHandler(
-  async (request, response) => {
-    if (!env.adminDashboardPassword) {
-      throw new ApiError(503, "Admin authentication is not configured.");
-    }
-
-    const password =
-      typeof request.body?.password === "string" ? request.body.password : "";
-
-    if (!passwordsMatch(password, env.adminDashboardPassword)) {
-      await request.logger.warn({
-        message: "Admin sign-in failed",
-        eventName: "auth.login.failed",
-        attributes: {
-          "auth.method": "password",
-          "auth.failure_kind": "invalid_credentials",
-          "client.address": request.ip ?? "unknown",
-        },
-      });
-      throw new ApiError(401, "Incorrect password.");
-    }
-
-    await request.logger.info({
-      message: "Admin signed in",
-      eventName: "auth.login.succeeded",
-      attributes: {
-        "auth.method": "password",
-        "client.address": request.ip ?? "unknown",
-      },
-    });
-
-    response.status(200).json({ success: true, message: "Password verified." });
-  },
-);
 
 export const getDashboardHandler: RequestHandler = asyncHandler(async (_request, response) => {
   const data = await getAdminDashboard();

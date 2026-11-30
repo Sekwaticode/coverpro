@@ -1,5 +1,5 @@
 import { createClerkClient } from "@clerk/backend";
-import { and, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, ne, or, sql, type SQL } from "drizzle-orm";
 import { env } from "../../config/env.js";
 import { db } from "../../database/client.js";
 import {
@@ -36,7 +36,8 @@ const fromRow = (row: ListingRow) => ({
   price: Number(row.price),
   milestones: row.milestones,
   deliveryDays: row.delivery_days,
-  status: row.status as "ACTIVE" | "PAUSED",
+  status: row.status as "ACTIVE" | "PAUSED" | "REMOVED",
+  removedReason: row.removed_reason,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });
@@ -95,9 +96,17 @@ export const updateListing = async (
       ...(input.status ? { status: input.status } : {}),
       updated_at: new Date(),
     })
-    .where(and(eq(service_listings.id, id), ownerCondition(owner)))
+    .where(
+      and(
+        eq(service_listings.id, id),
+        ownerCondition(owner),
+        ne(service_listings.status, "REMOVED"),
+      ),
+    )
     .returning();
-  if (!row) throw new ApiError(404, "Listing not found.");
+  if (!row) {
+    throw new ApiError(404, "This service wasn't found, or was removed by CoverPro.");
+  }
   return fromRow(row as ListingRow);
 };
 
@@ -109,9 +118,17 @@ export const setListingStatus = async (
   const [row] = await db
     .update(service_listings)
     .set({ status, updated_at: new Date() })
-    .where(and(eq(service_listings.id, id), ownerCondition(owner)))
+    .where(
+      and(
+        eq(service_listings.id, id),
+        ownerCondition(owner),
+        ne(service_listings.status, "REMOVED"),
+      ),
+    )
     .returning();
-  if (!row) throw new ApiError(404, "Listing not found.");
+  if (!row) {
+    throw new ApiError(404, "This service wasn't found, or was removed by CoverPro.");
+  }
   return fromRow(row as ListingRow);
 };
 
@@ -135,6 +152,16 @@ export type PublicListingOwner = {
 
 const PUBLIC_PAGE_SIZE = 20;
 
+/** Hides services whose pro, or agency owner, is suspended or has deleted their account. */
+export const ownerNotSuspended = sql`not exists (
+  select 1 from accounts owner
+  where owner.suspended_at is not null
+    and owner.auth_id = coalesce(
+      service_listings.freelancer_id,
+      (select agency.owner_id from agency_metadata agency where agency.id = service_listings.agency_id)
+    )
+)`;
+
 /** Active listings for clients: all of them, one pro's, or one agency's. */
 export const getPublicListings = async (filters: {
   query?: string;
@@ -143,7 +170,7 @@ export const getPublicListings = async (filters: {
   agencyId?: string;
   offset?: number;
 }) => {
-  const conditions: SQL[] = [eq(service_listings.status, "ACTIVE")];
+  const conditions: SQL[] = [eq(service_listings.status, "ACTIVE"), ownerNotSuspended];
   if (filters.freelancerProfileId) {
     conditions.push(
       inArray(
@@ -195,7 +222,7 @@ export const getPublicListing = async (id: string) => {
   const [row]: ListingRow[] = await db
     .select()
     .from(service_listings)
-    .where(eq(service_listings.id, id))
+    .where(and(eq(service_listings.id, id), ownerNotSuspended))
     .limit(1);
   if (!row || row.status !== "ACTIVE") throw new ApiError(404, "Service not found.");
   const owners = await getListingOwners([row]);

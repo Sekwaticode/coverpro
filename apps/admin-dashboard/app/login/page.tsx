@@ -3,29 +3,30 @@
 import { useState } from "react";
 
 export default function LoginPage() {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!password || submitting) return;
+    if (!email || !password || submitting) return;
     setSubmitting(true);
     setError("");
     try {
       const response = await fetch("/api/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ email, password }),
       });
       const result = await response.json();
       if (!response.ok || !result.success) {
-        throw new Error(result.message || "Incorrect password.");
+        throw new Error(result.message || "Sign-in failed.");
       }
       const next = new URLSearchParams(window.location.search).get("next");
-      window.location.href = next && next.startsWith("/") ? next : "/";
+      window.location.href = next && /^\/(?![/\\])/.test(next) ? next : "/";
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Incorrect password.");
+      setError(err instanceof Error ? err.message : "Sign-in failed.");
       setSubmitting(false);
     }
   };
@@ -46,22 +47,33 @@ export default function LoginPage() {
           Admin access
         </h1>
         <p className="mt-2 text-sm text-[#77736f]">
-          Enter the admin password to continue.
+          Sign in with your admin account.
         </p>
 
         <form onSubmit={submit} className="mt-6 space-y-3">
+          <input
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="Email"
+            aria-label="Email"
+            autoComplete="username"
+            autoFocus
+            className="h-11 w-full rounded-xl border border-black/10 px-3 text-sm outline-none focus:border-[#e77840]"
+          />
           <input
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             placeholder="Password"
-            autoFocus
+            aria-label="Password"
+            autoComplete="current-password"
             className="h-11 w-full rounded-xl border border-black/10 px-3 text-sm outline-none focus:border-[#e77840]"
           />
           {error && <p className="text-xs text-[#9a5953]">{error}</p>}
           <button
             type="submit"
-            disabled={!password || submitting}
+            disabled={!email || !password || submitting}
             className="h-11 w-full rounded-xl bg-[#272624] text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? "Checking…" : "Enter"}

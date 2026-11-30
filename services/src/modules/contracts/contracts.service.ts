@@ -622,6 +622,22 @@ export const getAccountContracts = async (
       milestoneTitle: contract_milestones.title,
       milestoneAmount: contract_milestones.amount,
       milestoneDueDate: contract_milestones.due_date,
+      dispute: sql<{
+        id: string;
+        kind: string;
+        openedByRole: string;
+        reason: string;
+        createdAt: string;
+        canWithdraw: boolean;
+      } | null>`(
+        select json_build_object('id', dispute.id, 'kind', dispute.kind,
+          'openedByRole', dispute.opened_by_role, 'reason', dispute.reason,
+          'createdAt', dispute.created_at,
+          'canWithdraw', dispute.kind = 'DISPUTE' and not dispute.tradesafe_disputed)
+        from contract_disputes dispute
+        where dispute.contract_id = ${contracts.id} and dispute.status = 'OPEN'
+        limit 1
+      )`,
       milestonePosition: contract_milestones.position,
       milestoneStatus: contract_milestones.status,
       milestoneFundedAt: contract_milestones.funded_at,
@@ -738,6 +754,7 @@ export const getAccountContracts = async (
       cancelledBy: row.cancelledBy,
       cancellationReason: row.cancellationReason,
       cancellationRequest: row.cancellationRequest,
+      dispute: row.dispute,
       isBooking: row.isBooking,
       escrow: row.escrow,
       conversationId: row.conversationId,
@@ -1296,6 +1313,8 @@ export const reviewContractMilestone = async (
       contractTitle: contracts.title,
       freelancerId: contracts.freelancer_id,
       agencyId: contracts.agency_id,
+      contractTotal: contracts.total_amount,
+      escrowFee: contracts.escrow_fee,
       milestoneId: contract_milestones.id,
       milestoneTitle: contract_milestones.title,
       milestoneAmount: contract_milestones.amount,
@@ -1361,7 +1380,13 @@ export const reviewContractMilestone = async (
   const grossAmount = Number(milestone.milestoneAmount);
   const platformFeeAmount =
     Math.round(grossAmount * PLATFORM_FEE_RATE * 100) / 100;
-  const netAmount = Math.round((grossAmount - platformFeeAmount) * 100) / 100;
+  // TradeSafe's fee covers the whole escrow; spread it over the milestones by value.
+  const escrowFeeAmount =
+    Math.round(
+      ((Number(milestone.escrowFee ?? 0) * grossAmount) / Number(milestone.contractTotal)) * 100,
+    ) / 100;
+  const netAmount =
+    Math.round((grossAmount - platformFeeAmount - escrowFeeAmount) * 100) / 100;
 
   await db.transaction(async (transaction) => {
     const [reviewed] = (await transaction
@@ -1431,6 +1456,7 @@ export const reviewContractMilestone = async (
         milestone_id: milestone.milestoneId,
         amount: grossAmount.toFixed(2),
         platform_fee_amount: platformFeeAmount.toFixed(2),
+        escrow_fee_amount: escrowFeeAmount.toFixed(2),
         description: `Milestone payment for "${milestone.milestoneTitle}"`,
       });
     }
@@ -1753,6 +1779,7 @@ export const createContractFromTradeSafe = async (escrow: {
   proposalId: string;
   clientId: string;
   amount: number;
+  escrowFee: number | null;
   allocationIds: string[];
 }) => {
   const contractOffer = await loadContractOffer(escrow.proposalId, escrow.clientId);
@@ -1770,7 +1797,10 @@ export const createContractFromTradeSafe = async (escrow: {
   }
 
   return insertContractOffer(contractOffer, escrow.clientId, {
-    contract: { tradesafe_transaction_id: escrow.transactionId },
+    contract: {
+      tradesafe_transaction_id: escrow.transactionId,
+      escrow_fee: escrow.escrowFee?.toFixed(2),
+    },
     milestone: (position) => ({
       tradesafe_allocation_id: escrow.allocationIds[position],
       funded_at: position === 0 ? new Date() : undefined,
@@ -1814,7 +1844,7 @@ const insertContractOffer = async (
   { offer, isAgency, milestones, amounts }: ContractOffer,
   clientId: string,
   payment: {
-    contract?: { tradesafe_transaction_id: string };
+    contract?: { tradesafe_transaction_id: string; escrow_fee?: string };
     milestone: (position: number) => {
       stripe_checkout_session_id?: string;
       stripe_payment_intent_id?: string;
@@ -1941,6 +1971,12 @@ const insertContractOffer = async (
   return result.contractId;
 };
 
+/** What became of a booking's payment. */
+export type BookingPaymentResult =
+  | { outcome: "CONTRACT"; contractId: string }
+  // The money has no contract to go to and must be returned to the client.
+  | { outcome: "REFUND"; reason: "BOOKING_CLOSED" | "ALREADY_PAID" };
+
 /**
  * Creates the contract for a booked service once TradeSafe confirms the full amount is in
  * escrow. The pro already accepted the booking, so the contract starts ACTIVE with its
@@ -1952,8 +1988,9 @@ export const createContractFromBooking = async (escrow: {
   bookingId: string;
   clientId: string;
   amount: number;
+  escrowFee: number | null;
   allocationIds: string[];
-}) => {
+}): Promise<BookingPaymentResult> => {
   const [booking] = (await db
     .select()
     .from(service_bookings)
@@ -1965,10 +2002,6 @@ export const createContractFromBooking = async (escrow: {
     )
     .limit(1)) as (typeof service_bookings.$inferSelect)[];
   if (!booking) throw new ApiError(404, "Booking not found.");
-  if (!booking.conversation_id) {
-    throw new ApiError(409, "Booking has no chat to post the contract to.");
-  }
-  const conversationId = booking.conversation_id;
 
   const milestones = booking.milestones;
   const amounts = milestones.map((milestone: ListingMilestone) => Number(milestone.amount));
@@ -1990,6 +2023,35 @@ export const createContractFromBooking = async (escrow: {
   });
 
   const result = await db.transaction(async (transaction) => {
+    // Locked, so a cancellation or a second payment can't slip in between (see
+    // cancelBooking and createBookingCheckout).
+    const [locked] = (await transaction
+      .select({
+        status: service_bookings.status,
+        conversationId: service_bookings.conversation_id,
+      })
+      .from(service_bookings)
+      .where(eq(service_bookings.id, booking.id))
+      .for("update")) as { status: string; conversationId: string | null }[];
+    const [existing] = (await transaction
+      .select({ id: contracts.id, transactionId: contracts.tradesafe_transaction_id })
+      .from(contracts)
+      .where(eq(contracts.booking_id, booking.id))
+      .limit(1)) as { id: string; transactionId: string | null }[];
+
+    if (existing) {
+      return existing.transactionId === escrow.transactionId
+        ? { outcome: "EXISTS" as const, contractId: existing.id }
+        : { outcome: "REFUND" as const, reason: "ALREADY_PAID" as const };
+    }
+    if (locked?.status !== "ACCEPTED") {
+      return { outcome: "REFUND" as const, reason: "BOOKING_CLOSED" as const };
+    }
+    if (!locked.conversationId) {
+      throw new ApiError(409, "Booking has no chat to post the contract to.");
+    }
+    const conversationId = locked.conversationId;
+
     const [contract] = (await transaction
       .insert(contracts)
       .values({
@@ -2003,10 +2065,10 @@ export const createContractFromBooking = async (escrow: {
         status: "ACTIVE",
         started_at: now,
         tradesafe_transaction_id: escrow.transactionId,
+        escrow_fee: escrow.escrowFee?.toFixed(2),
       })
-      .onConflictDoNothing({ target: contracts.booking_id })
       .returning({ id: contracts.id })) as { id: string }[];
-    if (!contract) return null;
+    if (!contract) throw new ApiError(500, "Contract could not be created.");
 
     await transaction.insert(contract_milestones).values(
       milestones.map((milestone: ListingMilestone, position: number) => ({
@@ -2086,11 +2148,12 @@ export const createContractFromBooking = async (escrow: {
         ),
       );
 
-    return { contractId: contract.id };
+    return { outcome: "CREATED" as const, contractId: contract.id, conversationId };
   });
 
+  if (result.outcome === "REFUND") return result;
   // Already created (retried callback).
-  if (!result) return null;
+  if (result.outcome === "EXISTS") return { outcome: "CONTRACT", contractId: result.contractId };
 
   const proNotification = {
     type: "CONTRACT_STARTED",
@@ -2125,6 +2188,6 @@ export const createContractFromBooking = async (escrow: {
     .limit(1)) as { id: string }[];
   if (firstMilestone) await startMilestoneAllocation(firstMilestone.id);
 
-  await emitConversationUpdate(conversationId, booking.client_id);
-  return result.contractId;
+  await emitConversationUpdate(result.conversationId, booking.client_id);
+  return { outcome: "CONTRACT", contractId: result.contractId };
 };

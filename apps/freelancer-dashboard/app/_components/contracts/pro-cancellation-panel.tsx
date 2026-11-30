@@ -4,6 +4,7 @@
 import { useAuth } from "@clerk/nextjs";
 import { Icon } from "@iconify/react";
 import { useState } from "react";
+import type { ContractDispute } from "./dispute-panel";
 
 export type ContractCancellationInfo = {
   contractId: string;
@@ -14,6 +15,7 @@ export type ContractCancellationInfo = {
   escrowEnabled: boolean;
   cancellation: { reason: string | null; at: string | null } | null;
   cancellationRequest: { id: string; reason: string; createdAt: string } | null;
+  dispute: ContractDispute | null;
 };
 
 const rand = (value: number) =>

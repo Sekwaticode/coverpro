@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { ReportButton } from "../report-button";
 
 type Milestone = { title: string; description: string; amount: number; days: number };
 
@@ -126,6 +127,16 @@ function ServiceCard({ service, onRequest }: { service: PublicService; onRequest
         <Icon icon={open ? "solar:alt-arrow-up-linear" : "solar:alt-arrow-down-linear"} width="14" />
       </button>
       {open && <MilestoneList milestones={service.milestones} />}
+      {open && (
+        <div className="mt-3">
+          <ReportButton
+            targetType="LISTING"
+            targetId={service.id}
+            label="Report this service"
+            role="client"
+          />
+        </div>
+      )}
     </article>
   );
 }

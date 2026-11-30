@@ -10,6 +10,9 @@ const AUTH_DOMAIN = "https://auth.tradesafe.co.za";
 
 export const tradesafeGraphqlUrl = `${API_DOMAINS[env.tradesafe.environment]}/graphql`;
 
+// Checkout holds a database lock while it talks to TradeSafe, so calls must not hang.
+const REQUEST_TIMEOUT_MS = 15_000;
+
 let cachedToken: { value: string; expiresAt: number } | undefined;
 
 const getAccessToken = async (): Promise<string> => {
@@ -33,6 +36,7 @@ const getAccessToken = async (): Promise<string> => {
       client_id: clientId,
       client_secret: clientSecret,
     }),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
   if (!response.ok) {
@@ -67,6 +71,7 @@ export const tradesafeQuery = async <T>(
       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({ query, variables }),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
   if (!response.ok) {

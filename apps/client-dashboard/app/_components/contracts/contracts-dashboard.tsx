@@ -9,6 +9,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { type ClientContract } from "../data/client-data";
 import { CancellationPanel } from "./cancellation-panel";
+import { DisputePanel, type ContractDispute } from "./dispute-panel";
 
 type ApiContract = {
   id: string;
@@ -27,6 +28,7 @@ type ApiContract = {
   cancelledBy?: string | null;
   cancellationReason?: string | null;
   cancellationRequest?: { id: string; reason: string; createdAt: string } | null;
+  dispute?: ContractDispute | null;
   milestones: Array<{
     id: string;
     title: string;
@@ -109,6 +111,7 @@ const mapContract = (contract: ApiContract): ClientContract => {
           }
         : null,
     cancellationRequest: contract.cancellationRequest ?? null,
+    dispute: contract.dispute ?? null,
     milestones: contract.milestones.map((milestone) => ({
       id: milestone.id,
       title: milestone.title,
@@ -688,6 +691,13 @@ function ContractDrawer({
         )}
         <CancellationPanel
           contract={contract}
+          onChanged={() => queryClient.invalidateQueries({ queryKey: ["client-contracts"] })}
+        />
+        <DisputePanel
+          contractId={String(contract.id)}
+          active={contract.status === "Active"}
+          dispute={contract.dispute ?? null}
+          side="client"
           onChanged={() => queryClient.invalidateQueries({ queryKey: ["client-contracts"] })}
         />
         {contract.status === "Completed" && !contract.reviewedByCurrentUser && (

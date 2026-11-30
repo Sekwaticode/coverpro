@@ -22,7 +22,31 @@ export type TradeSafeTransaction = {
   reference: string | null;
   state: TradeSafeTransactionState;
   allocations: { id: string; state: string; value: number }[];
+  /** TradeSafe's own fee incl. VAT. Depends on how the buyer paid, so final once funded. */
+  calculation: { processingFeeTotal: number | null } | null;
 };
+
+/** Not paid: the buyer can still use the checkout link. */
+export const UNPAID_STATES: ReadonlySet<string> = new Set([
+  "CREATED",
+  "ACCEPTED",
+  "PAYMENT_FAILED",
+]);
+/** Paid, and not (entirely) paid out or refunded yet. */
+export const FUNDED_STATES: ReadonlySet<string> = new Set([
+  "FUNDS_RECEIVED",
+  "INITIATED",
+  "DELIVERED",
+]);
+/** Closed without the money reaching the seller. */
+export const CLOSED_STATES: ReadonlySet<string> = new Set([
+  "CANCELED",
+  "REFUNDED",
+  "DECLINED",
+  "ABANDONED",
+  "ADMIN_CANCELED",
+  "ADMIN_REFUNDED",
+]);
 
 const str = (value: string) => JSON.stringify(value);
 
@@ -36,6 +60,7 @@ export const getTradeSafeTransaction = async (
         reference
         state
         allocations { id state value }
+        calculation { processingFeeTotal }
       }
     }`,
     { id },
@@ -338,6 +363,15 @@ export const advanceAllocation = async (
   if (position() < 3 && goal >= 3) state = await allocationMutation("allocationCompleteDelivery", allocationId);
   if (position() < 4 && goal >= 4) state = await allocationMutation("allocationAcceptDelivery", allocationId);
   return state;
+};
+
+/** Asks TradeSafe to start its own dispute process on delivered work. */
+export const disputeAllocation = async (id: string, comment: string) => {
+  const data = await tradesafeQuery<{ allocationDisputeDelivery: { id: string; state: string } }>(
+    `mutation ($id: ID!, $comment: String!) { allocationDisputeDelivery(id: $id, comment: $comment) { id state } }`,
+    { id, comment },
+  );
+  return data.allocationDisputeDelivery.state;
 };
 
 /**

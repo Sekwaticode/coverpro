@@ -7,7 +7,7 @@ export const ACCOUNT_AUTH_CACHE_TTL_SECONDS = 10 * 60;
 export const getAccountAuthCacheKey = (
   userId: string,
   role: "client" | "freelancer",
-): string => `account:auth:${userId}:${role}`;
+): string => `account:auth:v3:${userId}:${role}`;
 
 export const requireText = (
   value: string | undefined | string[],

@@ -7,6 +7,7 @@ import {
   messages,
 } from "../../database/schema.js";
 import { authenticateAccount } from "../../middleware/auth.middleware.js";
+import { corsOrigin } from "../../middleware/security.middleware.js";
 import { getAgencyIdForMember } from "../agency/agency.service.js";
 
 type ConversationScope = "default" | "agency";
@@ -68,13 +69,14 @@ const getConversationUsers = async (
 };
 
 export const initializeMessagingSocket = (server: HttpServer) => {
-  io = new Server(server, { cors: { origin: true, credentials: true } });
+  io = new Server(server, { cors: { origin: corsOrigin, credentials: true } });
   io.use(async (socket, next) => {
     try {
       socket.data.auth = await authenticateAccount(
         socket.handshake.auth.token,
         socket.handshake.auth.role,
       );
+      if (!socket.data.auth.accountExists) throw new Error("Unauthorized");
       next();
     } catch (error) {
       next(new Error(error instanceof Error ? error.message : "Unauthorized"));
@@ -198,6 +200,11 @@ export const initializeMessagingSocket = (server: HttpServer) => {
       );
     });
   });
+};
+
+/** Drops someone's live connections, e.g. when they are suspended. */
+export const disconnectUser = (userId: string) => {
+  io?.in(scopeRoom(userId, "default")).disconnectSockets(true);
 };
 
 export const emitConversationUpdate = async (

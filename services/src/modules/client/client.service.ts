@@ -1,5 +1,5 @@
 import { createClerkClient } from "@clerk/backend";
-import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../../database/client.js";
 import {
   accounts,
@@ -173,6 +173,7 @@ export const saveClientProfile = async (
       role: "client",
       accountExists: true,
       isOnboarded: true,
+      suspended: false,
     }),
   );
 
@@ -591,6 +592,7 @@ export const searchMarketplace = async (
         freelancer_earning,
         eq(freelancer_earning.freelancer_id, freelancer_metadata.auth_id),
       )
+      .where(isNull(accounts.suspended_at))
       .limit(limit)
       .offset(offset);
 
@@ -660,7 +662,7 @@ export const searchMarketplace = async (
         eq(freelancer_metadata.auth_id, agency_metadata.owner_id),
       )
       .leftJoin(agency_earning, eq(agency_earning.agency_id, agency_metadata.id))
-      .where(eq(agency_metadata.is_onboarded, true))
+      .where(and(eq(agency_metadata.is_onboarded, true), isNull(accounts.suspended_at)))
       .limit(limit)
       .offset(offset);
 

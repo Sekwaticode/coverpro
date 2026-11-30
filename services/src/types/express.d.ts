@@ -8,6 +8,7 @@ declare global {
         accountExists: boolean;
         isOnboarded: boolean;
       };
+      admin?: { id: string; email: string; name: string };
       availableConnects?: number;
     }
   }

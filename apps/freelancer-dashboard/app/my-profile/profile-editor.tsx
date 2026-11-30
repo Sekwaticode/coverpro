@@ -10,6 +10,10 @@ import { getToken, useUser } from "@clerk/nextjs";
 import Image from "next/image";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ProfileSkeleton } from "./profile-skelton";
+import {
+  IdentityVerification,
+  useIdentityVerification,
+} from "../_components/identity/identity-verification";
 import { countries } from "@/utils/countries";
 import {
   isProvince,
@@ -539,6 +543,7 @@ export function ProfileEditor({
 }) {
   const { user, isLoaded } = useUser();
   const isEditing = initialEditing;
+  const { data: identity } = useIdentityVerification();
   const {
     register,
     handleSubmit,
@@ -1031,6 +1036,17 @@ export function ProfileEditor({
             <Icon icon="solar:arrow-right-up-linear" width="18" />
           </Link>
         </div>
+
+        {identity?.required && !identity.verified && (
+          <section className="mt-8 rounded-2xl border border-[#ebcfbf] bg-white p-5 sm:p-6">
+            <h2 className="text-lg font-semibold">First, verify your identity</h2>
+            <p className="mt-1.5 mb-5 text-sm text-[#77736f]">
+              You can save your profile once this is done. Make sure the name on your account
+              matches your document.
+            </p>
+            <IdentityVerification />
+          </section>
+        )}
 
         <div className="mt-8 grid items-start gap-6 xl:grid-cols-[260px_minmax(0,1fr)]">
           <aside className="grid gap-5 xl:sticky xl:top-24">

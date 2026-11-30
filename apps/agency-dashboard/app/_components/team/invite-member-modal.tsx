@@ -142,7 +142,7 @@ export function InviteMemberModal({
           <select
             value={role}
             onChange={(event) =>
-              setRole(event.target.value as "Business manager" | "Agency member")
+              setRole(event.target.value as Exclude<AgencyMemberRole, "Agency owner">)
             }
             className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none"
           >

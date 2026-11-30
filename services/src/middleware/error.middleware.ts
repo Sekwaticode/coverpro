@@ -1,7 +1,13 @@
-import { DrizzleQueryError } from "drizzle-orm";
 import { ErrorRequestHandler } from "express";
 import { ApiError } from "../utils/api-error.js";
 import { ApiResponse } from "../types/common.types.js";
+
+/** 4xx errors thrown by Express's body parsers (invalid JSON, too large, ...). */
+const bodyParserStatus = (error: unknown): number | undefined => {
+  if (!(error instanceof Error) || !("type" in error) || !("status" in error)) return undefined;
+  const status = Number(error.status);
+  return status >= 400 && status < 500 ? status : undefined;
+};
 
 export const errorHandler: ErrorRequestHandler = (
   error: unknown,
@@ -9,14 +15,19 @@ export const errorHandler: ErrorRequestHandler = (
   response,
   _next,
 ) => {
-  const statusCode = error instanceof ApiError ? error?.statusCode : 500;
-  // A failed query's message holds the SQL and its values: log it, never send it.
+  const parserStatus = bodyParserStatus(error);
+  const statusCode =
+    error instanceof ApiError ? error.statusCode : (parserStatus ?? 500);
+  // Only messages written for users are sent. Anything else (SQL, provider or library
+  // errors) is logged below and replaced.
   const message =
-    error instanceof DrizzleQueryError
-      ? "Something went wrong. Please try again."
-      : error instanceof Error
-        ? error.message
-        : "An unexpted error occured.";
+    error instanceof ApiError
+      ? error.message
+      : parserStatus === 413
+        ? "Request is too large."
+        : parserStatus
+          ? "The request could not be read."
+          : "Something went wrong. Please try again.";
 
   if (statusCode >= 500) {
     console.error(`${request.method} ${request.path} failed:`, error);

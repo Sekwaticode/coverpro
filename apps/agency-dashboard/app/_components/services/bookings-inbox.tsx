@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { format } from "timeago.js";
+import { ReportButton } from "../report-button";
 import { usePayoutDetails } from "./payout-details-form";
 
 type BookingStatus = "REQUESTED" | "ACCEPTED" | "DECLINED" | "CANCELLED" | "PAID";
@@ -160,6 +161,14 @@ export function BookingsInbox({ scope }: { scope?: "agency" }) {
                       {booking.note}
                     </blockquote>
                   )}
+                  <div className="mt-3">
+                    <ReportButton
+                      targetType="BOOKING"
+                      targetId={booking.id}
+                      label="Report this client"
+                      role="freelancer"
+                    />
+                  </div>
                 </div>
 
                 <div className="flex shrink-0 gap-2">

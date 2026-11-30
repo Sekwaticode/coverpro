@@ -18,8 +18,6 @@ import {
   WithdrawalPanel,
 } from "../_components/settings/settings-panels";
 import { useQueryClient } from "@tanstack/react-query";
-import { useAuth } from "@clerk/nextjs";
-import { Icon } from "@iconify/react";
 
 const validSections: SettingsSectionId[] = [
   "overview",
@@ -35,11 +33,9 @@ const validSections: SettingsSectionId[] = [
 export function SettingsDashboard({
   initialSection,
   paymentStatus,
-  verificationActive,
 }: {
   initialSection?: string;
   paymentStatus?: string;
-  verificationActive?: boolean;
 }) {
   const [section, setSection] = useState<SettingsSectionId>(
     validSections.includes(initialSection as SettingsSectionId)
@@ -48,9 +44,6 @@ export function SettingsDashboard({
   );
   const [modal, setModal] = useState<"connects" | null>(null);
   const [statementOpen, setStatementOpen] = useState(false);
-  const [verificationOpen, setVerificationOpen] = useState(
-    initialSection === "verification" && verificationActive,
-  );
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -113,9 +106,7 @@ export function SettingsDashboard({
                 {section === "withdrawal" && <WithdrawalPanel />}
                 {section === "agency" && <AgencyPanel />}
                 {section === "verification" && (
-                  <IdentityVerificationPanel
-                    onStart={() => setVerificationOpen(true)}
-                  />
+                  <IdentityVerificationPanel />
                 )}
                 {["security", "notifications"].includes(section) && (
                   <AccountPanel kind={section as "security" | "notifications"} />
@@ -129,86 +120,7 @@ export function SettingsDashboard({
       {statementOpen && (
         <EarningsStatementModal onClose={() => setStatementOpen(false)} />
       )}
-      {verificationOpen && (
-        <IdentityVerificationModal
-          onClose={() => setVerificationOpen(false)}
-        />
-      )}
     </div>
   );
 }
 
-function IdentityVerificationModal({ onClose }: { onClose: () => void }) {
-  const { getToken } = useAuth();
-  const [redirecting, setRedirecting] = useState(false);
-  const [error, setError] = useState("");
-
-  const startVerification = async () => {
-    setRedirecting(true);
-    setError("");
-    try {
-      const token = await getToken();
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URI}/identity/session?role=freelancer`,
-        {
-          method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
-      const result = await response.json();
-      if (!response.ok || !result.data?.url) {
-        throw new Error(result.message || "Verification could not start.");
-      }
-      window.location.assign(result.data.url);
-    } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Verification could not start.",
-      );
-      setRedirecting(false);
-    }
-  };
-
-  return (
-    <div className="fixed inset-0 z-90 grid place-items-center bg-[#201a17]/45 p-5 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-        <div className="flex items-start justify-between gap-4">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#faece4] text-[#dd5c1b]">
-            <Icon icon="solar:user-id-linear" width="23" />
-          </span>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={redirecting}
-            aria-label="Close verification modal"
-          >
-            <Icon icon="solar:close-circle-linear" width="23" />
-          </button>
-        </div>
-        <h2 className="mt-4 text-xl font-semibold">Verify your identity</h2>
-        <p className="mt-2 text-sm leading-6 text-[#797570]">
-          You’ll be redirected to Stripe to securely verify your identity.
-          CoverPro does not store your identity document.
-        </p>
-        {error && <p className="mt-4 text-xs text-red-600">{error}</p>}
-        <div className="mt-6 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={redirecting}
-            className="h-10 rounded-xl border border-black/10 px-4 text-xs font-semibold disabled:opacity-40"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={() => void startVerification()}
-            disabled={redirecting}
-            className="h-10 rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:opacity-50"
-          >
-            {redirecting ? "Redirecting..." : "Continue to verification"}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}

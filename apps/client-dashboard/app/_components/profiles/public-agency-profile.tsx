@@ -1,5 +1,6 @@
 import { Icon } from "@iconify/react";
 import Link from "next/link";
+import { ReportButton } from "../report-button";
 import { ProfileServices } from "../services/profile-services";
 import {
   AgencyFeaturedMembers,
@@ -169,6 +170,7 @@ export function PublicAgencyProfile({
 
         <div className="grid min-w-0 gap-6">
           <ProfileServices owner={{ agencyId: agency.id }} name={agency.name} />
+          <ReportButton targetType="AGENCY" targetId={agency.id} label="Report this company" role="client" />
           <section className="overflow-hidden rounded-3xl border border-black/8 bg-white">
             <div className="bg-[radial-gradient(circle_at_82%_18%,rgba(220,157,120,.32),transparent_34%),linear-gradient(135deg,#f7e5da,#fcf7f4)] p-6 sm:p-8">
               <p className="text-xs font-semibold tracking-[.14em] text-[#e5692c] uppercase">
