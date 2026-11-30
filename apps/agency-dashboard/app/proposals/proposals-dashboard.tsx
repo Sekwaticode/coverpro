@@ -174,7 +174,7 @@ export function ProposalsDashboard() {
           </p>
         </div>
         <Link
-          href="/"
+          href="/jobs"
           className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white"
         >
           <Icon name="search" size={18} /> Find more work

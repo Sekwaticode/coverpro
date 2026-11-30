@@ -8,6 +8,11 @@ import type { IconName } from "./admin-icon";
 
 const navigation: Array<{ label: string; icon: IconName; href: string }> = [
   { label: "Overview", icon: "grid", href: "/" },
+  { label: "Profits", icon: "trend", href: "/profits" },
+  { label: "Analytics", icon: "report", href: "/analytics" },
+  { label: "Board", icon: "jobs", href: "/board" },
+  { label: "Calendar", icon: "verified", href: "/calendar" },
+  { label: "People", icon: "users", href: "/people" },
   { label: "Accounts", icon: "users", href: "/accounts" },
   { label: "Job Posts", icon: "jobs", href: "/job-posts" },
   { label: "Proposals", icon: "proposal", href: "/proposals" },

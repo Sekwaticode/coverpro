@@ -33,7 +33,7 @@ export function ProposalDrawer({
         <div className="grid gap-7 p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${proposalStatusStyles[proposal.status]}`}>{proposal.status}</span>
-            <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#dd5c1b] hover:underline">View marketplace jobs <Icon name="arrow" size={14} /></Link>
+            <Link href="/jobs" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#dd5c1b] hover:underline">View marketplace jobs <Icon name="arrow" size={14} /></Link>
           </div>
           <section className="rounded-2xl bg-[#f9f0eb] p-5">
             <div className="flex items-center gap-3">

@@ -145,7 +145,7 @@ const JobDetails = () => {
             This job may have been removed or is no longer accepting proposals.
           </p>
           <Link
-            href="/"
+            href="/jobs"
             className="mt-6 inline-flex rounded-xl bg-[#272624] px-5 py-3 text-sm font-semibold text-white!"
           >
             Back to jobs
@@ -156,7 +156,7 @@ const JobDetails = () => {
           <button
             type="button"
             onClick={() =>
-              window.history.length > 1 ? router.back() : router.push("/")
+              window.history.length > 1 ? router.back() : router.push("/jobs")
             }
             className="flex w-fit cursor-pointer items-center gap-2 text-sm font-semibold text-[#dd5c1b] hover:text-[#9f4214] lg:col-span-2"
           >
@@ -323,7 +323,7 @@ const JobDetails = () => {
               ) : (
                 <>
                   <Link
-                    href={`/?proposal=${id}`}
+                    href={`/jobs?proposal=${id}`}
                     className="mt-6 flex w-full items-center justify-center rounded-xl bg-[#272624] px-5 py-3 text-sm font-semibold text-white! hover:bg-[#3e3c39]"
                   >
                     Submit a proposal

@@ -1,10 +1,13 @@
 import { Suspense } from "react";
-import { AgencyJobFeed } from "./_components/jobs/agency-job-feed";
+import { AgencyOverview } from "./_components/dashboard/agency-overview";
+import { AgencyShell } from "./_components/dashboard/agency-shell";
 
 export default function AgencyDashboardPage() {
   return (
     <Suspense>
-      <AgencyJobFeed />
+      <AgencyShell>
+        <AgencyOverview />
+      </AgencyShell>
     </Suspense>
   );
 }

@@ -1400,3 +1400,59 @@ export const contract_cancellation_requests = pgTable(
       .where(sql`${table.status} = 'REQUESTED'`),
   ],
 );
+
+/**
+ * A to-do on someone's kanban board. Owned by an account (client or pro) or an agency;
+ * with neither set it is on the shared admin board.
+ */
+export const board_tasks = pgTable(
+  "board_tasks",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    account_id: text("account_id").references(() => accounts.auth_id, {
+      onDelete: "cascade",
+    }),
+    agency_id: uuid("agency_id").references(() => agency_metadata.id, {
+      onDelete: "cascade",
+    }),
+    title: text("title").notNull(),
+    notes: text("notes"),
+    tag: text("tag"),
+    // TODO | IN_PROGRESS | REVIEW | DONE
+    status: text("status").notNull().default("TODO"),
+    // HIGH | MEDIUM | LOW
+    priority: text("priority").notNull().default("MEDIUM"),
+    due_date: date("due_date"),
+    position: integer("position").notNull().default(0),
+    // Agency boards only: the team member doing it.
+    assignee_id: text("assignee_id").references(() => accounts.auth_id, {
+      onDelete: "set null",
+    }),
+    contract_id: uuid("contract_id").references(() => contracts.id, {
+      onDelete: "set null",
+    }),
+    completed_at: timestamp("completed_at", { withTimezone: true }),
+    created_at: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updated_at: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("board_tasks_account_idx").on(table.account_id, table.status),
+    index("board_tasks_agency_idx").on(table.agency_id, table.status),
+    check(
+      "board_tasks_owner_check",
+      sql`${table.account_id} IS NULL OR ${table.agency_id} IS NULL`,
+    ),
+    check(
+      "board_tasks_status_check",
+      sql`${table.status} IN ('TODO', 'IN_PROGRESS', 'REVIEW', 'DONE')`,
+    ),
+    check(
+      "board_tasks_priority_check",
+      sql`${table.priority} IN ('HIGH', 'MEDIUM', 'LOW')`,
+    ),
+  ],
+);

@@ -17,6 +17,8 @@ import { adminRouter } from "../modules/admin/admin.route.js";
 import { tradesafeRouter } from "../modules/tradesafe/tradesafe.route.js";
 import { invitationRouter } from "../modules/invitations/invitations.route.js";
 import { listingRouter } from "../modules/listings/listings.route.js";
+import { dashboardRouter } from "../modules/dashboard/dashboard.route.js";
+import { workspaceRouter } from "../modules/workspace/workspace.route.js";
 import { bookingRouter } from "../modules/bookings/bookings.route.js";
 
 export const apiRouter = Router();
@@ -28,6 +30,8 @@ apiRouter.use("/jobs", jobRouter);
 apiRouter.use("/invitations", invitationRouter);
 apiRouter.use("/listings", listingRouter);
 apiRouter.use("/bookings", bookingRouter);
+apiRouter.use("/dashboard", dashboardRouter);
+apiRouter.use("/workspace", workspaceRouter);
 apiRouter.use("/connects", connectsRouter);
 apiRouter.use("/notifications", notificationRouter);
 apiRouter.use("/proposals", proposalRouter);

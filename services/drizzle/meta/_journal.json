@@ -309,6 +309,13 @@
       "when": 1795610375631,
       "tag": "0043_contract_cancellation",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796055594593,
+      "tag": "0044_board_tasks",
+      "breakpoints": true
     }
   ]
 }

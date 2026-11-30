@@ -19,7 +19,7 @@ export function InviteMemberModal({
   const [notifiedInApp, setNotifiedInApp] = useState(false);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Exclude<AgencyMemberRole, "Agency owner">>(
-    "Company member",
+    "Agency member",
   );
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);

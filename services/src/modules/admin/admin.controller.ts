@@ -16,6 +16,8 @@ import {
   Pagination,
   scanRedisKeys,
 } from "./admin.service.js";
+import { getAdminDashboard } from "../dashboard/dashboard.service.js";
+import { getProfits } from "../dashboard/profits.service.js";
 import { getStream } from "@oneminutelogs/express";
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -76,6 +78,16 @@ export const loginAdminHandler: RequestHandler = asyncHandler(
     response.status(200).json({ success: true, message: "Password verified." });
   },
 );
+
+export const getDashboardHandler: RequestHandler = asyncHandler(async (_request, response) => {
+  const data = await getAdminDashboard();
+  response.status(200).json({ success: true, message: "Dashboard retrieved.", data });
+});
+
+export const getProfitsHandler: RequestHandler = asyncHandler(async (_request, response) => {
+  const data = await getProfits();
+  response.status(200).json({ success: true, message: "Profits retrieved.", data });
+});
 
 export const getOverviewHandler: RequestHandler = asyncHandler(
   async (_request, response) => {
