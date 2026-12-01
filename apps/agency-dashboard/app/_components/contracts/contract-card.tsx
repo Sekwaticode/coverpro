@@ -8,8 +8,6 @@ type ContractCardProps = {
   contract: AgencyContract;
   onView: (contract: AgencyContract) => void;
   onSubmit: (contract: AgencyContract) => void;
-  onAccept: (contract: AgencyContract) => void;
-  onReject: (contract: AgencyContract) => void;
   onFinish: (contract: AgencyContract) => void;
 };
 
@@ -17,8 +15,6 @@ export function ContractCard({
   contract,
   onView,
   onSubmit,
-  onAccept,
-  onReject,
   onFinish,
 }: ContractCardProps) {
   const pending = contract.status === "Pending";
@@ -114,7 +110,7 @@ export function ContractCard({
         <p className="inline-flex items-center gap-2 text-xs text-[#787470]">
           <Icon name={awaiting ? "clock" : "shield-check"} size={17} />
           {pending
-            ? "Review and accept the funded contract offer"
+            ? "This earlier offer can no longer be accepted"
             : awaiting
               ? "Work submitted — awaiting client review"
               : `${contract.escrow} funded for this milestone`}
@@ -127,24 +123,7 @@ export function ContractCard({
           >
             View contract
           </button>
-          {pending ? (
-            <>
-              <button
-                type="button"
-                onClick={() => onReject(contract)}
-                className="h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold"
-              >
-                Reject
-              </button>
-              <button
-                type="button"
-                onClick={() => onAccept(contract)}
-                className="h-10 cursor-pointer rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white hover:bg-[#3e3c39]"
-              >
-                Accept contract
-              </button>
-            </>
-          ) : !awaiting &&
+          {pending ? null : !awaiting &&
             contract.status !== "Completed" &&
             contract.currentMilestoneId ? (
             <button

@@ -23,7 +23,6 @@ type ApiContract = {
   counterpartyName: string;
   reviewedByCurrentUser: boolean;
   escrow?: boolean;
-  isBooking?: boolean;
   cancelledAt?: string | null;
   cancelledBy?: string | null;
   cancellationReason?: string | null;
@@ -100,7 +99,6 @@ const mapContract = (contract: ApiContract): ClientContract => {
     description: contract.description,
     reviewedByCurrentUser: contract.reviewedByCurrentUser,
     escrowEnabled: contract.escrow ?? false,
-    isBooking: contract.isBooking ?? false,
     refundable,
     cancellation:
       contract.status === "CANCELLED"
@@ -235,53 +233,6 @@ export function ContractsDashboard() {
     const result = await response.json();
     if (!response.ok) throw new Error(result.message);
     window.location.assign(result.data.url);
-  };
-  const addMilestone = async (
-    contractId: ClientContract["id"],
-    input: { title: string; amount: number; dueDate: string },
-  ) => {
-    const token = await getToken();
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URI}/contracts/${contractId}/milestones?role=client`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(input),
-      },
-    );
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.message);
-    const update = (contract: ClientContract): ClientContract => ({
-      ...contract,
-      status: "Active",
-      totalBudget: contract.totalBudget + result.data.amount,
-      nextDeadline: formatDate(result.data.dueDate),
-      progress: Math.round(
-        (contract.paid / (contract.totalBudget + result.data.amount)) * 100,
-      ),
-      milestones: [
-        ...contract.milestones,
-        {
-          id: result.data.id,
-          title: result.data.title,
-          amount: result.data.amount,
-          due: formatDate(result.data.dueDate),
-          status: "Upcoming",
-        },
-      ],
-    });
-    setContracts((current) =>
-      current.map((contract) =>
-        contract.id === contractId ? update(contract) : contract,
-      ),
-    );
-    setSelected((current) =>
-      current?.id === contractId ? update(current) : current,
-    );
-    setNotice("New milestone added. Fund it when you are ready to begin.");
   };
   const finishContract = async (
     contract: ClientContract,
@@ -438,7 +389,6 @@ export function ContractsDashboard() {
           onApprove={approve}
           onRequestChanges={requestChanges}
           onActivateMilestone={activateMilestone}
-          onAddMilestone={addMilestone}
           onFinish={() => setReviewTarget(selected)}
         />
       )}
@@ -489,7 +439,6 @@ function ContractDrawer({
   onApprove,
   onRequestChanges,
   onActivateMilestone,
-  onAddMilestone,
   onFinish,
 }: {
   contract: ClientContract;
@@ -508,17 +457,12 @@ function ContractDrawer({
     milestoneId: ClientContract["milestones"][number]["id"],
     requirements: string,
   ) => Promise<void>;
-  onAddMilestone: (
-    contractId: ClientContract["id"],
-    input: { title: string; amount: number; dueDate: string },
-  ) => Promise<void>;
   onFinish: () => void;
 }) {
   const [decision, setDecision] = useState<{
     type: "changes" | "approve" | "activate";
     milestone: ClientContract["milestones"][number];
   } | null>(null);
-  const [addingMilestone, setAddingMilestone] = useState(false);
   const queryClient = useQueryClient();
   const allMilestonesCompleted =
     contract.status === "Active" &&
@@ -558,9 +502,9 @@ function ContractDrawer({
               Milestone payment protection
             </p>
             <p className="mt-1 text-[10px] leading-5 text-[#706961]">
-              Funded payments remain protected until milestones are approved. We
-              release payment to the pro only after the work is submitted
-              and you confirm that the milestone is complete.
+              TradeSafe holds your money and pays the pro for a milestone once
+              you approve it, or automatically 7 days after it is submitted if
+              you don&apos;t respond.
             </p>
           </div>
         </div>
@@ -661,7 +605,7 @@ function ContractDrawer({
                       }
                       className="h-9 shrink-0 cursor-pointer rounded-lg bg-[#dd5c1b] px-3 text-xs font-semibold text-white"
                     >
-                      Activate milestone
+                      Start milestone
                     </button>
                   </div>
                 )}
@@ -678,15 +622,6 @@ function ContractDrawer({
             >
               Finish contract
             </button>
-            {!contract.isBooking && (
-              <button
-                type="button"
-                onClick={() => setAddingMilestone(true)}
-                className="h-10 cursor-pointer rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white"
-              >
-                Add milestone
-              </button>
-            )}
           </div>
         )}
         <CancellationPanel
@@ -728,12 +663,6 @@ function ContractDrawer({
               requirements,
             )
           }
-        />
-      )}
-      {addingMilestone && (
-        <AddMilestoneModal
-          onClose={() => setAddingMilestone(false)}
-          onSubmit={(input) => onAddMilestone(contract.id, input)}
         />
       )}
     </div>
@@ -835,116 +764,6 @@ function ContractReviewModal({
               : contract.status === "Completed"
                 ? "Submit review"
                 : "Finish contract"}
-          </button>
-        </div>
-      </form>
-    </div>
-  );
-}
-
-function AddMilestoneModal({
-  onClose,
-  onSubmit,
-}: {
-  onClose: () => void;
-  onSubmit: (input: {
-    title: string;
-    amount: number;
-    dueDate: string;
-  }) => Promise<void>;
-}) {
-  const [title, setTitle] = useState("");
-  const [amount, setAmount] = useState("");
-  const [dueDate, setDueDate] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const today = new Date();
-  const minimumDueDate = [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, "0"),
-    String(today.getDate()).padStart(2, "0"),
-  ].join("-");
-
-  return (
-    <div className="fixed inset-0 z-70 grid place-items-center bg-[#201a17]/50 p-5 backdrop-blur-[3px]">
-      <form
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
-        onSubmit={(event) => {
-          event.preventDefault();
-          setSaving(true);
-          setError("");
-          void onSubmit({
-            title: title.trim(),
-            amount: Number(amount),
-            dueDate,
-          })
-            .then(onClose)
-            .catch((error) => {
-              setError(
-                error instanceof Error
-                  ? error.message
-                  : "Milestone could not be added.",
-              );
-              setSaving(false);
-            });
-        }}
-      >
-        <ModalHeading
-          eyebrow="Contract extension"
-          title="Add another milestone"
-          onClose={onClose}
-        />
-        <label className="mt-5 block text-xs font-semibold">
-          Milestone title
-          <input
-            required
-            minLength={3}
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e77840]"
-          />
-        </label>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <label className="text-xs font-semibold">
-            Amount
-            <input
-              required
-              type="number"
-              min="10"
-              step="0.01"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-              className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e77840]"
-            />
-          </label>
-          <label className="text-xs font-semibold">
-            Due date
-            <input
-              required
-              type="date"
-              min={minimumDueDate}
-              value={dueDate}
-              onChange={(event) => setDueDate(event.target.value)}
-              className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e77840]"
-            />
-          </label>
-        </div>
-        {error && <p className="mt-3 text-xs text-[#a65050]">{error}</p>}
-        <div className="mt-6 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            className="h-10 rounded-xl border border-black/10 px-4 text-xs font-semibold"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={saving || !title.trim() || !amount || !dueDate}
-            className="h-10 rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:opacity-45"
-          >
-            {saving ? "Adding…" : "Add milestone"}
           </button>
         </div>
       </form>
@@ -1057,8 +876,8 @@ function MilestoneDecisionModal({
       ) : activating ? (
         <section className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl sm:p-7">
           <ModalHeading
-            eyebrow="Secure milestone funding"
-            title="Fund and activate milestone"
+            eyebrow="Next milestone"
+            title="Start this milestone?"
             onClose={onClose}
           />
           <EscrowCard
@@ -1069,8 +888,8 @@ function MilestoneDecisionModal({
             description={decision.milestone.title}
           />
           <p className="mt-3 text-center text-xs text-[#87837f]">
-            You&apos;ll enter your card details on TradeSafe&apos;s secure
-            checkout.
+            Already paid into TradeSafe escrow. There&apos;s nothing more to
+            pay.
           </p>
 
           <label className="mt-5 block text-xs font-semibold">
@@ -1116,14 +935,14 @@ function MilestoneDecisionModal({
                   setError(
                     error instanceof Error
                       ? error.message
-                      : "Milestone checkout could not start.",
+                      : "The milestone could not be started.",
                   );
                   setFunding(false);
                 });
               }}
               className="h-11 cursor-pointer rounded-xl bg-[#272624] px-5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {funding ? "Opening checkout…" : "Fund & activate"}
+              {funding ? "Starting…" : "Start milestone"}
             </button>
           </div>
           {error && <p className="mt-3 text-xs text-[#a65050]">{error}</p>}

@@ -5,8 +5,6 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { DashboardHeader } from "../_components/dashboard/dashboard-header";
 import { WorkspaceSidebar } from "../_components/dashboard/workspace-sidebar";
-import { dashboardNotifications } from "../_components/notifications/notifications-data";
-import type { DashboardNotification } from "../_components/notifications/types";
 import {
   presentNotification,
   useNotifications,
@@ -15,8 +13,8 @@ import {
 
 const filters = [
   "All",
+  "Bookings",
   "Contracts",
-  "Proposals",
   "Messages",
   "Payments",
   "Account",
@@ -75,7 +73,7 @@ export function NotificationsDashboard() {
                   Notifications
                 </h1>
                 <p className="mt-2 text-sm text-[#77736f]">
-                  Stay on top of contracts, proposals, payments, and client
+                  Stay on top of bookings, contracts, payments, and client
                   messages.
                 </p>
               </div>

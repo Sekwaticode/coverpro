@@ -1,15 +1,14 @@
 /**
- * What CoverPro has made: its fee on approved milestones, plus past Connects sales.
+ * What CoverPro has made: its fee on approved milestones.
  * TradeSafe's own fee is charged to the seller, so it does not come off these figures.
  * Running costs and tax are not recorded in this system.
  */
-import { desc, eq, sql, sum } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { PLATFORM_FEE_RATE } from "../../config/constants.js";
 import { clientDisplayName } from "../../database/client-display-name.js";
 import { db } from "../../database/client.js";
 import {
   client_metadata,
-  connects_purchase_history,
   contract_milestones,
   contracts,
   earning_history,
@@ -24,15 +23,12 @@ const TOP = 6;
 const SA_OFFSET_MS = 2 * 60 * 60 * 1000;
 
 const feeSum = sql<string>`coalesce(sum(${earning_history.platform_fee_amount}), 0)`;
-const monthOf = (column: typeof earning_history.created_at | typeof connects_purchase_history.created_at) =>
-  sql<string>`to_char(${column} at time zone 'Africa/Johannesburg', 'YYYY-MM')`;
 const cents = (value: number) => Math.round(value * 100) / 100;
 
 export const getProfits = async () => {
-  const earningMonth = monthOf(earning_history.created_at);
-  const connectsMonth = monthOf(connects_purchase_history.created_at);
+  const earningMonth = sql<string>`to_char(${earning_history.created_at} at time zone 'Africa/Johannesburg', 'YYYY-MM')`;
 
-  const [feeRows, connectsRows, sourceRows, categoryRows, projectRows, recentRows, dashboard] =
+  const [feeRows, sourceRows, categoryRows, projectRows, recentRows, dashboard] =
     await Promise.all([
       db
         .select({
@@ -43,11 +39,6 @@ export const getProfits = async () => {
         })
         .from(earning_history)
         .groupBy(earningMonth),
-      db
-        .select({ month: connectsMonth, total: sum(connects_purchase_history.amount_paid) })
-        .from(connects_purchase_history)
-        .where(eq(connects_purchase_history.status, "COMPLETED"))
-        .groupBy(connectsMonth),
       db
         .select({
           agency: sql<boolean>`${earning_history.agency_id} is not null`,
@@ -102,7 +93,6 @@ export const getProfits = async () => {
   const fees = cents(feeRows.reduce((total, row) => total + Number(row.fees), 0));
   const gross = cents(feeRows.reduce((total, row) => total + Number(row.gross), 0));
   const milestones = feeRows.reduce((total, row) => total + Number(row.milestones), 0);
-  const connects = cents(connectsRows.reduce((total, row) => total + Number(row.total ?? 0), 0));
 
   const now = new Date(Date.now() + SA_OFFSET_MS);
   const months = Array.from({ length: MONTHS }, (_, index) => {
@@ -114,36 +104,29 @@ export const getProfits = async () => {
     return {
       month,
       fees: Number(feeRows.find((row) => row.month === month)?.fees ?? 0),
-      connects: Number(connectsRows.find((row) => row.month === month)?.total ?? 0),
     };
   });
   const year = String(now.getUTCFullYear());
-  const inYear = <T extends { month: string }>(rows: T[], read: (row: T) => number) =>
-    rows.filter((row) => row.month?.startsWith(year)).reduce((total, row) => total + read(row), 0);
 
   const categories = new Map<string, number>();
   for (const row of categoryRows) {
-    const name = row.category ?? (row.fromBooking ? "Removed services" : "Job posts");
+    const name = row.category ?? (row.fromBooking ? "Removed services" : "Earlier contracts");
     categories.set(name, (categories.get(name) ?? 0) + Number(row.fees));
   }
 
   const owners = projectRows.length ? await getListingOwners(projectRows) : null;
   const { money } = dashboard;
-  const total = (index: number) => {
-    const month = months.at(index);
-    return month ? cents(month.fees + month.connects) : 0;
-  };
+  const total = (index: number) => cents(months.at(index)?.fees ?? 0);
 
   return {
     feeRate: PLATFORM_FEE_RATE,
-    total: cents(fees + connects),
-    fees,
-    connects,
+    total: fees,
     thisMonth: total(-1),
     lastMonth: total(-2),
     yearToDate: cents(
-      inYear(feeRows, (row) => Number(row.fees)) +
-        inYear(connectsRows, (row) => Number(row.total ?? 0)),
+      feeRows
+        .filter((row) => row.month?.startsWith(year))
+        .reduce((sum, row) => sum + Number(row.fees), 0),
     ),
     /** Fee on money still in escrow: earned only when each milestone is approved. */
     expected: {

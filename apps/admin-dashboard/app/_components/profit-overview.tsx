@@ -19,7 +19,6 @@ export interface ProfitData {
   feeRate: number;
   total: number;
   fees: number;
-  connects: number;
   thisMonth: number;
   lastMonth: number;
   yearToDate: number;
@@ -28,7 +27,7 @@ export interface ProfitData {
   paidToPros: number;
   averageFee: number;
   milestones: number;
-  months: { month: string; fees: number; connects: number }[];
+  months: { month: string; fees: number }[];
   sources: { pros: number; companies: number };
   categories: { name: string; total: number }[];
   topProjects: { id: string; title: string; parties: string; gross: number; fees: number }[];
@@ -109,12 +108,12 @@ export function ProfitOverview({ data }: { data: ProfitData }) {
   return (
     <DashboardSurface
       title="Profits"
-      subtitle={`CoverPro's ${percent} fee on approved milestones${data.connects ? ", plus Connects sales" : ""}. Running costs and tax are not deducted.`}
+      subtitle={`CoverPro's ${percent} fee on approved milestones. Running costs and tax are not deducted.`}
       actions={[{ label: "Transactions", href: "/transactions", icon: ReceiptText, primary: true }]}
     >
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-12">
         <StatCard
-          stat={{ id: "total", title: "Total profit", value: data.total, format: "money", hero: true, href: "/transactions", note: data.connects ? `${formatRand(data.fees)} fees · ${formatRand(data.connects)} Connects` : `From ${data.milestones} approved ${data.milestones === 1 ? "milestone" : "milestones"}` }}
+          stat={{ id: "total", title: "Total profit", value: data.total, format: "money", hero: true, href: "/transactions", note: `From ${data.milestones} approved ${data.milestones === 1 ? "milestone" : "milestones"}` }}
         />
         <StatCard
           stat={{ id: "month", title: "This month", value: data.thisMonth, format: "money", change: change(data), href: "/transactions", note: change(data) ? "vs last month" : "Same as last month" }}
@@ -137,7 +136,7 @@ export function ProfitOverview({ data }: { data: ProfitData }) {
               key: month.month,
               label: formatKey(`${month.month}-01`, { month: "short" }),
               full: formatKey(`${month.month}-01`, { month: "long", year: "numeric" }),
-              value: cents(month.fees + month.connects),
+              value: month.fees,
             })),
           }}
         />

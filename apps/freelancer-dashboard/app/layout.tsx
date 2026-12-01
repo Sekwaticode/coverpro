@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Pro Dashboard | CoverPro",
-  description: "Find renovation and building jobs, send quotes and get paid through CoverPro escrow.",
+  description: "Offer your services, take bookings and get paid through escrow.",
 };
 
 export default function RootLayout({

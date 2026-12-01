@@ -41,9 +41,6 @@ export function Footer() {
               For pros
             </p>
             <div className="mt-4 flex flex-col gap-3 text-sm text-foreground/80">
-              <Link href="/works" className={footerLinkClass}>
-                Find jobs
-              </Link>
               <Link href="/signup?role=freelancer" className={footerLinkClass}>
                 Join CoverPro
               </Link>

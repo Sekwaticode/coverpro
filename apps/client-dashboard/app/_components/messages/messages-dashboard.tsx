@@ -281,13 +281,11 @@ export function MessagesDashboard({
           contextHref:
             conversation.contractStatus === "ACTIVE" && conversation.contractId
               ? `/contracts?contractId=${conversation.contractId}`
-              : conversation.jobId
-                ? `/proposals/${conversation.jobId}`
-                : "/proposals",
+              : "/bookings",
           contextLabel:
             conversation.contractStatus === "ACTIVE"
               ? "View contract details"
-              : "View project details",
+              : "View bookings",
           online: person
             ? onlineUsers.has(person.agencyId ?? person.accountId ?? "")
             : false,
@@ -888,7 +886,7 @@ export function MessagesDashboard({
           <header className="shrink-0 border-b border-border px-4 py-3">
             <h2 className="font-semibold text-base">Project threads</h2>
             <p className="text-muted-foreground text-xs">
-              Proposals, meetings, contracts, and payments
+              Bookings, meetings, contracts, and payments
             </p>
             <label className="mt-3 flex h-9 items-center gap-2 rounded-md border border-input px-3 focus-within:ring-2 focus-within:ring-ring">
               <Search aria-hidden="true" className="size-4 text-muted-foreground" />
@@ -1293,12 +1291,10 @@ function TransactionMessage({
             }`}
           >
             <p className="text-xs font-semibold opacity-70">
-              Replying to proposal
+              Replying to
             </p>
             <p className="truncate text-xs opacity-80">
-              {repliedMessage.kind === "proposal"
-                ? repliedMessage.title
-                : "Previous message"}
+              {repliedMessage.kind === "text" ? repliedMessage.text : "Previous message"}
             </p>
           </div>
         )}
@@ -1368,11 +1364,6 @@ function TransactionMessage({
   }
 
   const eventStyle = {
-    proposal: {
-      icon: "solar:document-text-linear",
-      eyebrow: "Proposal received",
-      tone: "bg-muted text-foreground",
-    },
     meeting: {
       icon: "solar:videocamera-record-linear",
       eyebrow: "Project meeting",
@@ -1416,29 +1407,6 @@ function TransactionMessage({
             <span className="text-xs text-muted-foreground">{message.time}</span>
           </div>
           <h3 className="mt-2 text-sm font-semibold">{message.title}</h3>
-
-          {message.kind === "proposal" && (
-            <>
-              <p className="mt-3 text-xs leading-5 text-muted-foreground">
-                {message.summary}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {message.skills.slice(0, 4).map((skill) => (
-                  <span
-                    key={skill}
-                    className="rounded-lg bg-muted px-2.5 py-1.5 text-xs"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-              <EventFooter
-                detail={`R${message.bid.toLocaleString()} · ${message.duration}`}
-                href={message.href}
-                action="View proposal"
-              />
-            </>
-          )}
 
           {message.kind === "meeting" &&
             (message.ended ? (
@@ -1486,7 +1454,7 @@ function TransactionMessage({
                     ? "Contract completed"
                     : message.status === "Active"
                       ? "Offer accepted · Contract is now active"
-                      : "Waiting for the pro to accept"}
+                      : "This earlier offer can no longer be accepted"}
                 </span>
                 {(message.status === "Active" || message.status === "Completed") && (
                   <Link href={message.href} className="shrink-0 underline">

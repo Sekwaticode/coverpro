@@ -14,11 +14,7 @@ const PAGE_SIZE = 20;
 
 export const metadata: Metadata = { title: "Transactions" };
 
-type TransactionType =
-  | "MILESTONE_FUNDED"
-  | "EARNING"
-  | "PAYOUT"
-  | "CONNECTS_PURCHASE";
+type TransactionType = "ESCROW_PAID" | "EARNING";
 
 interface AdminTransaction {
   id: string;
@@ -30,17 +26,13 @@ interface AdminTransaction {
 }
 
 const TYPE_LABEL: Record<TransactionType, string> = {
-  MILESTONE_FUNDED: "Milestone funded",
-  EARNING: "Earning released",
-  PAYOUT: "Payout sent",
-  CONNECTS_PURCHASE: "Connects purchase",
+  ESCROW_PAID: "Paid into escrow",
+  EARNING: "Milestone approved",
 };
 
-const TYPE_TONE: Record<TransactionType, "green" | "amber" | "blue" | "gray"> = {
-  MILESTONE_FUNDED: "blue",
+const TYPE_TONE: Record<TransactionType, "green" | "blue"> = {
+  ESCROW_PAID: "blue",
   EARNING: "green",
-  PAYOUT: "amber",
-  CONNECTS_PURCHASE: "gray",
 };
 
 export default async function TransactionsPage({
@@ -60,12 +52,12 @@ export default async function TransactionsPage({
       <PageHeader
         eyebrow="Money movement"
         title="Transactions"
-        description="Every escrow funding, earning, payout, and Connects purchase, newest first."
+        description="Every payment into escrow and every approved milestone, newest first."
       />
       {error && <ErrorBanner message={error} />}
       <TableShell
         title="Transaction ledger"
-        description="Merged across milestones, earnings, payouts, and Connects"
+        description="Amounts are before fees"
         count={transactions.length}
         footer={
           <Pagination

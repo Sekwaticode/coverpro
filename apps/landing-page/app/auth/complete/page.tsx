@@ -1,9 +1,11 @@
 "use client";
-import { useSession } from "@clerk/nextjs";
+import { useClerk, useSession } from "@clerk/nextjs";
 import { useEffect, useRef } from "react";
+import { finishSignIn } from "@/lib/finish-sign-in";
 
 const Page = () => {
   const { isLoaded, session } = useSession();
+  const { buildUrlWithAuth } = useClerk();
   const hasRedirect = useRef(false);
 
   useEffect(() => {
@@ -13,20 +15,12 @@ const Page = () => {
 
     hasRedirect.current = true;
 
-    void session.getToken().then((token) => {
-      if (!token) {
-        hasRedirect.current = false;
-        return;
-      }
-
-      const role = new URLSearchParams(window.location.search).get("role");
-      const roleQuery = role ? `&role=${encodeURIComponent(role)}` : "";
-
-      window.location.assign(
-        `/api/sign-up?token=${encodeURIComponent(token)}${roleQuery}`,
-      );
+    void finishSignIn({
+      role: new URLSearchParams(window.location.search).get("role"),
+      getToken: () => session.getToken(),
+      buildUrlWithAuth,
     });
-  }, [isLoaded, session]);
+  }, [buildUrlWithAuth, isLoaded, session]);
 
   return (
     <main className="grid min-h-screen place-items-center bg-[#fdfaf9] px-6">

@@ -29,8 +29,6 @@ export function ConversationPanel({
   onBack,
   onSend,
   onSendFile,
-  onAcceptOffer,
-  acceptingContractId,
   onTyping,
   otherPartyTyping,
   sending,
@@ -47,8 +45,6 @@ export function ConversationPanel({
   onBack: () => void;
   onSend: (text: string) => void;
   onSendFile: (file: File) => void;
-  onAcceptOffer: (contractId: string) => void;
-  acceptingContractId: string | null;
   onTyping: (isTyping: boolean) => void;
   otherPartyTyping: boolean;
   sending: boolean;
@@ -238,11 +234,6 @@ export function ConversationPanel({
                 messages={conversation.messages}
                 me={me}
                 other={other}
-                onAcceptOffer={onAcceptOffer}
-                accepting={
-                  item.kind === "contract" &&
-                  acceptingContractId === item.contractId
-                }
               />
             ))}
           </>
@@ -269,15 +260,11 @@ function TransactionMessage({
   messages,
   me,
   other,
-  onAcceptOffer,
-  accepting,
 }: {
   message: AgencyChatMessage;
   messages: AgencyChatMessage[];
   me: ChatPerson;
   other: ChatPerson;
-  onAcceptOffer: (contractId: string) => void;
-  accepting: boolean;
 }) {
   if (message.kind === "text") {
     const isMe = message.sender === "agency";
@@ -405,39 +392,13 @@ function TransactionMessage({
                   R{message.amount.toLocaleString()}
                 </p>
               </div>
-              {message.status === "Awaiting acceptance" ? (
-                <>
-                  <p className="mt-3 text-xs leading-5 text-muted-foreground">
-                    Review the offer carefully. The contract becomes active
-                    after you accept it.
-                  </p>
-                  <div className="mt-4 flex justify-end gap-2 border-t border-border pt-4">
-                    <button
-                      type="button"
-                      disabled={accepting}
-                      className="h-9 cursor-pointer rounded-lg border border-border px-4 text-xs font-semibold text-muted-foreground disabled:cursor-not-allowed disabled:opacity-45"
-                    >
-                      Decline
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onAcceptOffer(message.contractId)}
-                      disabled={!message.contractId || accepting}
-                      className="h-9 cursor-pointer rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-55"
-                    >
-                      {accepting ? "Accepting…" : "Accept offer"}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <p className="mt-3 border-t border-border pt-3 text-xs font-semibold text-foreground">
-                  {message.status === "Active"
-                    ? "Contract accepted · The contract is active"
-                    : message.status === "Completed"
-                      ? "Contract completed"
-                      : "Contract offer declined"}
-                </p>
-              )}
+              <p className="mt-3 border-t border-border pt-3 text-xs font-semibold text-foreground">
+                {message.status === "Active"
+                  ? "Contract accepted · The contract is active"
+                  : message.status === "Completed"
+                    ? "Contract completed"
+                    : "This earlier offer can no longer be accepted"}
+              </p>
             </>
           )}
 

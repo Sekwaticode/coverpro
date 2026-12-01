@@ -25,7 +25,7 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Profile and marketplace information:</strong> skills,
-            experience, portfolio details, company information, proposals,
+            experience, portfolio details, company information, services, bookings,
             reviews, and project history.
           </li>
           <li>

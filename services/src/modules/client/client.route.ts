@@ -2,8 +2,6 @@ import { Router } from "express";
 import { isAuthenticated } from "../../middleware/auth.middleware.js";
 import {
   getClientCompletedContractsHandler,
-  getClientDashboardOverviewHandler,
-  getClientFinanceManagementLink,
   getClientHiringOverviewHandler,
   getLoggedInClientProfile,
   searchMarketplaceHandler,
@@ -23,16 +21,6 @@ clientRouter.get(
   "/completed-contracts",
   isAuthenticated,
   getClientCompletedContractsHandler,
-);
-clientRouter.get(
-  "/dashboard-overview",
-  isAuthenticated,
-  getClientDashboardOverviewHandler,
-);
-clientRouter.get(
-  "/finances/manage-link",
-  isAuthenticated,
-  getClientFinanceManagementLink,
 );
 clientRouter.get(
   "/marketplace/search",

@@ -101,7 +101,7 @@ export const buildDashboard = (
     role === "admin"
       ? "/transactions"
       : role === "agency"
-        ? "/finances?section=earnings"
+        ? "/finances"
         : role === "pro"
           ? "/settings?section=earnings"
           : "/contracts";

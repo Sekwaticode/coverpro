@@ -1,4 +1,4 @@
-import { Briefcase, UserPlus, Wallet } from "lucide-react";
+import { UserPlus, Wallet } from "lucide-react";
 
 import type { DropdownNavItem } from "@/components/ui/dropdown-navigation";
 import { serviceGroups, talentSearchHref } from "@/lib/service-categories";
@@ -15,25 +15,19 @@ export const navSubMenus: Record<string, SubMenus> = {
     title: group.title,
     items: group.items.map((item) => ({ ...item, link: talentSearchHref(item.label) })),
   })),
-  "/works": [
+  "/signup?role=freelancer": [
     {
       title: "Work on CoverPro",
       items: [
         {
-          label: "Find work",
-          description: "Browse gigs from clients",
-          icon: Briefcase,
-          link: "/works",
-        },
-        {
           label: "Join as a pro",
-          description: "Create your pro profile",
+          description: "List your services at your own price",
           icon: UserPlus,
           link: "/signup?role=freelancer",
         },
         {
           label: "Getting paid",
-          description: "Milestones funded upfront in escrow",
+          description: "Paid into TradeSafe escrow before you start",
           icon: Wallet,
           link: "/#how-it-works",
         },

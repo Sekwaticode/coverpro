@@ -3,13 +3,10 @@ import { asyncHandler } from "../../utils/async-handler.js";
 import { ApiError } from "../../utils/api-error.js";
 import {
   ClientCompletedContract,
-  ClientDashboardOverview,
   ClientHiringOverview,
   ClientMetadataData,
   ClientProfileData,
   getClientCompletedContracts,
-  getClientDashboardOverview,
-  getClientFinanceManagementUrl,
   getClientHiringOverview,
   getClientProfile,
   MarketplaceSearchPage,
@@ -139,27 +136,6 @@ export const getClientHiringOverviewHandler: RequestHandler = asyncHandler(
   },
 );
 
-export const getClientDashboardOverviewHandler: RequestHandler = asyncHandler(
-  async (request, response) => {
-    if (!request.auth) {
-      throw new ApiError(401, "Authentication is required.");
-    }
-
-    if (request.auth.role !== "client") {
-      throw new ApiError(403, "A client account is required.");
-    }
-
-    const data = await getClientDashboardOverview(request.auth.userId);
-    const responseBody: ApiResponse<ClientDashboardOverview> = {
-      success: true,
-      message: "Client dashboard overview retrieved.",
-      data,
-    };
-
-    response.status(200).json(responseBody);
-  },
-);
-
 export const getClientCompletedContractsHandler: RequestHandler = asyncHandler(
   async (request, response) => {
     if (!request.auth) {
@@ -178,26 +154,6 @@ export const getClientCompletedContractsHandler: RequestHandler = asyncHandler(
     };
 
     response.status(200).json(responseBody);
-  },
-);
-
-export const getClientFinanceManagementLink: RequestHandler = asyncHandler(
-  async (request, response) => {
-    if (!request.auth) {
-      throw new ApiError(401, "Authentication is required.");
-    }
-
-    if (request.auth.role !== "client") {
-      throw new ApiError(403, "A client account is required.");
-    }
-
-    const url = await getClientFinanceManagementUrl(request.auth.userId);
-
-    response.status(200).json({
-      success: true,
-      message: "Stripe finance management link created.",
-      data: { url },
-    });
   },
 );
 

@@ -11,7 +11,6 @@ import { sendNotification } from "../../events/publisher.js";
 import { emitConversationUpdate } from "../messaging/messaging.socket.js";
 import {
   createContractFromBooking,
-  createContractFromTradeSafe,
   reviewContractMilestone,
 } from "../contracts/contracts.service.js";
 import { cancelContract } from "../contracts/cancellation.service.js";
@@ -106,7 +105,7 @@ const refundUnusedPayment = async (
   });
 };
 
-/** Contract offer escrow is fully paid: create the contract (once). */
+/** A booking's escrow is fully paid: create the contract (once). */
 const onFundsReceived = async (
   transaction: TradeSafeTransaction,
   escrow: typeof tradesafe_transactions.$inferSelect,
@@ -125,7 +124,6 @@ const onFundsReceived = async (
     escrowFee: transaction.calculation?.processingFeeTotal ?? null,
     allocationIds: escrow.allocation_ids,
   };
-  // Escrow comes from either a booked service or a job proposal.
   let contractId: string | null = null;
   if (escrow.booking_id) {
     const result = await createContractFromBooking({ ...payment, bookingId: escrow.booking_id });
@@ -134,15 +132,11 @@ const onFundsReceived = async (
       return;
     }
     contractId = result.contractId;
-  } else if (escrow.proposal_id) {
-    contractId =
-      (await findContractId(transaction.id)) ??
-      (await createContractFromTradeSafe({ ...payment, proposalId: escrow.proposal_id })) ??
-      // Created meanwhile by another callback.
-      (await findContractId(transaction.id));
-    // The proposal's contract was paid for by a different transaction.
+  } else {
+    // An old job-offer checkout link: those contracts can no longer be started.
+    contractId = await findContractId(transaction.id);
     if (!contractId) {
-      await refundUnusedPayment(transaction, escrow, "ALREADY_PAID");
+      await refundUnusedPayment(transaction, escrow, "BOOKING_CLOSED");
       return;
     }
   }
@@ -401,7 +395,6 @@ export const handleTradeSafeTransactionUpdate = async (
     eventName: "tradesafe.transaction.updated",
     attributes: {
       ...attributes,
-      "coverpro.proposal_id": escrow.proposal_id ?? "",
       "coverpro.booking_id": escrow.booking_id ?? "",
     },
   });

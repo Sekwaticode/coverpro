@@ -127,7 +127,7 @@ export const getAnalytics = async (scope: DashboardScope, days: AnalyticsRange) 
   const categoryTotals = new Map<string, number>();
   for (const row of released) {
     if (!inCurrent(row.at)) continue;
-    const name = row.category ?? (row.fromBooking ? "Removed services" : "Job posts");
+    const name = row.category ?? (row.fromBooking ? "Removed services" : "Earlier contracts");
     categoryTotals.set(name, (categoryTotals.get(name) ?? 0) + value(row));
   }
   const ranked = [...categoryTotals]

@@ -10,15 +10,12 @@ import {
   accounts,
   agency_metadata,
   client_metadata,
-  connects_purchase_history,
+  contract_disputes,
   contract_milestones,
   contracts,
   earning_history,
-  job_posts,
-  proposals,
   service_bookings,
   service_listings,
-  tradesafe_transactions,
 } from "../../database/schema.js";
 import { getListingOwners } from "../listings/listings.service.js";
 
@@ -524,7 +521,7 @@ export const getDashboard = async (scope: DashboardScope): Promise<DashboardData
 
 /** The shared figures for the whole platform, plus counts only admins see. */
 export const getAdminDashboard = async () => {
-  const [dashboard, [people], [agencies], [listings], [jobs], [sent], [connects], [disputes]] =
+  const [dashboard, [people], [agencies], [listings], [disputes]] =
     await Promise.all([
       getDashboard({ role: "admin" }),
       db
@@ -538,22 +535,11 @@ export const getAdminDashboard = async () => {
         .select({ value: count() })
         .from(service_listings)
         .where(eq(service_listings.status, "ACTIVE")),
-      db.select({ value: count() }).from(job_posts),
-      db.select({ value: count() }).from(proposals),
-      db
-        .select({ value: sql<string>`coalesce(sum(${connects_purchase_history.amount_paid}), 0)` })
-        .from(connects_purchase_history)
-        .where(eq(connects_purchase_history.status, "COMPLETED")),
+      // Disputes and refund cases waiting for CoverPro's team.
       db
         .select({ value: count() })
-        .from(tradesafe_transactions)
-        .where(
-          inArray(tradesafe_transactions.state, [
-            "DISPUTED",
-            "DISPUTED_EXTENDED",
-            "DISPUTED_RENEGOTIATE",
-          ]),
-        ),
+        .from(contract_disputes)
+        .where(eq(contract_disputes.status, "OPEN")),
     ]);
 
   return {
@@ -563,9 +549,6 @@ export const getAdminDashboard = async () => {
       clients: Number(people?.clients ?? 0),
       agencies: Number(agencies?.value ?? 0),
       activeServices: Number(listings?.value ?? 0),
-      jobPosts: Number(jobs?.value ?? 0),
-      proposals: Number(sent?.value ?? 0),
-      connectsRevenue: Number(connects?.value ?? 0),
       disputes: Number(disputes?.value ?? 0),
     },
   };

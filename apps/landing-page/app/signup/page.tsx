@@ -74,7 +74,7 @@ const roles = [
   },
   {
     title: "Service provider",
-    description: "Find work and get paid",
+    description: "Offer your services and get paid",
     href: "/signup?role=freelancer",
     illustration: <FreelancerIllustration />,
     background: "linear-gradient(135deg, #fcdcc9 0%, #fbd1b9 100%)",

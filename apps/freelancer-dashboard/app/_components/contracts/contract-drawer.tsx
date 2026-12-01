@@ -17,8 +17,6 @@ type ContractDrawerProps = {
   contract: Contract;
   onClose: () => void;
   onSubmit: () => void;
-  onAccept: () => void;
-  onReject: () => void;
   onFinish: () => void;
   /** Refetch after a cancellation action. */
   onChanged?: () => Promise<unknown>;
@@ -28,8 +26,6 @@ export function ContractDrawer({
   contract,
   onClose,
   onSubmit,
-  onAccept,
-  onReject,
   onFinish,
   onChanged,
 }: ContractDrawerProps) {
@@ -125,16 +121,7 @@ export function ContractDrawer({
             </div>
             <div className="mt-4 flex items-center justify-between">
               <span className="text-xs text-white/65">{contract.progress}% complete</span>
-              {pending ? (
-                <div className="flex gap-2">
-                  <button type="button" onClick={onReject} className="cursor-pointer rounded-lg border border-white/25 px-3.5 py-2 text-xs font-semibold">
-                    Reject
-                  </button>
-                  <button type="button" onClick={onAccept} className="cursor-pointer rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#272624]">
-                    Accept contract
-                  </button>
-                </div>
-              ) : !awaiting &&
+              {pending ? null : !awaiting &&
                 contract.status !== "Completed" &&
                 contract.currentMilestoneId ? (
                 <button type="button" onClick={onSubmit} className="cursor-pointer rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#272624]">

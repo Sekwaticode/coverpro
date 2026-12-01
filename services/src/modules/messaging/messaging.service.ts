@@ -14,7 +14,6 @@ import {
   meetings,
   message_attachments,
   messages,
-  proposals,
   service_bookings,
 } from "../../database/schema.js";
 import { ApiError } from "../../utils/api-error.js";
@@ -245,115 +244,6 @@ export const getConversations = async (
     })),
     totalUnread: rows.reduce((total, row) => total + row.unreadCount, 0),
   };
-};
-
-export const createConversation = async (
-  clientId: string,
-  input: { recipientId?: string; jobId?: string; proposalId?: string },
-) => {
-  let recipientId = input.recipientId;
-  let jobId = input.jobId;
-  let isAgencyConversation = false;
-  let agencyIdForKey: string | undefined;
-
-  if (input.proposalId) {
-    const [proposal] = await db
-      .select({
-        freelancerId: proposals.sender_id,
-        senderType: proposals.sender_type,
-        jobId: proposals.job_id,
-        clientId: job_posts.client_id,
-      })
-      .from(proposals)
-      .innerJoin(job_posts, eq(proposals.job_id, job_posts.id))
-      .where(eq(proposals.id, input.proposalId))
-      .limit(1);
-    if (!proposal || proposal.clientId !== clientId) {
-      throw new ApiError(404, "Proposal not found.");
-    }
-
-    if (proposal.senderType === "AGENCY") {
-      isAgencyConversation = true;
-      agencyIdForKey = proposal.freelancerId;
-    } else {
-      recipientId = proposal.freelancerId;
-    }
-    jobId = proposal.jobId;
-  } else {
-    if (!recipientId) throw new ApiError(400, "Recipient is required.");
-    const [recipient] = await db
-      .select({ role: accounts.role })
-      .from(accounts)
-      .where(eq(accounts.auth_id, recipientId))
-      .limit(1);
-    if (recipient?.role !== "FREELANCER") {
-      throw new ApiError(404, "Freelancer not found.");
-    }
-    if (jobId) {
-      const [job] = await db
-        .select({ id: job_posts.id })
-        .from(job_posts)
-        .where(and(eq(job_posts.id, jobId), eq(job_posts.client_id, clientId)))
-        .limit(1);
-      if (!job) throw new ApiError(404, "Job post not found.");
-    }
-  }
-
-  const contextKey = isAgencyConversation
-    ? `job:${jobId}:client:${clientId}:agency:${agencyIdForKey}`
-    : jobId
-      ? `job:${jobId}:client:${clientId}:talent:${recipientId}`
-      : `direct:client:${clientId}:talent:${recipientId}`;
-
-  const conversationId = await db.transaction(async (transaction) => {
-    const [created] = await transaction
-      .insert(conversations)
-      .values({
-        job_id: jobId,
-        proposal_id: input.proposalId,
-        context_key: contextKey,
-      })
-      .onConflictDoNothing({ target: conversations.context_key })
-      .returning({ id: conversations.id });
-
-    const existing =
-      created ??
-      (
-        await transaction
-          .select({ id: conversations.id })
-          .from(conversations)
-          .where(eq(conversations.context_key, contextKey))
-          .limit(1)
-      )[0];
-    if (!existing)
-      throw new ApiError(500, "Conversation could not be created.");
-
-    await transaction
-      .insert(conversation_participants)
-      .values([
-        {
-          conversation_id: existing.id,
-          account_id: clientId,
-          participant_type: "CLIENT",
-        },
-        isAgencyConversation
-          ? {
-              conversation_id: existing.id,
-              agency_id: agencyIdForKey!,
-              participant_type: "AGENCY",
-            }
-          : {
-              conversation_id: existing.id,
-              account_id: recipientId!,
-              participant_type: "FREELANCER",
-            },
-      ])
-      .onConflictDoNothing();
-    return existing.id;
-  });
-
-  const data = await getConversations(clientId);
-  return data.conversations.find(({ id }) => id === conversationId)!;
 };
 
 const encodeCursor = (message: { createdAt: Date; id: string }) =>

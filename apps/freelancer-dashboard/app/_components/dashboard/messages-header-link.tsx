@@ -3,7 +3,6 @@
 import { Icon } from "@iconify/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { initialConversations } from "../messages/messages-data";
 import { useUnreadMessages } from "@/app/hooks/use-unread-messages";
 
 export function MessagesHeaderLink() {

@@ -6,7 +6,7 @@ import { Suspense } from "react";
 export const metadata: Metadata = {
   title: "Set Up Client Profile | CoverPro",
   description:
-    "Set up the client and company information shown across jobs, proposals, and contracts.",
+    "Set up the client and company information pros see on your bookings and contracts.",
 };
 
 export default function EditClientProfilePage() {

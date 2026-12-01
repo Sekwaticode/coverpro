@@ -122,9 +122,6 @@ export function MessagesDashboard({
   const [fileError, setFileError] = useState("");
   const [sending, setSending] = useState(false);
   const [socketReady, setSocketReady] = useState(false);
-  const [acceptingContractId, setAcceptingContractId] = useState<string | null>(
-    null,
-  );
   const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
   const [typingUser, setTypingUser] = useState<{
     conversationId: string;
@@ -283,13 +280,11 @@ export function MessagesDashboard({
           contextHref:
             conversation.contractStatus === "ACTIVE" && conversation.contractId
               ? `/contracts?contractId=${conversation.contractId}`
-              : conversation.jobId
-                ? `/jobs/${conversation.jobId}`
-                : "/",
+              : "/bookings",
           contextLabel:
             conversation.contractStatus === "ACTIVE"
               ? "View contract details"
-              : "View project details",
+              : "View bookings",
           online: person
             ? onlineUsers.has(person.agencyId ?? person.accountId ?? "")
             : false,
@@ -779,60 +774,6 @@ export function MessagesDashboard({
 
   const attachFile = () => selectedFile && void sendMessage(selectedFile);
 
-  const acceptContractOffer = async (contractId: string) => {
-    if (acceptingContractId) return;
-    setAcceptingContractId(contractId);
-    try {
-      let profile = queryClient.getQueryData<{ identityVerified?: boolean }>([
-        "profile-metadata",
-      ]);
-
-      if (!profile) {
-        profile = await queryClient.fetchQuery({
-          queryKey: ["profile-metadata"],
-          queryFn: async () => {
-            const token = await getToken();
-            const response = await fetch(
-              `${process.env.NEXT_PUBLIC_SERVER_URI}/freelancer/profile?role=freelancer`,
-              { headers: { Authorization: `Bearer ${token}` } },
-            );
-            const result = await response.json();
-            if (!response.ok) throw new Error(result.message);
-            return result.data;
-          },
-        });
-      }
-
-      if (!profile?.identityVerified) {
-        router.push("/settings?section=verification&active=true");
-        return;
-      }
-
-      const token = await getToken();
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URI}/contracts/${contractId}/accept?role=freelancer`,
-        {
-          method: "PATCH",
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message);
-
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["freelancer-contracts"] }),
-        queryClient.invalidateQueries({
-          queryKey: ["freelancer-conversations"],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ["conversation-messages", conversationId],
-        }),
-      ]);
-    } finally {
-      setAcceptingContractId(null);
-    }
-  };
-
   return (
     <div className="min-w-0">
       <div className="flex items-end justify-between gap-4">
@@ -855,7 +796,7 @@ export function MessagesDashboard({
           <header className="shrink-0 border-b border-border px-4 py-3">
             <h2 className="font-semibold text-base">Project threads</h2>
             <p className="text-muted-foreground text-xs">
-              Proposals, meetings, contracts, and payments
+              Bookings, meetings, contracts, and payments
             </p>
             <label className="mt-3 flex h-9 items-center gap-2 rounded-md border border-input px-3 focus-within:ring-2 focus-within:ring-ring">
               <Search aria-hidden="true" className="size-4 text-muted-foreground" />
@@ -1059,13 +1000,6 @@ export function MessagesDashboard({
                   avatarUrl: selected.avatarUrl,
                   initials: selected.initials,
                 }}
-                onAcceptOffer={(contractId) =>
-                  void acceptContractOffer(contractId)
-                }
-                accepting={
-                  message.kind === "contract" &&
-                  acceptingContractId === message.contractId
-                }
               />
             ))}
             {messagesLoading && <ChatSpinner large />}
@@ -1214,15 +1148,11 @@ function TransactionMessage({
   messages,
   me,
   other,
-  onAcceptOffer,
-  accepting,
 }: {
   message: FreelancerMessage;
   messages: FreelancerMessage[];
   me: ChatPerson;
   other: ChatPerson;
-  onAcceptOffer: (contractId: string) => void;
-  accepting: boolean;
 }) {
   if (message.kind === "text") {
     const isMe = message.sender === "talent";
@@ -1245,12 +1175,10 @@ function TransactionMessage({
             }`}
           >
             <p className="text-xs font-semibold opacity-70">
-              Replying to proposal
+              Replying to
             </p>
             <p className="truncate text-xs opacity-80">
-              {repliedMessage.kind === "proposal"
-                ? repliedMessage.title
-                : "Previous message"}
+              {repliedMessage.kind === "text" ? repliedMessage.text : "Previous message"}
             </p>
           </div>
         )}
@@ -1320,11 +1248,6 @@ function TransactionMessage({
   }
 
   const eventStyle = {
-    proposal: {
-      icon: "solar:document-text-linear",
-      eyebrow: "Proposal received",
-      tone: "bg-muted text-foreground",
-    },
     meeting: {
       icon: "solar:videocamera-record-linear",
       eyebrow: "Project meeting",
@@ -1368,29 +1291,6 @@ function TransactionMessage({
           </div>
           <h3 className="mt-2 text-sm font-semibold">{message.title}</h3>
 
-          {message.kind === "proposal" && (
-            <>
-              <p className="mt-3 text-xs leading-5 text-muted-foreground">
-                {message.summary}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {message.skills.slice(0, 4).map((skill) => (
-                  <span
-                    key={skill}
-                    className="rounded-lg bg-muted px-2.5 py-1.5 text-xs"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-              <EventFooter
-                detail={`R${message.bid.toLocaleString()} · ${message.duration}`}
-                href={message.href}
-                action="View proposal"
-              />
-            </>
-          )}
-
           {message.kind === "meeting" &&
             (message.ended ? (
               <p className="mt-3 border-t border-border pt-3 text-xs font-semibold text-muted-foreground">
@@ -1415,39 +1315,13 @@ function TransactionMessage({
                   R{message.amount.toLocaleString()}
                 </p>
               </div>
-              {message.status === "Awaiting acceptance" ? (
-                <>
-                  <p className="mt-3 text-xs leading-5 text-muted-foreground">
-                    Review the offer carefully. The contract becomes active
-                    after you accept it.
-                  </p>
-                  <div className="mt-4 flex justify-end gap-2 border-t border-border pt-4">
-                    <button
-                      type="button"
-                      disabled={accepting}
-                      className="h-9 cursor-pointer rounded-lg border border-border px-4 text-xs font-semibold text-muted-foreground disabled:cursor-not-allowed disabled:opacity-45"
-                    >
-                      Decline
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onAcceptOffer(message.contractId)}
-                      disabled={!message.contractId || accepting}
-                      className="h-9 cursor-pointer rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-55"
-                    >
-                      {accepting ? "Accepting…" : "Accept offer"}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <p className="mt-3 border-t border-border pt-3 text-xs font-semibold text-foreground">
-                  {message.status === "Active"
-                    ? "Contract accepted · The contract is active"
-                    : message.status === "Completed"
-                      ? "Contract completed"
-                      : "Contract offer declined"}
-                </p>
-              )}
+              <p className="mt-3 border-t border-border pt-3 text-xs font-semibold text-foreground">
+                {message.status === "Active"
+                  ? "Contract accepted · The contract is active"
+                  : message.status === "Completed"
+                    ? "Contract completed"
+                    : "This earlier offer can no longer be accepted"}
+              </p>
             </>
           )}
 

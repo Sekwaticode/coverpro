@@ -338,24 +338,10 @@ function AccountMenu() {
               onNavigate={() => setOpen(false)}
             />
             <MenuLink
-              href="/settings?section=finances"
-              icon="solar:wallet-money-linear"
-              label="Finances"
-              description="Cards and billing details"
-              onNavigate={() => setOpen(false)}
-            />
-            <MenuLink
-              href="/settings?section=verifications"
-              icon="solar:verified-check-linear"
-              label="Identity verification"
-              description="Secure verification with Stripe"
-              onNavigate={() => setOpen(false)}
-            />
-            <MenuLink
               href="/settings?section=notifications"
               icon="solar:bell-linear"
               label="Notifications"
-              description="Manage product and email alerts"
+              description="What CoverPro emails you about"
               onNavigate={() => setOpen(false)}
             />
           </div>

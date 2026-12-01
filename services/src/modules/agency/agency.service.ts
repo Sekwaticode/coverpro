@@ -14,20 +14,14 @@ import {
   earning_history,
   freelancer_earning,
   freelancer_metadata,
-  payout_history,
   reviews,
 } from "../../database/schema.js";
 import { ApiError } from "../../utils/api-error.js";
 import { imageKit } from "../../config/imageKit.js";
 import { env } from "../../config/env.js";
-import { stripe } from "../../config/stripe.js";
-import { addAgencyConnects } from "../connects/connects.service.js";
 import { sendNotification } from "../../events/publisher.js";
 import { queueEmail } from "../email/email.service.js";
 import {
-  EARNINGS_HOLD_PERIOD_MS,
-  INITIAL_CONNECTS,
-  STRIPE_PAYOUT_ELIGIBLE_COUNTRIES,
 } from "../../config/constants.js";
 import { getJSSContribution } from "../freelancer/freelancer.service.js";
 
@@ -342,198 +336,43 @@ export const getAgencyEarningsOverview = async (agencyId: string) => {
     .select({
       id: earning_history.id,
       amount: earning_history.amount,
-      platformFeeAmount: sql<string>`${earning_history.platform_fee_amount} + ${earning_history.escrow_fee_amount}`,
+      // CoverPro's fee plus TradeSafe's: everything taken off what the client paid.
+      feeAmount: sql<string>`${earning_history.platform_fee_amount} + ${earning_history.escrow_fee_amount}`,
       createdAt: earning_history.created_at,
       contractTitle: contracts.title,
       clientCompany: client_metadata.company_name,
-      paidOut: sql<boolean>`${payout_history.id} is not null`,
     })
     .from(earning_history)
     .innerJoin(contracts, eq(earning_history.contract_id, contracts.id))
     .leftJoin(client_metadata, eq(contracts.client_id, client_metadata.auth_id))
-    .leftJoin(
-      payout_history,
-      eq(payout_history.earning_history_id, earning_history.id),
-    )
     .where(eq(earning_history.agency_id, agencyId))
     .orderBy(desc(earning_history.created_at));
 
-  const now = Date.now();
-  let available = 0;
-  let pending = 0;
-  let withdrawn = 0;
+  let lifetime = 0;
   let totalFees = 0;
-
+  // TradeSafe pays each milestone to the bank account in the payout details.
   const earnings = rows.map((row) => {
     const grossAmount = Number(row.amount);
-    const platformFeeAmount = Number(row.platformFeeAmount);
-    const amount = Math.round((grossAmount - platformFeeAmount) * 100) / 100;
-    const availableAt = new Date(
-      row.createdAt.getTime() + EARNINGS_HOLD_PERIOD_MS,
-    );
-    const isAvailable = now >= availableAt.getTime();
-    totalFees += platformFeeAmount;
-
-    // A row already transferred to Stripe (payout_history) is neither
-    // available nor pending anymore — the money has already left the
-    // platform, so it must not be double-counted as still withdrawable.
-    let status: "AVAILABLE" | "PENDING" | "WITHDRAWN";
-    if (row.paidOut) {
-      withdrawn += amount;
-      status = "WITHDRAWN";
-    } else if (isAvailable) {
-      available += amount;
-      status = "AVAILABLE";
-    } else {
-      pending += amount;
-      status = "PENDING";
-    }
-
+    const feeAmount = Number(row.feeAmount);
+    const amount = Math.round((grossAmount - feeAmount) * 100) / 100;
+    lifetime += amount;
+    totalFees += feeAmount;
     return {
       id: row.id,
       title: row.contractTitle,
       client: row.clientCompany ?? "Client",
       grossAmount,
-      platformFeeAmount,
+      feeAmount,
       amount,
       date: row.createdAt,
-      availableAt,
-      status,
     };
   });
 
   return {
-    available,
-    pending,
-    withdrawn,
-    lifetime: available + pending + withdrawn,
-    totalFees,
+    lifetime: Math.round(lifetime * 100) / 100,
+    totalFees: Math.round(totalFees * 100) / 100,
     recentEarnings: earnings.slice(0, RECENT_AGENCY_EARNINGS_LIMIT),
   };
-};
-
-type StripeRequirementsLike =
-  | {
-      entries?: Array<{
-        awaiting_action_from: string;
-        minimum_deadline: { status: string };
-      }>;
-    }
-  | undefined;
-
-const hasBlockingAgencyRequirements = (requirements: StripeRequirementsLike) =>
-  (requirements?.entries ?? []).some(
-    (entry) =>
-      entry.awaiting_action_from === "user" &&
-      entry.minimum_deadline.status !== "eventually_due",
-  );
-
-export const getAgencyPayoutManagementUrl = async (agencyId: string) => {
-  if (!env.stripeSecretKey || !env.agencyDashboard) {
-    throw new ApiError(503, "Payouts are not configured.");
-  }
-
-  const [agency] = await db
-    .select({
-      name: agency_metadata.name,
-      ownerId: agency_metadata.owner_id,
-      stripeConnectAccountId: agency_metadata.stripe_connect_account_id,
-      ownerEmail: accounts.email,
-      ownerCountry: freelancer_metadata.country,
-    })
-    .from(agency_metadata)
-    .innerJoin(accounts, eq(accounts.auth_id, agency_metadata.owner_id))
-    .leftJoin(
-      freelancer_metadata,
-      eq(freelancer_metadata.auth_id, agency_metadata.owner_id),
-    )
-    .where(eq(agency_metadata.id, agencyId))
-    .limit(1);
-
-  if (!agency) throw new ApiError(404, "Agency workspace not found.");
-
-  let connectAccountId = agency.stripeConnectAccountId;
-  let hasPendingRequirements: boolean;
-
-  if (!connectAccountId) {
-    // The agency has no country of its own on file — bootstrap the Connect
-    // account with the owner's real country as the best available signal,
-    // same fallback-to-"us" rule as freelancer accounts. The payout
-    // destination is still the agency's own account, not the owner's.
-    const realCountry = agency.ownerCountry?.toUpperCase();
-    const connectCountry =
-      realCountry && STRIPE_PAYOUT_ELIGIBLE_COUNTRIES.has(realCountry)
-        ? realCountry.toLowerCase()
-        : "us";
-
-    const connectAccount = await stripe.v2.core.accounts.create({
-      contact_email: agency.ownerEmail,
-      dashboard: "express",
-      identity: { country: connectCountry },
-      configuration: {
-        recipient: {
-          capabilities: {
-            stripe_balance: {
-              stripe_transfers: { requested: true },
-            },
-          },
-        },
-        merchant: {
-          capabilities: {
-            card_payments: { requested: true },
-          },
-        },
-      },
-      defaults: {
-        responsibilities: {
-          fees_collector: "application_express",
-          losses_collector: "application",
-        },
-      },
-      include: ["requirements"],
-    });
-
-    connectAccountId = connectAccount.id;
-    hasPendingRequirements = hasBlockingAgencyRequirements(
-      connectAccount.requirements,
-    );
-
-    await db
-      .update(agency_metadata)
-      .set({
-        stripe_connect_account_id: connectAccountId,
-        updated_at: new Date(),
-      })
-      .where(eq(agency_metadata.id, agencyId));
-  } else {
-    const existingAccount = await stripe.v2.core.accounts.retrieve(
-      connectAccountId,
-      { include: ["requirements"] },
-    );
-    hasPendingRequirements = hasBlockingAgencyRequirements(
-      existingAccount.requirements,
-    );
-  }
-
-  const returnUrl = `${env.agencyDashboard}/finances?section=withdrawals`;
-
-  if (hasPendingRequirements) {
-    const accountLink = await stripe.v2.core.accountLinks.create({
-      account: connectAccountId,
-      use_case: {
-        type: "account_onboarding",
-        account_onboarding: {
-          configurations: ["recipient", "merchant"],
-          refresh_url: returnUrl,
-          return_url: returnUrl,
-        },
-      },
-    });
-    return accountLink.url;
-  }
-
-  const loginLink = await stripe.accounts.createLoginLink(connectAccountId);
-  return loginLink.url;
 };
 
 const attachOwnerProfile = async (
@@ -891,24 +730,6 @@ export const updateAgencyProfile = async (
     throw error;
   }
 
-  if (!existing.isOnboarded) {
-    try {
-      const balance = await addAgencyConnects(result.id);
-      if (balance) {
-        await sendNotification({
-          agencyId: result.id,
-          type: "AGENCY_WELCOME_BONUS",
-          title: "Welcome Connects added",
-          message: `Your agency received ${INITIAL_CONNECTS} welcome Connects.`,
-          link: "/finances?section=connects",
-          metadata: { connects: INITIAL_CONNECTS },
-        });
-      }
-    } catch (error) {
-      console.log(error, "onboarding agency connects adding error.");
-    }
-  }
-
   const retainedImageIds = new Set(
     [
       result.avatarImage?.imageId,
@@ -930,19 +751,6 @@ export const updateAgencyProfile = async (
   return attachOwnerProfile(input.ownerId, result);
 };
 
-
-export const getAgencyTags = async (freelancerId: string): Promise<string[] | null> => {
-  const agencyId = await getAgencyIdForMember(freelancerId);
-  if (!agencyId) return null;
-
-  const [agency] = await db
-    .select({ tags: agency_metadata.tags })
-    .from(agency_metadata)
-    .where(eq(agency_metadata.id, agencyId))
-    .limit(1);
-
-  return agency?.tags ?? null;
-};
 
 export const getAgencyIdentityForOwner = async (
   ownerId: string,

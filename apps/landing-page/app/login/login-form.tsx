@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { SubmitEvent, useEffect, useState } from "react";
+import { finishSignIn } from "@/lib/finish-sign-in";
 import styles from "../signup/signup.module.css";
-import { useAuth, useSignIn, useUser } from "@clerk/nextjs";
+import { useAuth, useClerk, useSignIn, useUser } from "@clerk/nextjs";
 import { useSignIn as useLegacySignIn } from "@clerk/nextjs/legacy";
 
 export function LoginForm() {
@@ -11,6 +12,7 @@ export function LoginForm() {
   const { signIn: redirectSignIn } = useLegacySignIn();
   const { getToken, signOut } = useAuth();
   const { user } = useUser();
+  const { buildUrlWithAuth } = useClerk();
 
   const [showPassword, setShowPassword] = useState(false);
   const [status, setStatus] = useState("");
@@ -20,25 +22,14 @@ export function LoginForm() {
 
   const isLoading = fetchStatus === "fetching";
 
-  function goToBackendSync(sessionRole: unknown, token: string | null) {
-    if (typeof sessionRole !== "string") {
-      window.location.assign("/error?reason=account_not_registered");
-      return;
-    }
-    if (!token) {
-      window.location.assign("/error?reason=invalid_or_expired_token");
-      return;
-    }
-    window.location.assign(
-      `/api/sign-up?token=${encodeURIComponent(token)}&role=${encodeURIComponent(sessionRole)}`,
-    );
-  }
-
   async function finalizeSignIn() {
     const { error } = await signIn!.finalize({
       navigate: async ({ session }) => {
-        const token = await session.getToken();
-        goToBackendSync(session?.user?.unsafeMetadata?.role, token);
+        await finishSignIn({
+          role: session?.user?.unsafeMetadata?.role,
+          getToken: () => session.getToken(),
+          buildUrlWithAuth,
+        });
       },
     });
     if (error) throw error;
@@ -55,9 +46,14 @@ export function LoginForm() {
         setStatus("That account isn't set up on CoverPro yet. Please sign up first.");
         return;
       }
-      goToBackendSync(user.unsafeMetadata.role, await getToken());
+      await finishSignIn({
+        role: user.unsafeMetadata.role,
+        getToken,
+        buildUrlWithAuth,
+        automatic: true,
+      });
     })();
-  }, [getToken, signOut, user]);
+  }, [buildUrlWithAuth, getToken, signOut, user]);
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -175,7 +171,7 @@ export function LoginForm() {
             Enter the code sent to your email.
           </p>
         </div>
-        <form onSubmit={handleVerification} className="mt-8 space-y-5">
+        <form method="post" onSubmit={handleVerification} className="mt-8 space-y-5">
           <input
             value={verificationCode}
             onChange={(event) => setVerificationCode(event.target.value)}
@@ -220,7 +216,7 @@ export function LoginForm() {
         </p>
       </div>
 
-      <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+      <form method="post" className="mt-8 space-y-5" onSubmit={handleSubmit}>
         <div className="grid gap-3 sm:grid-cols-2">
           <button
             type="button"

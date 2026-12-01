@@ -43,8 +43,8 @@ export type ContractForCancel = {
   tradesafeTransactionId: string | null;
   /** Escrowed amount not yet released to the pro. */
   refundable: number;
-  /** Milestones funded but not completed on a (legacy) Stripe contract. */
-  stripeFundedOpen: number;
+  /** Milestones paid for but not completed on an old contract made before escrow. */
+  fundedOpen: number;
   /** Milestones already approved (released, or being released, to the pro). */
   releasedMilestones: number;
 };
@@ -67,7 +67,7 @@ export const loadContract = async (contractId: string): Promise<ContractForCance
         where item.contract_id = contracts.id
           and item.status not in ('COMPLETED', 'CANCELLED')
       ), 0)`,
-      stripeFundedOpen: sql<number>`(
+      fundedOpen: sql<number>`(
         select count(*)::int from contract_milestones item
         where item.contract_id = contracts.id
           and item.funded_at is not null
@@ -263,8 +263,8 @@ export const cancelContract = async (
             : "We couldn't reach TradeSafe to cancel this escrow. Please try again.",
         );
       }
-    } else if (contract.stripeFundedOpen > 0) {
-      // Legacy Stripe contracts have no automated refund.
+    } else if (contract.fundedOpen > 0) {
+      // Contracts from before escrow have no automated refund.
       throw new ApiError(
         409,
         "This contract was paid before escrow was introduced. Please contact support to cancel it.",

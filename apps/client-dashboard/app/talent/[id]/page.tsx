@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ClientHeader } from "../../_components/dashboard/client-header";
-import { ClientProposal } from "../../_components/data/client-data";
+import { ProProfile } from "../../_components/data/client-data";
 import { PublicMarketplaceProfile } from "../../_components/profiles/public-marketplace-profile";
 import { auth } from "@clerk/nextjs/server";
 import { countries } from "@/utils/countries";
@@ -31,10 +31,9 @@ export default async function TalentProfilePage({
   const { data } = await response.json();
   const workHistory = Array.isArray(data.workHistory) ? data.workHistory : [];
 
-  const profile: ClientProposal = {
+  const profile: ProProfile = {
     id,
     freelancerId: id,
-    jobId: "",
     bidder: data.name,
     avatarUrl: data.avatarUrl,
     initials: data.name
@@ -55,15 +54,12 @@ export default async function TalentProfilePage({
         Number(data.stats?.ongoingJobs ?? 0),
     bid: Number(data.hourly_rate),
     duration: data.weekly_availability,
-    submitted: "",
     coverLetter: data.professional_description,
     skills: data.skills,
     portfolios: data.portfolios,
     languages: data.languages,
     agency: data.agency,
     workHistory,
-    milestonePlan: [],
-    status: "New",
   };
 
   return (

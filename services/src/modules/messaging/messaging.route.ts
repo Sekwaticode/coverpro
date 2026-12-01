@@ -3,7 +3,6 @@ import {
   createMessage,
   listConversations,
   listMessages,
-  openConversation,
   readConversation,
 } from "./messaging.controller.js";
 import { createMeetingHandler } from "../meetings/meetings.controller.js";
@@ -13,7 +12,6 @@ export const messagingRouter = Router();
 
 messagingRouter.use(isAuthenticated);
 messagingRouter.get("/", listConversations);
-messagingRouter.post("/", openConversation);
 messagingRouter.post("/:conversationId/messages", createMessage);
 messagingRouter.get("/:conversationId/messages", listMessages);
 messagingRouter.post("/:conversationId/read", readConversation);

@@ -6,7 +6,7 @@ import { SettingsDashboard } from "./settings-dashboard";
 export const metadata: Metadata = {
   title: "Settings | CoverPro",
   description:
-    "Manage your pro account, finances, Connects, and security.",
+    "Manage your pro account, earnings, and security.",
 };
 
 export default async function SettingsPage({
@@ -14,10 +14,9 @@ export default async function SettingsPage({
 }: {
   searchParams: Promise<{
     section?: string;
-    payment?: string;
   }>;
 }) {
-  const { section, payment } = await searchParams;
+  const { section } = await searchParams;
   const validSection = settingsSections.some((item) => item.id === section);
 
   if (!validSection) {
@@ -28,7 +27,6 @@ export default async function SettingsPage({
     <SettingsDashboard
       key={section}
       initialSection={section}
-      paymentStatus={payment}
     />
   );
 }

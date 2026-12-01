@@ -8,8 +8,6 @@ type ContractCardProps = {
   contract: Contract;
   onView: (contract: Contract) => void;
   onSubmit: (contract: Contract) => void;
-  onAccept: (contract: Contract) => void;
-  onReject: (contract: Contract) => void;
   onFinish: (contract: Contract) => void;
 };
 
@@ -17,8 +15,6 @@ export function ContractCard({
   contract,
   onView,
   onSubmit,
-  onAccept,
-  onReject,
   onFinish,
 }: ContractCardProps) {
   const awaiting = contract.status === "Awaiting feedback";
@@ -94,7 +90,7 @@ export function ContractCard({
         <p className="inline-flex items-center gap-2 text-xs text-[#787470]">
           <Icon icon={awaiting ? "solar:clock-circle-linear" : "solar:shield-check-linear"} width="17" />
           {pending
-            ? "Review and accept the funded contract offer"
+            ? "This earlier offer can no longer be accepted"
             : awaiting
               ? "Work submitted — awaiting client review"
               : `${contract.funded} funded for this milestone`}
@@ -103,16 +99,7 @@ export function ContractCard({
           <button type="button" onClick={() => onView(contract)} className="cursor-pointer rounded-xl border border-black/10 px-4 py-2.5 text-xs font-semibold hover:bg-black/3">
             View contract
           </button>
-          {pending ? (
-            <>
-              <button type="button" onClick={() => onReject(contract)} className="cursor-pointer rounded-xl border border-black/10 px-4 py-2.5 text-xs font-semibold">
-                Reject
-              </button>
-              <button type="button" onClick={() => onAccept(contract)} className="cursor-pointer rounded-xl bg-[#272624] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#3e3c39]">
-                Accept contract
-              </button>
-            </>
-          ) : !awaiting &&
+          {pending ? null : !awaiting &&
             contract.status !== "Completed" &&
             contract.currentMilestoneId ? (
             <button type="button" onClick={() => onSubmit(contract)} className="cursor-pointer rounded-xl bg-[#272624] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#3e3c39]">

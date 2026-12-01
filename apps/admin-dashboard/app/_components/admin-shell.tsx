@@ -14,8 +14,6 @@ const navigation: Array<{ label: string; icon: IconName; href: string }> = [
   { label: "Calendar", icon: "verified", href: "/calendar" },
   { label: "People", icon: "users", href: "/people" },
   { label: "Accounts", icon: "users", href: "/accounts" },
-  { label: "Job Posts", icon: "jobs", href: "/job-posts" },
-  { label: "Proposals", icon: "proposal", href: "/proposals" },
   { label: "Contracts", icon: "contract", href: "/contracts" },
   { label: "Transactions", icon: "wallet", href: "/transactions" },
   { label: "Disputes", icon: "bell", href: "/disputes" },

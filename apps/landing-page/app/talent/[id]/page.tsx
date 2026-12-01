@@ -211,7 +211,7 @@ export default async function TalentProfilePage({
                     {profile.identityVerified && (
                       <span
                         className="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-2.5 py-1 text-xs font-semibold text-[#cc5519]"
-                        title="Identity verified with Stripe"
+                        title="Identity verified"
                       >
                         <svg
                           viewBox="0 0 16 16"

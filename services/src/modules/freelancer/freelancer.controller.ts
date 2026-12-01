@@ -8,11 +8,8 @@ import { requireText } from "../../config/constants.js";
 import {
   getFreelancerEarningsCertificateData,
   getFreelancerEarningsOverview,
-  getFreelancerJobPost,
   getFreelancerMonthlyEarnings,
-  getFreelancerPayoutManagementUrl,
   getFreelancerProfile,
-  getMatchedJobPosts,
   getPublicFreelancerProfile,
   PublicTalentSearchFilters,
   PublicTalentSearchPage,
@@ -164,10 +161,7 @@ export const upsertFreelanceProfile: RequestHandler = asyncHandler(
       }),
     };
 
-    const profile = await saveFreelancerProfile(
-      input,
-      request.auth?.isOnboarded,
-    );
+    const profile = await saveFreelancerProfile(input);
     await request.logger.info({
       message: "User updated",
       eventName: "user.updated",
@@ -218,7 +212,7 @@ export const getFreelancerEarningsCertificate: RequestHandler = asyncHandler(
     const auth = requireFreelancer(request);
     const data = await getFreelancerEarningsCertificateData(auth.userId);
     const pdf = await renderEarningsCertificatePdf(data);
-    const fileName = `OneMarketplace-Earnings-Certificate-${data.issuedAt
+    const fileName = `CoverPro-Earnings-Statement-${data.issuedAt
       .toISOString()
       .slice(0, 10)}.pdf`;
 
@@ -230,70 +224,6 @@ export const getFreelancerEarningsCertificate: RequestHandler = asyncHandler(
         `attachment; filename="${fileName}"`,
       )
       .send(pdf);
-  },
-);
-
-export const getFreelancerPayoutManagementLink: RequestHandler = asyncHandler(
-  async (request, response) => {
-    const auth = requireFreelancer(request);
-    const url = await getFreelancerPayoutManagementUrl(auth.userId);
-
-    response.status(200).json({
-      success: true,
-      message: "Stripe payout management link created.",
-      data: { url },
-    });
-  },
-);
-
-export const getFreelancerJobFeed: RequestHandler = asyncHandler(
-  async (request, response) => {
-    const auth = requireFreelancer(request);
-    const list = (value: unknown) =>
-      typeof value === "string" ? value.split(",").filter(Boolean) : undefined;
-    const number = (value: unknown) => {
-      const parsed = Number(value);
-      return value !== undefined && Number.isFinite(parsed)
-        ? parsed
-        : undefined;
-    };
-
-    const filters = {
-      sort: request.query.filter === "recent" ? "recent" : "best-match",
-      levels: list(request.query.levels),
-      durations: list(request.query.durations),
-      minBudget: number(request.query.minBudget),
-      maxBudget: number(request.query.maxBudget),
-      minProposals: number(request.query.minProposals),
-      maxProposals: number(request.query.maxProposals),
-      paymentVerified: request.query.paymentVerified === "true",
-    } as const;
-
-    const jobs = await getMatchedJobPosts(auth.userId, filters);
-
-    response.status(200).json({
-      success: true,
-      message:
-        filters.sort === "recent"
-          ? "Recent job posts retrieved."
-          : "Matched job posts retrieved.",
-      data: jobs,
-    });
-  },
-);
-
-export const getFreelancerJobDetails: RequestHandler = asyncHandler(
-  async (request, response) => {
-    requireFreelancer(request);
-    const job = await getFreelancerJobPost(
-      requireText(request.params.id, "Job ID"),
-    );
-
-    response.status(200).json({
-      success: true,
-      message: "Job post retrieved.",
-      data: job,
-    });
   },
 );
 

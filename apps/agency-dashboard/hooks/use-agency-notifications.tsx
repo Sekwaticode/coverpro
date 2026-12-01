@@ -18,16 +18,15 @@ export type Notification = {
 type NotificationCategory =
   | "Payments"
   | "Messages"
-  | "Proposals"
+  | "Bookings"
   | "Contracts"
   | "Account";
 
 const categoryFor = (type: string): NotificationCategory => {
   const value = type.toLowerCase();
-  if (value.includes("payment") || value.includes("connects")) return "Payments";
+  if (value.includes("payment") || value.includes("escrow")) return "Payments";
   if (value.includes("message")) return "Messages";
-  if (value.includes("proposal") || value.includes("interview"))
-    return "Proposals";
+  if (value.includes("booking")) return "Bookings";
   if (value.includes("contract") || value.includes("milestone"))
     return "Contracts";
   return "Account";
@@ -35,7 +34,7 @@ const categoryFor = (type: string): NotificationCategory => {
 
 const icons: Record<NotificationCategory, string> = {
   Contracts: "solar:verified-check-linear",
-  Proposals: "solar:document-text-linear",
+  Bookings: "solar:document-text-linear",
   Messages: "solar:chat-round-dots-linear",
   Payments: "solar:wallet-money-linear",
   Account: "solar:bell-linear",

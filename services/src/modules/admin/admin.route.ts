@@ -3,11 +3,8 @@ import {
   getAccountsHandler,
   getContractsHandler,
   getDashboardHandler,
-  getJobPostsHandler,
   getOverviewActivityHandler,
-  getOverviewHandler,
   getProfitsHandler,
-  getProposalsHandler,
   getRedisKeyHandler,
   getSystemHealthHandler,
   getTransactionsHandler,
@@ -32,11 +29,8 @@ adminRouter.post("/disputes/:id/resolve", resolveDisputeHandler);
 adminRouter.get("/dashboard", getDashboardHandler);
 adminRouter.get("/profits", getProfitsHandler);
 adminRouter.use("/workspace", createWorkspaceRouter(() => ({ role: "admin" })));
-adminRouter.get("/overview", getOverviewHandler);
 adminRouter.get("/overview/activity", getOverviewActivityHandler);
 adminRouter.get("/accounts", getAccountsHandler);
-adminRouter.get("/job-posts", getJobPostsHandler);
-adminRouter.get("/proposals", getProposalsHandler);
 adminRouter.get("/contracts", getContractsHandler);
 adminRouter.get("/transactions", getTransactionsHandler);
 adminRouter.get("/logs/stream", streamLogsHandler);

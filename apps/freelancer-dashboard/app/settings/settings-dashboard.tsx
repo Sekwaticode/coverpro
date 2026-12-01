@@ -1,29 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DashboardHeader } from "../_components/dashboard/dashboard-header";
 import { WorkspaceSidebar } from "../_components/dashboard/workspace-sidebar";
 import { EarningsStatementModal } from "../_components/settings/earnings-statement-modal";
-import { FinanceModal } from "../_components/settings/finance-modal";
 import { FinanceOverview } from "../_components/settings/finance-overview";
 import { type SettingsSectionId } from "../_components/settings/settings-data";
 import { SettingsNavigation } from "../_components/settings/settings-navigation";
 import {
   AccountPanel,
   AgencyPanel,
-  ConnectsPanel,
   EarningsPanel,
   IdentityVerificationPanel,
-  WithdrawalPanel,
 } from "../_components/settings/settings-panels";
-import { useQueryClient } from "@tanstack/react-query";
 
 const validSections: SettingsSectionId[] = [
   "overview",
-  "connects",
   "earnings",
-  "withdrawal",
   "agency",
   "verification",
   "security",
@@ -32,29 +26,16 @@ const validSections: SettingsSectionId[] = [
 
 export function SettingsDashboard({
   initialSection,
-  paymentStatus,
 }: {
   initialSection?: string;
-  paymentStatus?: string;
 }) {
   const [section, setSection] = useState<SettingsSectionId>(
     validSections.includes(initialSection as SettingsSectionId)
       ? (initialSection as SettingsSectionId)
       : "overview",
   );
-  const [modal, setModal] = useState<"connects" | null>(null);
   const [statementOpen, setStatementOpen] = useState(false);
   const router = useRouter();
-  const queryClient = useQueryClient();
-
-  useEffect(() => {
-    if (paymentStatus !== "success") return;
-
-    void Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["connects"] }),
-      queryClient.invalidateQueries({ queryKey: ["connects-history"] }),
-    ]);
-  }, [paymentStatus, queryClient]);
 
   const openSection = (nextSection: SettingsSectionId) => {
     setSection(nextSection);
@@ -76,8 +57,7 @@ export function SettingsDashboard({
                 Settings
               </h1>
               <p className="mt-2 text-sm text-[#77736f]">
-                Manage your finances, account preferences, security, and
-                marketplace activity.
+                Manage your earnings, company, identity and security.
               </p>
             </div>
 
@@ -89,21 +69,14 @@ export function SettingsDashboard({
                 {section === "overview" && (
                   <FinanceOverview
                     onOpenSection={openSection}
-                    onBuyConnects={() => setModal("connects")}
-                    onWithdraw={() => openSection("withdrawal")}
                     onDownloadStatement={() => setStatementOpen(true)}
                   />
-                )}
-                {section === "connects" && (
-                  <ConnectsPanel onBuy={() => setModal("connects")} />
                 )}
                 {section === "earnings" && (
                   <EarningsPanel
-                    onWithdraw={() => openSection("withdrawal")}
                     onDownloadStatement={() => setStatementOpen(true)}
                   />
                 )}
-                {section === "withdrawal" && <WithdrawalPanel />}
                 {section === "agency" && <AgencyPanel />}
                 {section === "verification" && (
                   <IdentityVerificationPanel />
@@ -116,7 +89,6 @@ export function SettingsDashboard({
           </div>
         </div>
       </main>
-      {modal && <FinanceModal onClose={() => setModal(null)} />}
       {statementOpen && (
         <EarningsStatementModal onClose={() => setStatementOpen(false)} />
       )}

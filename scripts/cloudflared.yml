@@ -1,0 +1,15 @@
+# Which local app answers each public address. Used by scripts/tunnels.mjs.
+ingress:
+  - hostname: sekwaticode.co.za
+    service: http://localhost:3000
+  - hostname: pro.sekwaticode.co.za
+    service: http://localhost:3001
+  - hostname: client.sekwaticode.co.za
+    service: http://localhost:3002
+  - hostname: agency.sekwaticode.co.za
+    service: http://localhost:3003
+  - hostname: admin.sekwaticode.co.za
+    service: http://localhost:3004
+  - hostname: api.sekwaticode.co.za
+    service: http://localhost:4000
+  - service: http_status:404

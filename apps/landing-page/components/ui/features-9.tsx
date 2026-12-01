@@ -19,7 +19,7 @@ export function Features() {
           <div className="p-6 sm:p-12">
             <span className="flex items-center gap-2 text-muted-foreground">
               <MapIcon className="size-4" />
-              Pros across all nine provinces
+              For all nine provinces
             </span>
 
             <p className="mt-8 text-2xl font-semibold">
@@ -30,7 +30,7 @@ export function Features() {
           <div aria-hidden className="relative">
             <div className="absolute inset-0 z-10 m-auto size-fit">
               <div className="relative z-[1] flex size-fit w-fit items-center gap-2 rounded-lg border bg-background px-3 py-1 text-xs font-medium shadow-md shadow-black/5">
-                <span className="text-lg">🇿🇦</span> New proposal from a photographer in Durban
+                <span className="text-lg">🇿🇦</span> Booking accepted by a photographer in Durban
               </div>
               <div className="absolute inset-2 -bottom-2 mx-auto rounded-lg border bg-background px-3 py-4 text-xs font-medium shadow-md shadow-black/5"></div>
             </div>
@@ -61,7 +61,7 @@ export function Features() {
                 <span className="text-xs text-muted-foreground">Sat 22 Feb</span>
               </div>
               <div className="mt-1.5 w-3/5 rounded-lg border bg-background p-3 text-xs">
-                I just viewed your proposal. Have you shot weddings this size before?
+                I&apos;d like to book your wedding package. Have you shot weddings this size before?
               </div>
             </div>
 
@@ -82,7 +82,7 @@ export function Features() {
           <div className="absolute z-10 max-w-lg px-6 pt-6 pr-12 md:px-12 md:pt-12">
             <span className="flex items-center gap-2 text-muted-foreground">
               <Activity className="size-4" />
-              Escrow activity
+              Escrow activity (example)
             </span>
 
             <p className="my-8 text-2xl font-semibold">

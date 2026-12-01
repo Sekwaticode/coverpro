@@ -477,10 +477,6 @@ const BOOKING_INSPECTION_DAYS = 1;
  * FUNDS_RECEIVED callback then creates the contract (see createContractFromBooking).
  */
 export const createBookingCheckout = async (clientId: string, bookingId: string) => {
-  if (env.paymentProvider !== "tradesafe") {
-    throw new ApiError(503, "Booking payments need TradeSafe (PAYMENT_PROVIDER=tradesafe).");
-  }
-
   const [found]: BookingRow[] = await db
     .select()
     .from(service_bookings)

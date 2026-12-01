@@ -23,8 +23,6 @@ export interface AdminContract {
   title: string;
   status: "PENDING" | "ACTIVE" | "COMPLETED";
   totalAmount: number;
-  jobId: string;
-  proposalId: string;
   clientId: string;
   clientName: string;
   clientEmail: string | null;
@@ -255,8 +253,7 @@ export function ContractsTable({
               )}
 
               <p className="mt-5 text-[10px] text-[#9b9894]">
-                Contract ID: {selected.id} · Job ID: {selected.jobId} · Proposal
-                ID: {selected.proposalId}
+                Contract ID: {selected.id}
               </p>
             </div>
           </div>

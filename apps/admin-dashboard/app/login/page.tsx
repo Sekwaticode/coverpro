@@ -50,7 +50,7 @@ export default function LoginPage() {
           Sign in with your admin account.
         </p>
 
-        <form onSubmit={submit} className="mt-6 space-y-3">
+        <form method="post" onSubmit={submit} className="mt-6 space-y-3">
           <input
             type="email"
             value={email}

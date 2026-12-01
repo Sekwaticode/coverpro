@@ -14,8 +14,6 @@ import {
   getAgencyInvitations,
   getAgencyMonthlyEarnings,
   getAgencyOwnerVerification,
-  getAgencyPayoutManagementUrl,
-  getAgencyTags,
   getMyAgencyInvitations,
   getPublicAgencyProfile,
   isAgencyVisible,
@@ -32,18 +30,6 @@ import {
   updateAgencyProfile,
   UpdateAgencyPortfolioInput,
 } from "./agency.service.js";
-import { getMatchedJobPostsBySkills } from "../freelancer/freelancer.service.js";
-import {
-  createAgencyConnectsCheckout,
-  getAgencyConnectsBalance,
-  getAgencyConnectsHistory,
-} from "../connects/connects.service.js";
-import { CONNECTS_PLANS, ConnectsPlan } from "../../config/constants.js";
-import {
-  getAgencyProposalMetadata,
-  getAgencyProposals,
-  submitAgencyProposal,
-} from "../proposals/proposals.service.js";
 
 const requireAgencyWebsite = (value: string | undefined): string | undefined => {
   if (!value || !value.trim()) return undefined;
@@ -225,187 +211,6 @@ export const updateAgencyHandler: RequestHandler = asyncHandler(
   },
 );
 
-export const getAgencyJobFeed: RequestHandler = asyncHandler(
-  async (request, response) => {
-    if (!request.auth) {
-      throw new ApiError(401, "Authentication is required.");
-    }
-
-    if (request.auth.role !== "freelancer") {
-      throw new ApiError(403, "A freelancer account is required.");
-    }
-
-    const tags = await getAgencyTags(request.auth.userId);
-    if (tags === null) {
-      throw new ApiError(404, "No agency workspace was found for this account.");
-    }
-
-    const list = (value: unknown) =>
-      typeof value === "string" ? value.split(",").filter(Boolean) : undefined;
-    const number = (value: unknown) => {
-      const parsed = Number(value);
-      return value !== undefined && Number.isFinite(parsed)
-        ? parsed
-        : undefined;
-    };
-
-    const filters = {
-      sort: request.query.filter === "recent" ? "recent" : "best-match",
-      levels: list(request.query.levels),
-      durations: list(request.query.durations),
-      minBudget: number(request.query.minBudget),
-      maxBudget: number(request.query.maxBudget),
-      minProposals: number(request.query.minProposals),
-      maxProposals: number(request.query.maxProposals),
-      paymentVerified: request.query.paymentVerified === "true",
-    } as const;
-
-    const jobs = await getMatchedJobPostsBySkills(tags, filters);
-
-    response.status(200).json({
-      success: true,
-      message:
-        filters.sort === "recent"
-          ? "Recent job posts retrieved."
-          : "Matched job posts retrieved.",
-      data: jobs,
-    });
-  },
-);
-
-export const getAgencyConnects: RequestHandler = asyncHandler(
-  async (request, response) => {
-    if (!request.auth) {
-      throw new ApiError(401, "Authentication is required.");
-    }
-
-    if (request.auth.role !== "freelancer") {
-      throw new ApiError(403, "A freelancer account is required.");
-    }
-
-    const agencyId = await getAgencyIdForMember(request.auth.userId);
-    if (!agencyId) {
-      throw new ApiError(404, "No agency workspace was found for this account.");
-    }
-
-    const connects = await getAgencyConnectsBalance(agencyId);
-
-    const body: ApiResponse<{ connects: number }> = {
-      success: true,
-      message: "Agency Connects balance retrieved.",
-      data: { connects },
-    };
-
-    response.status(200).json(body);
-  },
-);
-
-export const getAgencyConnectsHistoryHandler: RequestHandler = asyncHandler(
-  async (request, response) => {
-    if (!request.auth) {
-      throw new ApiError(401, "Authentication is required.");
-    }
-
-    if (request.auth.role !== "freelancer") {
-      throw new ApiError(403, "A freelancer account is required.");
-    }
-
-    const agencyId = await getAgencyIdForMember(request.auth.userId);
-    const history = agencyId ? await getAgencyConnectsHistory(agencyId) : [];
-
-    const body: ApiResponse<typeof history> = {
-      success: true,
-      message: "Agency Connects history retrieved.",
-      data: history,
-    };
-
-    response.status(200).json(body);
-  },
-);
-
-export const buyAgencyConnects: RequestHandler = asyncHandler(
-  async (request, response) => {
-    if (!request.auth) {
-      throw new ApiError(401, "Authentication is required.");
-    }
-
-    if (request.auth.role !== "freelancer") {
-      throw new ApiError(403, "A freelancer account is required.");
-    }
-
-    const agencyId = await getAgencyIdForMember(request.auth.userId);
-    if (!agencyId) {
-      throw new ApiError(404, "No agency workspace was found for this account.");
-    }
-
-    const purchasedConnects = Number(request.body?.connects) as ConnectsPlan;
-    if (!(purchasedConnects in CONNECTS_PLANS)) {
-      throw new ApiError(400, "Select a valid Connects package.");
-    }
-
-    const url = await createAgencyConnectsCheckout(
-      request.auth.userId,
-      agencyId,
-      purchasedConnects,
-    );
-
-    const body: ApiResponse<{ url: string }> = {
-      success: true,
-      message: "Stripe Checkout created.",
-      data: { url },
-    };
-
-    response.status(200).json(body);
-  },
-);
-
-export const submitAgencyProposalHandler: RequestHandler = asyncHandler(
-  async (request, response) => {
-    if (!request.auth) {
-      throw new ApiError(401, "Authentication is required.");
-    }
-
-    if (request.auth.role !== "freelancer") {
-      throw new ApiError(403, "A freelancer account is required.");
-    }
-
-    const agencyId = await getAgencyIdForMember(request.auth.userId);
-    if (!agencyId) {
-      throw new ApiError(404, "No agency workspace was found for this account.");
-    }
-
-    const coverLetter = requireText(request.body?.coverLetter, "Cover letter");
-    const bidAmount = Number(request.body?.bidAmount);
-    const screeningAnswers = Array.isArray(request.body?.screeningAnswers)
-      ? request.body.screeningAnswers.map((answer: unknown) =>
-          typeof answer === "string" ? answer.trim() : "",
-        )
-      : [];
-    if (coverLetter.length < 80) {
-      throw new ApiError(400, "Cover letter must be at least 80 characters.");
-    }
-    if (!Number.isFinite(bidAmount) || bidAmount <= 0 || bidAmount > 1_000_000) {
-      throw new ApiError(400, "Enter a valid bid amount.");
-    }
-
-    const result = await submitAgencyProposal(agencyId, {
-      jobId: requireText(request.body?.jobId, "Job post"),
-      coverLetter,
-      bidAmount,
-      duration: requireText(request.body?.duration, "Delivery duration"),
-      screeningAnswers,
-    });
-
-    const body: ApiResponse<typeof result> = {
-      success: true,
-      message: "Proposal submitted.",
-      data: result,
-    };
-
-    response.status(201).json(body);
-  },
-);
-
 export const getPublicAgencyHandler: RequestHandler = asyncHandler(
   async (request, response) => {
     const agencyId = requireText(request.params.id, "Agency");
@@ -465,54 +270,6 @@ export const searchPublicAgenciesHandler: RequestHandler = asyncHandler(
   },
 );
 
-export const getAgencyProposalMetadataHandler: RequestHandler = asyncHandler(
-  async (request, response) => {
-    if (!request.auth) {
-      throw new ApiError(401, "Authentication is required.");
-    }
-
-    if (request.auth.role !== "freelancer") {
-      throw new ApiError(403, "A freelancer account is required.");
-    }
-
-    const agencyId = await getAgencyIdForMember(request.auth.userId);
-    const metadata = agencyId
-      ? await getAgencyProposalMetadata(agencyId)
-      : { proposals: [], counts: { total: 0, active: 0, viewed: 0, interviewed: 0 } };
-
-    const body: ApiResponse<typeof metadata> = {
-      success: true,
-      message: "Proposal metadata retrieved.",
-      data: metadata,
-    };
-
-    response.status(200).json(body);
-  },
-);
-
-export const getAgencyProposalsHandler: RequestHandler = asyncHandler(
-  async (request, response) => {
-    if (!request.auth) {
-      throw new ApiError(401, "Authentication is required.");
-    }
-
-    if (request.auth.role !== "freelancer") {
-      throw new ApiError(403, "A freelancer account is required.");
-    }
-
-    const agencyId = await getAgencyIdForMember(request.auth.userId);
-    const proposals = agencyId ? await getAgencyProposals(agencyId) : [];
-
-    const body: ApiResponse<typeof proposals> = {
-      success: true,
-      message: "Proposals retrieved.",
-      data: proposals,
-    };
-
-    response.status(200).json(body);
-  },
-);
-
 export const getAgencyEarningsSummaryHandler: RequestHandler = asyncHandler(
   async (request, response) => {
     if (!request.auth) {
@@ -565,34 +322,12 @@ export const getAgencyEarningsOverviewHandler: RequestHandler = asyncHandler(
     const agencyId = await getAgencyIdForMember(auth.userId);
     const overview = agencyId
       ? await getAgencyEarningsOverview(agencyId)
-      : { available: 0, pending: 0, lifetime: 0, totalFees: 0, recentEarnings: [] };
+      : { lifetime: 0, totalFees: 0, recentEarnings: [] };
 
     const body: ApiResponse<typeof overview> = {
       success: true,
       message: "Agency earnings overview retrieved.",
       data: overview,
-    };
-
-    response.status(200).json(body);
-  },
-);
-
-export const getAgencyPayoutManagementLinkHandler: RequestHandler = asyncHandler(
-  async (request, response) => {
-    const auth = requireAgencyAuth(request);
-    const agency = await getAgencyIdentityForOwner(auth.userId);
-    if (!agency) {
-      throw new ApiError(
-        403,
-        "Only the agency owner can manage payout settings.",
-      );
-    }
-    const url = await getAgencyPayoutManagementUrl(agency.id);
-
-    const body: ApiResponse<{ url: string }> = {
-      success: true,
-      message: "Stripe payout management link created.",
-      data: { url },
     };
 
     response.status(200).json(body);

@@ -10,7 +10,6 @@ import {
   stopNotificationConsumer,
 } from "./events/consumer.js";
 import { initializeMessagingSocket } from "./modules/messaging/messaging.socket.js";
-import { startPayoutCron } from "./modules/payouts/payouts.cron.js";
 import { startEmailCron } from "./modules/email/email.cron.js";
 import { startIdentityCron } from "./modules/identity/identity.cron.js";
 import { startReconcileCron } from "./modules/tradesafe/tradesafe.reconcile.cron.js";
@@ -25,7 +24,6 @@ const start = async (): Promise<void> => {
 
   server = createServer(app);
   initializeMessagingSocket(server);
-  startPayoutCron();
   startAutoApproveCron();
   startReconcileCron();
   startEmailCron();

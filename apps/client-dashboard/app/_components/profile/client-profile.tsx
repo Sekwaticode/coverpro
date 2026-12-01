@@ -16,9 +16,8 @@ interface ClientHiringOverview {
   totalSpent: number;
   completedContracts: number;
   rating: number;
-  openJobs: number;
+  activeContracts: number;
   totalHires: number;
-  hireRate: number;
   averageResponseDays: number | null;
 }
 
@@ -364,7 +363,7 @@ export function ClientProfile({ editing = false }: { editing?: boolean }) {
           </h1>
           <p className="mt-2 text-sm text-[#77736f]">
             {editing
-              ? "Update the information pros see on your jobs and contracts."
+              ? "Update the information pros see on your bookings and contracts."
               : "Preview the client identity pros and companies see."}
           </p>
         </div>
@@ -545,7 +544,7 @@ export function ClientProfile({ editing = false }: { editing?: boolean }) {
           <section className="rounded-2xl border border-black/8 bg-white p-5 sm:p-6">
             <h2 className="font-semibold">Company information</h2>
             <p className="mt-1 text-xs text-[#807c78]">
-              This information is attached to public job posts and proposals.
+              Pros see this when you book them.
             </p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <Field
@@ -801,44 +800,18 @@ function ProfilePreview({
               </span>
             </span>
           </div>
-          <div className="mt-5 border-t border-black/7 pt-5">
-            {profileMetadata?.paymentMethodVerified ? (
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#fbe8dd] px-3 py-2 text-xs font-semibold text-[#d85a1b]">
-                <Icon icon="solar:verified-check-bold" width="17" />
-                Payment method verified
-              </span>
-            ) : (
-              <div className="flex flex-col items-center gap-2.5">
-                <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#a34f49]">
-                  <Icon icon="solar:danger-triangle-linear" width="16" />
-                  Payment method not verified
-                </p>
-                <Link
-                  href="/settings?section=finances"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#d8aaa6] bg-[#fff8f7] px-3 text-xs font-semibold text-[#914a45] transition hover:bg-[#fcecea]"
-                >
-                  Add payment method
-                  <Icon icon="solar:arrow-right-linear" width="14" />
-                </Link>
-              </div>
-            )}
-          </div>
         </section>
 
         <section className="rounded-2xl border border-black/8 bg-white p-5">
           <h2 className="text-sm font-semibold">Hiring activity</h2>
           <dl className="mt-4 grid gap-4">
             <SidebarDetail
-              label="Open jobs"
-              value={hiringOverview ? String(hiringOverview.openJobs) : "..."}
+              label="Active contracts"
+              value={hiringOverview ? String(hiringOverview.activeContracts) : "..."}
             />
             <SidebarDetail
               label="Total hires"
               value={hiringOverview ? String(hiringOverview.totalHires) : "..."}
-            />
-            <SidebarDetail
-              label="Hire rate"
-              value={hiringOverview ? `${hiringOverview.hireRate}%` : "..."}
             />
             <SidebarDetail
               label="Average response"
@@ -908,8 +881,7 @@ function ProfilePreview({
             </p>
             <h2 className="mt-3 text-2xl font-semibold">{user?.fullName}</h2>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-[#6e6a66]">
-              Hiring for personal projects. Pros see you as a private client on
-              job posts and proposals.
+              Hiring for personal projects. Pros see you as a private client.
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-3">
               <Info label="Client type" value="Individual" />

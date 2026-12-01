@@ -9,84 +9,9 @@ import {
   useNotificationStream,
 } from "../hooks/use-notifications";
 
-type Category = "Proposals" | "Contracts" | "Messages" | "Payments" | "Account";
-
-type Notification = {
-  id: number;
-  icon: string;
-  title: string;
-  description: string;
-  time: string;
-  date: "Today" | "Yesterday" | "Earlier";
-  href: string;
-  category: Category;
-  unread: boolean;
-};
-
-const initialNotifications: Notification[] = [
-  {
-    id: 1,
-    icon: "solar:users-group-rounded-linear",
-    title: "New proposal received",
-    description:
-      "Khumalo Builders sent a quote for your bathroom renovation.",
-    time: "8 minutes ago",
-    date: "Today",
-    href: "/proposals",
-    category: "Proposals",
-    unread: true,
-  },
-  {
-    id: 2,
-    icon: "solar:flag-linear",
-    title: "Milestone submitted",
-    description:
-      "The waterproofing milestone is ready for your review and approval.",
-    time: "42 minutes ago",
-    date: "Today",
-    href: "/contracts",
-    category: "Contracts",
-    unread: true,
-  },
-  {
-    id: 3,
-    icon: "solar:chat-round-dots-linear",
-    title: "New message from Sipho",
-    description: "The new tiles have been laid — photos are ready for review.",
-    time: "2 hours ago",
-    date: "Today",
-    href: "/messages",
-    category: "Messages",
-    unread: true,
-  },
-  {
-    id: 4,
-    icon: "solar:shield-check-linear",
-    title: "Milestone funding confirmed",
-    description: "R12,000 is protected in escrow for the roofing milestone.",
-    time: "Yesterday",
-    date: "Yesterday",
-    href: "/contracts",
-    category: "Payments",
-    unread: false,
-  },
-  {
-    id: 5,
-    icon: "solar:case-round-linear",
-    title: "Contract offer accepted",
-    description:
-      "Khumalo Builders accepted your offer and the contract is now active.",
-    time: "Yesterday",
-    date: "Yesterday",
-    href: "/contracts",
-    category: "Contracts",
-    unread: false,
-  },
-];
-
 const filters = [
   "All",
-  "Proposals",
+  "Bookings",
   "Contracts",
   "Messages",
   "Payments",
@@ -142,7 +67,7 @@ export function ClientNotifications() {
               Notifications
             </h1>
             <p className="mt-2 text-sm text-[#77736f]">
-              Stay on top of contracts, proposals, payments, and client
+              Stay on top of bookings, contracts, payments, and client
               messages.
             </p>
           </div>

@@ -1,5 +1,5 @@
 import { createClerkClient } from "@clerk/backend";
-import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../../database/client.js";
 import {
   accounts,
@@ -7,20 +7,16 @@ import {
   agency_metadata,
   client_metadata,
   client_spents,
-  contract_milestones,
   contracts,
   conversation_participants,
   freelancer_earning,
   freelancer_metadata,
-  job_posts,
   messages,
-  proposals,
   reviews,
 } from "../../database/schema.js";
 import { ApiError } from "../../utils/api-error.js";
 import { redis } from "../../config/redis.js";
 import { env } from "../../config/env.js";
-import { stripe } from "../../config/stripe.js";
 import {
   ACCOUNT_AUTH_CACHE_TTL_SECONDS,
   getAccountAuthCacheKey,
@@ -187,9 +183,8 @@ export interface ClientHiringOverview {
   totalSpent: number;
   completedContracts: number;
   rating: number;
-  openJobs: number;
+  activeContracts: number;
   totalHires: number;
-  hireRate: number;
   averageResponseDays: number | null;
 }
 
@@ -206,18 +201,6 @@ export const getClientHiringOverview = async (
     .from(client_spents)
     .where(eq(client_spents.client_id, clientId))
     .limit(1);
-
-  const [openJobsRow] = await db
-    .select({ value: count() })
-    .from(job_posts)
-    .where(
-      and(eq(job_posts.client_id, clientId), eq(job_posts.status, "PUBLISHED")),
-    );
-
-  const [totalJobsRow] = await db
-    .select({ value: count() })
-    .from(job_posts)
-    .where(eq(job_posts.client_id, clientId));
 
   const responseResult = await db.execute<{ avg_seconds: number | null }>(sql`
     with client_messages as (
@@ -243,146 +226,16 @@ export const getClientHiringOverview = async (
 
   const totalHires =
     (spend?.completedContracts ?? 0) + (spend?.ongoingContracts ?? 0);
-  const totalJobs = totalJobsRow?.value ?? 0;
-
   return {
     totalSpent: Number(spend?.totalSpent ?? 0),
     completedContracts: spend?.completedContracts ?? 0,
     rating: Number(spend?.rating ?? 0),
-    openJobs: openJobsRow?.value ?? 0,
+    activeContracts: spend?.ongoingContracts ?? 0,
     totalHires,
-    hireRate:
-      totalJobs > 0
-        ? Math.min(100, Math.round((totalHires / totalJobs) * 100))
-        : 0,
     averageResponseDays:
       averageResponseSeconds != null
         ? Number(averageResponseSeconds) / 86400
         : null,
-  };
-};
-
-export interface ClientDashboardOverview {
-  openJobs: number;
-  totalProposals: number;
-  newProposals: number;
-  shortlistedProposals: number;
-  activeContracts: number;
-  totalContracts: number;
-  totalSpent: number;
-  currentlyFunded: number;
-  inProgressContracts: Array<{
-    id: string;
-    title: string;
-    progressPercent: number;
-  }>;
-  activeJobPosts: Array<{
-    id: string;
-    title: string;
-    budget: number;
-    level: string;
-    duration: string;
-    proposalCount: number;
-  }>;
-}
-
-export const getClientDashboardOverview = async (
-  clientId: string,
-): Promise<ClientDashboardOverview> => {
-  const [spend] = await db
-    .select({
-      totalSpent: client_spents.total_spent,
-      ongoingContracts: client_spents.ongoing_contracts,
-      completedContracts: client_spents.completed_contracts,
-    })
-    .from(client_spents)
-    .where(eq(client_spents.client_id, clientId))
-    .limit(1);
-
-  const [openJobsRow] = await db
-    .select({ value: count() })
-    .from(job_posts)
-    .where(
-      and(eq(job_posts.client_id, clientId), eq(job_posts.status, "PUBLISHED")),
-    );
-
-  const [proposalStats] = await db
-    .select({
-      total: count(),
-      submitted: sql<number>`count(*) filter (where ${proposals.status} = 'SUBMITTED')`,
-      shortlisted: sql<number>`count(*) filter (where ${proposals.status} = 'SUBMITTED' and ${proposals.is_shortlisted})`,
-    })
-    .from(proposals)
-    .innerJoin(job_posts, eq(proposals.job_id, job_posts.id))
-    .where(eq(job_posts.client_id, clientId));
-
-  const contractRows = await db
-    .select({
-      id: contracts.id,
-      title: contracts.title,
-      totalAmount: contracts.total_amount,
-      completedAmount: sql<number>`coalesce(sum(${contract_milestones.amount}) filter (where ${contract_milestones.status} = 'COMPLETED'), 0)`,
-      fundedAmount: sql<number>`coalesce(sum(${contract_milestones.amount}) filter (where ${contract_milestones.funded_at} is not null and ${contract_milestones.status} <> 'COMPLETED'), 0)`,
-    })
-    .from(contracts)
-    .innerJoin(
-      contract_milestones,
-      eq(contract_milestones.contract_id, contracts.id),
-    )
-    .where(and(eq(contracts.client_id, clientId), eq(contracts.status, "ACTIVE")))
-    .groupBy(contracts.id, contracts.title, contracts.total_amount);
-
-  const activeJobRows = await db
-    .select({
-      id: job_posts.id,
-      title: job_posts.title,
-      budget: job_posts.total_budget,
-      level: job_posts.expertise_level,
-      duration: job_posts.expected_duration,
-      proposalCount: count(proposals.id),
-    })
-    .from(job_posts)
-    .leftJoin(proposals, eq(proposals.job_id, job_posts.id))
-    .where(
-      and(eq(job_posts.client_id, clientId), eq(job_posts.status, "PUBLISHED")),
-    )
-    .groupBy(job_posts.id)
-    .orderBy(desc(job_posts.created_at))
-    .limit(5);
-
-  const currentlyFunded = contractRows.reduce(
-    (sum, row) => sum + Number(row.fundedAmount),
-    0,
-  );
-
-  return {
-    openJobs: openJobsRow?.value ?? 0,
-    totalProposals: proposalStats?.total ?? 0,
-    newProposals: Number(proposalStats?.submitted ?? 0),
-    shortlistedProposals: Number(proposalStats?.shortlisted ?? 0),
-    activeContracts: spend?.ongoingContracts ?? 0,
-    totalContracts:
-      (spend?.ongoingContracts ?? 0) + (spend?.completedContracts ?? 0),
-    totalSpent: Number(spend?.totalSpent ?? 0),
-    currentlyFunded,
-    inProgressContracts: contractRows.map((row) => ({
-      id: row.id,
-      title: row.title,
-      progressPercent:
-        Number(row.totalAmount) > 0
-          ? Math.round(
-              (Number(row.completedAmount) / Number(row.totalAmount)) * 100,
-            )
-          : 0,
-    })),
-    activeJobPosts: activeJobRows.map((row) => ({
-      id: row.id,
-      title: row.title,
-      budget: Number(row.budget),
-      level: row.level,
-      duration: row.duration,
-      proposalCount: row.proposalCount,
-    })),
   };
 };
 
@@ -500,45 +353,6 @@ export const getClientCompletedContracts = async (
         : null,
     };
   });
-};
-
-export const getClientFinanceManagementUrl = async (
-  clientId: string,
-): Promise<string> => {
-  if (!env.stripeSecretKey || !env.clientDashboard) {
-    throw new ApiError(503, "Finance management is not configured.");
-  }
-
-  const [account] = await db
-    .select({
-      stripeCustomerId: accounts.stripe_customer_id,
-      email: accounts.email,
-    })
-    .from(accounts)
-    .where(and(eq(accounts.auth_id, clientId), eq(accounts.role, "CLIENT")))
-    .limit(1);
-
-  if (!account) throw new ApiError(404, "Client account not found.");
-
-  let customerId = account.stripeCustomerId;
-  if (!customerId) {
-    const customer = await stripe.customers.create({
-      email: account.email,
-      metadata: { accountId: clientId, role: "CLIENT" },
-    });
-    customerId = customer.id;
-    await db
-      .update(accounts)
-      .set({ stripe_customer_id: customerId, updated_at: new Date() })
-      .where(eq(accounts.auth_id, clientId));
-  }
-
-  const session = await stripe.billingPortal.sessions.create({
-    customer: customerId,
-    return_url: `${env.clientDashboard}/settings?section=finances`,
-  });
-
-  return session.url;
 };
 
 export interface MarketplaceSearchResult {

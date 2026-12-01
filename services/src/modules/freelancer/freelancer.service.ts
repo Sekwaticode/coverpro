@@ -1,20 +1,16 @@
-import { and, asc, count, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import { db } from "../../database/client.js";
 import {
   accounts,
   client_metadata,
-  client_spents,
   contracts,
   earning_history,
   freelancer_earning,
   freelancer_metadata,
   freelancer_portfolios,
   job_posts,
-  payout_history,
-  proposals,
   reviews,
 } from "../../database/schema.js";
-import { clientDisplayName } from "../../database/client-display-name.js";
 import {
   FreelancerProfileData,
   PortfolioData,
@@ -22,33 +18,15 @@ import {
 } from "./@types.js";
 import { getAgencyIdentityForMember } from "../agency/agency.service.js";
 import { env } from "../../config/env.js";
-import { stripe } from "../../config/stripe.js";
 import { ApiError } from "../../utils/api-error.js";
 import { imageKit } from "../../config/imageKit.js";
 import { randomUUID } from "crypto";
 import { redis } from "../../config/redis.js";
 import {
   ACCOUNT_AUTH_CACHE_TTL_SECONDS,
-  EARNINGS_HOLD_PERIOD_MS,
   getAccountAuthCacheKey,
-  PLATFORM_FEE_RATE,
-  STRIPE_PAYOUT_ELIGIBLE_COUNTRIES,
 } from "../../config/constants.js";
-import { addConnects } from "../connects/connects.service.js";
 import { createClerkClient } from "@clerk/backend";
-
-const getClientCountry = async (clientId: string) => {
-  if (!env.clerkSecretKey) {
-    throw new ApiError(503, "Authentication is not configured.");
-  }
-
-  const client = await createClerkClient({
-    secretKey: env.clerkSecretKey,
-  }).users.getUser(clientId);
-  const country = client.unsafeMetadata.country;
-
-  return typeof country === "string" ? country : null;
-};
 
 export const getJSSContribution = (rating: number): number => {
   const r = Math.round(rating);
@@ -274,73 +252,40 @@ export const getFreelancerEarningsOverview = async (userId: string) => {
       id: earning_history.id,
       amount: earning_history.amount,
       // CoverPro's fee plus TradeSafe's: everything taken off what the client paid.
-      platformFeeAmount: sql<string>`${earning_history.platform_fee_amount} + ${earning_history.escrow_fee_amount}`,
+      feeAmount: sql<string>`${earning_history.platform_fee_amount} + ${earning_history.escrow_fee_amount}`,
       createdAt: earning_history.created_at,
       contractTitle: contracts.title,
       clientCompany: client_metadata.company_name,
-      paidOut: sql<boolean>`${payout_history.id} is not null`,
     })
     .from(earning_history)
     .innerJoin(contracts, eq(earning_history.contract_id, contracts.id))
     .leftJoin(client_metadata, eq(contracts.client_id, client_metadata.auth_id))
-    .leftJoin(
-      payout_history,
-      eq(payout_history.earning_history_id, earning_history.id),
-    )
     .where(eq(earning_history.freelancer_id, userId))
     .orderBy(desc(earning_history.created_at));
 
-  const now = Date.now();
-  let available = 0;
-  let pending = 0;
-  let withdrawn = 0;
+  let lifetime = 0;
   let totalFees = 0;
-
+  // TradeSafe pays each milestone to the bank account in the payout details.
   const earnings = rows.map((row) => {
     const grossAmount = Number(row.amount);
-    const platformFeeAmount = Number(row.platformFeeAmount);
-    const amount = Math.round((grossAmount - platformFeeAmount) * 100) / 100;
-    const availableAt = new Date(
-      row.createdAt.getTime() + EARNINGS_HOLD_PERIOD_MS,
-    );
-    const isAvailable = now >= availableAt.getTime();
-    totalFees += platformFeeAmount;
-
-    // A row already transferred to Stripe (payout_history) is neither
-    // available nor pending anymore — the money has already left the
-    // platform, so it must not be double-counted as still withdrawable.
-    let status: "AVAILABLE" | "PENDING" | "WITHDRAWN";
-    if (row.paidOut) {
-      withdrawn += amount;
-      status = "WITHDRAWN";
-    } else if (isAvailable) {
-      available += amount;
-      status = "AVAILABLE";
-    } else {
-      pending += amount;
-      status = "PENDING";
-    }
-
+    const feeAmount = Number(row.feeAmount);
+    const amount = Math.round((grossAmount - feeAmount) * 100) / 100;
+    lifetime += amount;
+    totalFees += feeAmount;
     return {
       id: row.id,
       title: row.contractTitle,
       client: row.clientCompany ?? "Client",
       grossAmount,
-      platformFeeAmount,
+      feeAmount,
       amount,
       date: row.createdAt,
-      availableAt,
-      status,
     };
   });
 
   return {
-    available,
-    pending,
-    withdrawn,
-    lifetime: available + pending + withdrawn,
-    totalFees,
-    feeRatePercent: PLATFORM_FEE_RATE * 100,
+    lifetime: Math.round(lifetime * 100) / 100,
+    totalFees: Math.round(totalFees * 100) / 100,
     recentEarnings: earnings.slice(0, RECENT_EARNINGS_LIMIT),
   };
 };
@@ -424,140 +369,13 @@ export const getFreelancerEarningsCertificateData = async (
   return {
     freelancerName,
     professionalTitle: account.professionalTitle,
-    profileUrl: `https://www.onemarketplace.io/talent/${account.profileId}`,
+    profileUrl: `${env.landingPage ?? "https://www.coverpro.co.za"}/talent/${account.profileId}`,
     location:
       [account.city, countryName].filter(Boolean).join(", ") || "Not specified",
     activeSince: account.activeSince ?? now,
     issuedAt: now,
     windows,
   };
-};
-
-type StripeRequirementsLike =
-  | {
-      entries?: Array<{
-        awaiting_action_from: string;
-        minimum_deadline: { status: string };
-      }>;
-    }
-  | undefined;
-
-const hasBlockingRequirements = (requirements: StripeRequirementsLike) =>
-  (requirements?.entries ?? []).some(
-    (entry) =>
-      entry.awaiting_action_from === "user" &&
-      entry.minimum_deadline.status !== "eventually_due",
-  );
-
-export const getFreelancerPayoutManagementUrl = async (userId: string) => {
-  if (!env.stripeSecretKey || !env.freelancerDashboard) {
-    throw new ApiError(503, "Payouts are not configured.");
-  }
-
-  const [account] = await db
-    .select({
-      email: accounts.email,
-      stripeConnectAccountId: accounts.stripe_connect_account_id,
-      country: freelancer_metadata.country,
-    })
-    .from(accounts)
-    .leftJoin(
-      freelancer_metadata,
-      eq(freelancer_metadata.auth_id, accounts.auth_id),
-    )
-    .where(and(eq(accounts.auth_id, userId), eq(accounts.role, "FREELANCER")))
-    .limit(1);
-
-  if (!account) throw new ApiError(404, "Freelancer account not found.");
-
-  let connectAccountId = account.stripeConnectAccountId;
-  let hasPendingRequirements: boolean;
-
-  if (!connectAccountId) {
-    // Use the freelancer's real country when Stripe Connect's cross-border
-    // transfers support it; otherwise fall back to "us" so the account can
-    // still be created and paid (e.g. via a US bank account the freelancer
-    // adds themselves) instead of being permanently blocked. The account's
-    // country can never be changed after creation.
-    const realCountry = account.country?.toUpperCase();
-    const connectCountry =
-      realCountry && STRIPE_PAYOUT_ELIGIBLE_COUNTRIES.has(realCountry)
-        ? realCountry.toLowerCase()
-        : "us";
-
-    const connectAccount = await stripe.v2.core.accounts.create({
-      contact_email: account.email,
-      dashboard: "express",
-      identity: { country: connectCountry },
-      configuration: {
-        // Stripe requires merchant.card_payments to be requested alongside
-        // recipient.stripe_balance.stripe_transfers — even though this
-        // platform never routes card payments through the freelancer's own
-        // merchant capability (clients pay via the platform's own Checkout;
-        // funds move to freelancers only via internal transfers).
-        recipient: {
-          capabilities: {
-            stripe_balance: {
-              stripe_transfers: { requested: true },
-            },
-          },
-        },
-        merchant: {
-          capabilities: {
-            card_payments: { requested: true },
-          },
-        },
-      },
-      defaults: {
-        responsibilities: {
-          fees_collector: "application_express",
-          losses_collector: "application",
-        },
-      },
-      include: ["requirements"],
-    });
-
-    connectAccountId = connectAccount.id;
-    hasPendingRequirements = hasBlockingRequirements(
-      connectAccount.requirements,
-    );
-
-    await db
-      .update(accounts)
-      .set({
-        stripe_connect_account_id: connectAccountId,
-        updated_at: new Date(),
-      })
-      .where(eq(accounts.auth_id, userId));
-  } else {
-    const existingAccount = await stripe.v2.core.accounts.retrieve(
-      connectAccountId,
-      { include: ["requirements"] },
-    );
-    hasPendingRequirements = hasBlockingRequirements(
-      existingAccount.requirements,
-    );
-  }
-
-  const returnUrl = `${env.freelancerDashboard}/settings?section=withdrawal`;
-
-  if (hasPendingRequirements) {
-    const accountLink = await stripe.v2.core.accountLinks.create({
-      account: connectAccountId,
-      use_case: {
-        type: "account_onboarding",
-        account_onboarding: {
-          configurations: ["recipient", "merchant"],
-          refresh_url: returnUrl,
-          return_url: returnUrl,
-        },
-      },
-    });
-    return accountLink.url;
-  }
-
-  const loginLink = await stripe.accounts.createLoginLink(connectAccountId);
-  return loginLink.url;
 };
 
 const uploadPortfolioImages = async (
@@ -606,7 +424,6 @@ const uploadPortfolioImages = async (
 
 export const saveFreelancerProfile = async (
   input: SaveFreelancerProfileInput,
-  isOnboarded: Boolean | undefined,
 ): Promise<FreelancerProfileData> => {
   const existingImages = await db
     .select({ cover_image: freelancer_portfolios.cover_image })
@@ -734,14 +551,6 @@ export const saveFreelancerProfile = async (
       .map((fileId) => imageKit.files.delete(fileId)),
   );
 
-  try {
-    if (!isOnboarded) {
-      await addConnects(input.userId);
-    }
-  } catch (error) {
-    console.log(error, "onboarding freelancer connects adding error.");
-  }
-
   await redis.setEx(
     getAccountAuthCacheKey(input.userId, "freelancer"),
     ACCOUNT_AUTH_CACHE_TTL_SECONDS,
@@ -755,210 +564,6 @@ export const saveFreelancerProfile = async (
   );
 
   return profile;
-};
-
-export interface JobFeedFilters {
-  sort?: "best-match" | "recent";
-  levels?: string[];
-  durations?: string[];
-  minBudget?: number;
-  maxBudget?: number;
-  minProposals?: number;
-  maxProposals?: number;
-  paymentVerified?: boolean;
-}
-
-// Strips spacing/punctuation so equivalent skill names entered through
-// different UI conventions still match, e.g. "Next Js" (freelancer skill
-// picker) vs "Next.js" (job post skill tag) — both normalize to "nextjs".
-const normalizeSkill = (skill: string) =>
-  skill.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-// Shared by both the freelancer and agency job feeds — "skills" is either a
-// freelancer's own skills or an agency's tags, matched against each job's
-// required skills and title/description text the same way either side.
-export const getMatchedJobPostsBySkills = async (
-  skillList: string[],
-  filters: JobFeedFilters = {},
-) => {
-  const skills = skillList.map(normalizeSkill);
-
-  const jobs = await db
-    .select({
-      job: job_posts,
-      companyName: clientDisplayName,
-      paymentVerified: accounts.paymentMethodVerified,
-      totalSpent: client_spents.total_spent,
-      clientRating: client_spents.rating,
-      clientReviewCount: client_spents.review_count,
-    })
-    .from(job_posts)
-    .innerJoin(accounts, eq(job_posts.client_id, accounts.auth_id))
-    .innerJoin(
-      client_metadata,
-      eq(job_posts.client_id, client_metadata.auth_id),
-    )
-    .leftJoin(client_spents, eq(job_posts.client_id, client_spents.client_id))
-    .where(eq(job_posts.status, "PUBLISHED"))
-    .orderBy(desc(job_posts.published_at));
-
-  const proposalCounts = await db
-    .select({ jobId: proposals.job_id, count: count(proposals.id) })
-    .from(proposals)
-    .groupBy(proposals.job_id);
-  const hireCounts = await db
-    .select({ jobId: contracts.job_id, count: count(contracts.id) })
-    .from(contracts)
-    .where(inArray(contracts.status, ["ACTIVE", "COMPLETED"]))
-    .groupBy(contracts.job_id);
-
-  const clientCountries = new Map(
-    await Promise.all(
-      [...new Set(jobs.map(({ job }) => job.client_id))].map(
-        async (clientId) =>
-          [clientId, await getClientCountry(clientId)] as const,
-      ),
-    ),
-  );
-
-  const counts = new Map(
-    proposalCounts?.map((item) => [item.jobId, Number(item.count)]),
-  );
-  const hires = new Map(
-    hireCounts.map((item) => [item.jobId, Number(item.count)]),
-  );
-
-  const filteredJobs = jobs
-    .map(
-      ({
-        job,
-        companyName,
-        paymentVerified,
-        totalSpent,
-        clientRating,
-        clientReviewCount,
-      }) => ({
-        ...job,
-        companyName,
-        clientCountry: clientCountries.get(job.client_id) ?? null,
-        paymentVerified: paymentVerified === true,
-        proposalCount: counts?.get(job.id) ?? 0,
-        hireCount: hires.get(job.id) ?? 0,
-        clientTotalSpent: Number(totalSpent ?? 0),
-        clientRating: Number(clientRating ?? 0),
-        clientReviewCount: Number(clientReviewCount ?? 0),
-      }),
-    )
-    .filter((job) => {
-      const budget = Number(job.total_budget);
-      return (
-        (!filters.levels?.length ||
-          filters.levels.includes(job.expertise_level)) &&
-        (!filters.durations?.length ||
-          filters.durations.includes(job.expected_duration)) &&
-        (filters.minBudget === undefined || budget >= filters.minBudget) &&
-        (filters.maxBudget === undefined || budget <= filters.maxBudget) &&
-        (filters.minProposals === undefined ||
-          job.proposalCount >= filters.minProposals) &&
-        (filters.maxProposals === undefined ||
-          job.proposalCount <= filters.maxProposals) &&
-        (!filters.paymentVerified || job.paymentVerified)
-      );
-    });
-
-  if (filters.sort === "recent") return filteredJobs;
-
-  return filteredJobs
-    .map((job) => {
-      const jobSkills = job.skills.map(normalizeSkill);
-      const content = normalizeSkill(`${job.title} ${job.description}`);
-      const skillMatches = skills.filter((skill) =>
-        jobSkills.some(
-          (jobSkill) => jobSkill === skill || jobSkill.includes(skill),
-        ),
-      ).length;
-      const contentMatches = skills.filter((skill) =>
-        content.includes(skill),
-      ).length;
-
-      return { ...job, matchScore: skillMatches * 2 + contentMatches };
-    })
-    .filter((job) => job.matchScore > 0)
-    .sort(
-      (first, second) =>
-        second.matchScore - first.matchScore ||
-        new Date(second.published_at ?? second.created_at ?? 0).getTime() -
-          new Date(first.published_at ?? first?.created_at ?? 0).getTime(),
-    );
-};
-
-export const getMatchedJobPosts = async (
-  userId: string,
-  filters: JobFeedFilters = {},
-) => {
-  const [profile] = await db
-    .select({ skills: freelancer_metadata.skills })
-    .from(freelancer_metadata)
-    .where(eq(freelancer_metadata.auth_id, userId));
-
-  if (!profile) throw new ApiError(404, "Freelancer profile not found.");
-
-  return getMatchedJobPostsBySkills(profile.skills, filters);
-};
-
-export const getFreelancerJobPost = async (jobId: string) => {
-  const [result] = await db
-    .select({
-      job: job_posts,
-      companyName: clientDisplayName,
-      companyDescription: client_metadata.company_description,
-      paymentVerified: accounts.paymentMethodVerified,
-      clientJoinedAt: accounts.created_at,
-      totalSpent: client_spents.total_spent,
-      clientRating: client_spents.rating,
-      clientReviewCount: client_spents.review_count,
-    })
-    .from(job_posts)
-    .innerJoin(accounts, eq(job_posts.client_id, accounts.auth_id))
-    .innerJoin(
-      client_metadata,
-      eq(job_posts.client_id, client_metadata.auth_id),
-    )
-    .leftJoin(client_spents, eq(job_posts.client_id, client_spents.client_id))
-    .where(and(eq(job_posts.id, jobId), eq(job_posts.status, "PUBLISHED")))
-    .limit(1);
-
-  if (!result) throw new ApiError(404, "Job post not found.");
-
-  const [proposalTotal] = await db
-    .select({ count: count(proposals.id) })
-    .from(proposals)
-    .where(eq(proposals.job_id, jobId));
-  const [hireTotal] = await db
-    .select({ count: count(contracts.id) })
-    .from(contracts)
-    .where(
-      and(
-        eq(contracts.job_id, jobId),
-        inArray(contracts.status, ["ACTIVE", "COMPLETED"]),
-      ),
-    );
-
-  const clientCountry = await getClientCountry(result.job.client_id);
-
-  return {
-    ...result.job,
-    companyName: result.companyName,
-    companyDescription: result.companyDescription,
-    clientCountry,
-    paymentVerified: result.paymentVerified === true,
-    clientJoinedAt: result.clientJoinedAt,
-    proposalCount: Number(proposalTotal?.count ?? 0),
-    hireCount: Number(hireTotal?.count ?? 0),
-    clientTotalSpent: Number(result.totalSpent ?? 0),
-    clientRating: Number(result.clientRating ?? 0),
-    clientReviewCount: Number(result.clientReviewCount ?? 0),
-  };
 };
 
 export const getPublicFreelancerProfile = async (profileId: string) => {

@@ -1,14 +1,12 @@
 import { RequestHandler } from "express";
 import { asyncHandler } from "../../utils/async-handler.js";
 import { ApiError } from "../../utils/api-error.js";
+import { LOG_PROJECT } from "../../config/constants.js";
 import { env } from "../../config/env.js";
 import {
   getAdminAccounts,
   getAdminContracts,
-  getAdminJobPosts,
   getAdminOverviewActivity,
-  getAdminOverviewTotals,
-  getAdminProposals,
   getAdminTransactions,
   getRedisKeyValue,
   getSystemHealth,
@@ -44,17 +42,6 @@ export const getProfitsHandler: RequestHandler = asyncHandler(async (_request, r
   response.status(200).json({ success: true, message: "Profits retrieved.", data });
 });
 
-export const getOverviewHandler: RequestHandler = asyncHandler(
-  async (_request, response) => {
-    const data = await getAdminOverviewTotals();
-    response.status(200).json({
-      success: true,
-      message: "Platform overview retrieved.",
-      data,
-    });
-  },
-);
-
 export const getOverviewActivityHandler: RequestHandler = asyncHandler(
   async (request, response) => {
     const data = await getAdminOverviewActivity(parsePagination(request));
@@ -72,24 +59,6 @@ export const getAccountsHandler: RequestHandler = asyncHandler(
     response
       .status(200)
       .json({ success: true, message: "Accounts retrieved.", data });
-  },
-);
-
-export const getJobPostsHandler: RequestHandler = asyncHandler(
-  async (request, response) => {
-    const data = await getAdminJobPosts(parsePagination(request));
-    response
-      .status(200)
-      .json({ success: true, message: "Job posts retrieved.", data });
-  },
-);
-
-export const getProposalsHandler: RequestHandler = asyncHandler(
-  async (request, response) => {
-    const data = await getAdminProposals(parsePagination(request));
-    response
-      .status(200)
-      .json({ success: true, message: "Proposals retrieved.", data });
   },
 );
 
@@ -161,7 +130,7 @@ export const streamLogsHandler: RequestHandler = asyncHandler(
     const stream = getStream(
       {
         apiKey: env.oneMinuteLogsApiKey,
-        projectName: "OneMarketPlace",
+        projectName: LOG_PROJECT,
         environment: env.nodeEnv,
       },
       { limit: 50 },

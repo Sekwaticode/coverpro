@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s | CoverPro",
   },
   description:
-    "Post building and renovation projects, compare quotes from verified pros, and pay safely through milestone escrow.",
+    "Book verified pros at fixed prices and pay safely through escrow.",
 };
 
 export default function RootLayout({

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogOutLink } from "./log-out-link";
 import React from "react";
 
 const errorMessages: Record<string, string> = {
@@ -13,6 +14,15 @@ const errorMessages: Record<string, string> = {
     "We authenticated your account but could not finish setting it up.",
   invalid_or_expired_token:
     "Your authentication session is invalid or has expired. Please sign up again.",
+  role_conflict:
+    "This email already has a CoverPro account of the other type. Sign in with that account, or use a different email.",
+  account_suspended:
+    "This account is suspended. Check your email for the reason, or write to hello@coverpro.co.za.",
+  wrong_dashboard: "That page is for a different type of account. Log in to go to yours.",
+  session_not_shared:
+    "You're logged in, but your dashboard couldn't see it. Log out, then log in again from this same address.",
+  service_unavailable:
+    "CoverPro can't be reached right now. Please try again in a minute.",
   account_not_registered:
     "We couldn't find an account for that sign-in. If you're new here, please sign up first.",
 };
@@ -23,7 +33,12 @@ interface ErrorPageProps {
 
 const Page = async ({ searchParams }: ErrorPageProps) => {
   const { reason } = await searchParams;
-  const message = errorMessages[reason ?? ""] ?? "";
+  const message = errorMessages[reason ?? ""] ?? "Something went wrong. Please try again.";
+  const signUpProblem =
+    reason === "missing_signup_details" ||
+    reason === "invalid_role" ||
+    reason === "account_not_registered";
+  const title = signUpProblem ? "We couldn’t finish signup" : "We couldn’t log you in";
 
   return (
     <main className="grid min-h-screen place-items-center bg-[#fdfaf9] px-6">
@@ -32,15 +47,16 @@ const Page = async ({ searchParams }: ErrorPageProps) => {
           !
         </span>
         <h1 className="mt-6 text-3xl font-semibold tracking-tight text-[#23211f]">
-          We couldn’t finish signup
+          {title}
         </h1>
         <p className="mt-3 text-sm leading-6 text-[#797570]">{message}</p>
         <Link
-          href="/signup"
+          href={signUpProblem ? "/signup" : "/login"}
           className="mt-7 inline-flex h-12 w-full items-center justify-center rounded-xl bg-[#272624] text-sm font-semibold text-white! transition hover:bg-[#3e3c39]"
         >
-          Return to signup
+          {signUpProblem ? "Return to signup" : "Back to log in"}
         </Link>
+        {reason !== "service_unavailable" && <LogOutLink />}
       </section>
     </main>
   );

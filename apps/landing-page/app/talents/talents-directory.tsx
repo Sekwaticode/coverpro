@@ -204,7 +204,7 @@ function VerifiedBadge() {
   return (
     <span
       className="inline-flex items-center gap-1 rounded-full bg-[#fceadf] px-2 py-1 text-[11px] font-semibold text-[#cc5519]"
-      title="Identity verified with Stripe"
+      title="Identity verified"
     >
       <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true">
         <path
@@ -329,10 +329,10 @@ function TalentCard({ talent }: { talent: Talent }) {
           View profile
         </Link>
         <Link
-          href="/signup?role=client"
+          href={`/talent/${talent.id}#services`}
           className="flex-1 rounded-xl bg-[#272624] px-4 py-2.5 text-center text-sm font-semibold text-white! transition hover:bg-[#3e3c39]"
         >
-          Invite to job
+          See services
         </Link>
       </div>
     </article>

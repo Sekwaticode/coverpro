@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import { withOneMinuteLogs } from "@oneminutelogs/express";
 import { ApiResponse } from "./types/common.types.js";
-import { API_PREFIX } from "./config/constants.js";
+import { API_PREFIX, LOG_PROJECT } from "./config/constants.js";
 import { apiRouter } from "./routes/index.js";
 import { notFoundHandler } from "./middleware/not-found.middleware.js";
 import { errorHandler } from "./middleware/error.middleware.js";
@@ -27,14 +27,6 @@ app.set("trust proxy", env.trustProxyHops);
 app.use(securityHeaders);
 app.use(restrictedCors);
 app.use(
-  `${API_PREFIX}/connects/webhook`,
-  express.raw({ type: "application/json" }),
-);
-app.use(
-  `${API_PREFIX}/contracts/webhook`,
-  express.raw({ type: "application/json" }),
-);
-app.use(
   `${API_PREFIX}/identity/webhook`,
   express.raw({ type: "application/json" }),
 );
@@ -46,7 +38,7 @@ app.use(
   withOneMinuteLogs(
     {
       apiKey,
-      projectName: "OneMarketPlace",
+      projectName: LOG_PROJECT,
       environment: process.env.NODE_ENV ?? "development",
     },
     { autoLogRequests: false },
@@ -60,7 +52,7 @@ app.use(express.urlencoded({ extended: true }));
 app.get("/", (_request, response) => {
   const body: ApiResponse<never> = {
     success: true,
-    message: "OneMarketplace.io API is running.",
+    message: "CoverPro API is running.",
   };
 
   response.status(200).json(body);

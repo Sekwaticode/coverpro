@@ -63,9 +63,8 @@ interface ClientProfileMetadata {
 
 const navigation = [
   { id: "overview", label: "Overview", description: "Account summary", icon: "solar:widget-2-linear" },
-  { id: "finances", label: "Finances", description: "Cards and billing details", icon: "solar:wallet-money-linear" },
   { id: "company", label: "Hiring profile", description: "Individual or business", icon: "solar:buildings-2-linear" },
-  { id: "notifications", label: "Notifications", description: "Email and product alerts", icon: "solar:bell-linear" },
+  { id: "notifications", label: "Notifications", description: "What we email you about", icon: "solar:bell-linear" },
   { id: "account", label: "Password & security", description: "Password, 2FA, and devices", icon: "solar:shield-keyhole-linear" },
 ];
 
@@ -129,7 +128,6 @@ export function ClientSettings({
               }
             />
           )}
-          {initialSection === "finances" && <Finances onNotice={saveNotice} />}
           {initialSection === "company" && (
             <CompanySettings
               profile={profileMetaData}
@@ -151,65 +149,10 @@ function SectionCard({ title, description, children }: { title: string; descript
 
 function Overview({ hiringAs }: { hiringAs?: string }) {
   const items = [
-    { label: "Payment methods", value: "Cards & billing, managed in Stripe", href: "finances", icon: "solar:card-linear" },
     { label: "Hiring profile", value: hiringAs || "Not set yet", href: "company", icon: "solar:buildings-2-linear" },
     { label: "Password & security", value: "Password, 2FA, and devices", href: "account", icon: "solar:shield-keyhole-linear" },
   ];
   return <div className="grid gap-4 sm:grid-cols-2">{items.map((item) => <Link key={item.label} href={`/settings?section=${item.href}`} className="rounded-2xl border border-black/8 bg-white p-5 hover:bg-[#fdf9f7]"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#faece4] text-[#dd5c1b]"><Icon icon={item.icon} width="20" /></span><h2 className="mt-5 font-semibold">{item.label}</h2><p className="mt-1 text-xs text-[#7d7975]">{item.value}</p><span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-[#dd5c1b]">Manage <Icon icon="solar:arrow-right-linear" width="13" /></span></Link>)}</div>;
-}
-
-function Finances({ onNotice }: { onNotice: (message: string) => void }) {
-  const { getToken } = useAuth();
-  const [redirecting, setRedirecting] = useState(false);
-
-  const manageFinances = async () => {
-    setRedirecting(true);
-    try {
-      const token = await getToken();
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URI}/client/finances/manage-link?role=client`,
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
-      const result = await response.json();
-      if (!response.ok || !result.data?.url) {
-        throw new Error(result.message || "Stripe could not be opened right now.");
-      }
-      window.location.assign(result.data.url);
-    } catch (error) {
-      onNotice(
-        error instanceof Error ? error.message : "Stripe could not be opened right now.",
-      );
-      setRedirecting(false);
-    }
-  };
-
-  return (
-    <SectionCard
-      title="Finances"
-      description="Manage payment methods, billing details, and view your full spend history through Stripe."
-    >
-      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-black/8 p-4">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#faece4] text-[#dd5c1b]">
-          <Icon icon="solar:wallet-money-linear" width="22" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold">Manage in Stripe</p>
-          <p className="mt-1 text-[11px] text-[#817d79]">
-            Update cards, billing details, and review every payment on your account.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => void manageFinances()}
-          disabled={redirecting}
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <Icon icon="solar:arrow-right-up-linear" width="17" />
-          {redirecting ? "Redirecting..." : "Manage finances"}
-        </button>
-      </div>
-    </SectionCard>
-  );
 }
 
 function Field({

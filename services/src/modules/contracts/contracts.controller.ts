@@ -1,22 +1,14 @@
 import { RequestHandler } from "express";
-import { env } from "../../config/env.js";
-import { stripe } from "../../config/stripe.js";
-import { ApiResponse } from "../../types/common.types.js";
 import { ApiError } from "../../utils/api-error.js";
 import { asyncHandler } from "../../utils/async-handler.js";
-import { requireClient } from "../proposals/proposals.controller.js";
+import { requireClientAuth as requireClient } from "../listings/listings.owner.js";
 import { requireFreelancer } from "../freelancer/freelancer.controller.js";
-import { getAgencyIdForMember, requireAgencyAccess } from "../agency/agency.service.js";
+import { getAgencyIdForMember } from "../agency/agency.service.js";
 import {
-  acceptContract,
-  createContractCheckout,
-  createContractFromPayment,
-  createMilestoneFundingCheckout,
-  fundContractMilestoneFromPayment,
+  startNextMilestone,
   getAccountContracts,
   submitContractMilestone,
   reviewContractMilestone,
-  addContractMilestone,
   finishContractWithReview,
 } from "./contracts.service.js";
 import { sendNotification } from "../../events/publisher.js";
@@ -34,22 +26,6 @@ const requireUuid = (value: unknown, label: string) => {
   return value;
 };
 
-export const startContractCheckout: RequestHandler = asyncHandler(
-  async (request, response) => {
-    const auth = requireClient(request);
-    const url = await createContractCheckout(
-      auth.userId,
-      requireUuid(request.body?.proposalId, "Proposal"),
-    );
-
-    response.status(200).json({
-      success: true,
-      message: "Checkout created.",
-      data: { url },
-    } satisfies ApiResponse<{ url: string }>);
-  },
-);
-
 export const startMilestoneFundingCheckout: RequestHandler = asyncHandler(
   async (request, response) => {
     const auth = requireClient(request);
@@ -60,7 +36,7 @@ export const startMilestoneFundingCheckout: RequestHandler = asyncHandler(
     if (requirements.length > 500) {
       throw new ApiError(400, "Milestone requirements are too long.");
     }
-    const url = await createMilestoneFundingCheckout(
+    const url = await startNextMilestone(
       auth.userId,
       requireUuid(request.params.contractId, "Contract"),
       requireUuid(request.params.milestoneId, "Milestone"),
@@ -68,7 +44,7 @@ export const startMilestoneFundingCheckout: RequestHandler = asyncHandler(
     );
     response.status(200).json({
       success: true,
-      message: "Milestone checkout created.",
+      message: "Milestone started.",
       data: { url },
     });
   },
@@ -102,59 +78,6 @@ export const getFreelancerContracts: RequestHandler = asyncHandler(
       success: true,
       message: "Freelancer contracts retrieved.",
       data: contracts,
-    });
-  },
-);
-
-export const acceptContractOffer: RequestHandler = asyncHandler(
-  async (request, response) => {
-    const auth = requireFreelancer(request);
-    const scope = request.query.scope === "agency" ? "agency" : "default";
-    const agencyId =
-      scope === "agency" ? await requireAgencyAccess(auth.userId, "manager") : null;
-    const contract = await acceptContract(
-      requireUuid(request.params.contractId, "Contract"),
-      auth.userId,
-      agencyId,
-    );
-
-    await emitConversationUpdate(contract.conversationId, auth.userId);
-
-    await Promise.all([
-      sendNotification({
-        recipientId: contract.clientId,
-        type: "CONTRACT_ACCEPTED",
-        title: "Contract offer accepted",
-        message: contract.agencyId
-          ? `The agency accepted your offer for “${contract.title}”.`
-          : `The freelancer accepted your offer for “${contract.title}”.`,
-        link: `/messages?conversationId=${contract.conversationId}`,
-        metadata: { contractId: contract.id },
-      }),
-      sendNotification(
-        contract.agencyId
-          ? {
-              agencyId: contract.agencyId,
-              type: "CONTRACT_ACCEPTED",
-              title: "Contract started",
-              message: `Your contract for “${contract.title}” is now active.`,
-              link: `/messages?conversationId=${contract.conversationId}`,
-              metadata: { contractId: contract.id },
-            }
-          : {
-              recipientId: contract.freelancerId,
-              type: "CONTRACT_ACCEPTED",
-              title: "Contract started",
-              message: `Your contract for “${contract.title}” is now active.`,
-              link: `/messages?conversationId=${contract.conversationId}`,
-              metadata: { contractId: contract.id },
-            },
-      ),
-    ]);
-    response.status(200).json({
-      success: true,
-      message: "Contract offer accepted.",
-      data: { contractId: contract.id, status: "ACTIVE" },
     });
   },
 );
@@ -296,42 +219,6 @@ export const reviewMilestoneWork: RequestHandler = asyncHandler(
   },
 );
 
-export const createAdditionalMilestone: RequestHandler = asyncHandler(
-  async (request, response) => {
-    const auth = requireClient(request);
-    const title =
-      typeof request.body?.title === "string" ? request.body.title.trim() : "";
-    const amount = Number(request.body?.amount);
-    const dueDate =
-      typeof request.body?.dueDate === "string" ? request.body.dueDate : "";
-    if (title.length < 3 || title.length > 120) {
-      throw new ApiError(400, "Milestone title must be 3–120 characters.");
-    }
-    if (!Number.isFinite(amount) || amount < 10) {
-      throw new ApiError(400, "Milestone amount must be at least R10.");
-    }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || Number.isNaN(Date.parse(dueDate))) {
-      throw new ApiError(400, "Milestone due date is invalid.");
-    }
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (new Date(`${dueDate}T00:00:00`) < today) {
-      throw new ApiError(400, "Milestone due date cannot be earlier than today.");
-    }
-
-    const milestone = await addContractMilestone(
-      requireUuid(request.params.contractId, "Contract"),
-      auth.userId,
-      { title, amount, dueDate },
-    );
-    response.status(201).json({
-      success: true,
-      message: "Milestone added.",
-      data: milestone,
-    });
-  },
-);
-
 export const finishContract: RequestHandler = asyncHandler(
   async (request, response) => {
     if (!request.auth) throw new ApiError(401, "Authentication is required.");
@@ -415,56 +302,5 @@ export const finishContract: RequestHandler = asyncHandler(
         : "Review submitted.",
       data: { contractId: contract.id, status: "COMPLETED" },
     });
-  },
-);
-
-export const contractWebhook: RequestHandler = asyncHandler(
-  async (request, response) => {
-    const signature = request.headers["stripe-signature"];
-    if (!env.stripeWebhookSecret || typeof signature !== "string") {
-      await request.logger.warn({
-        message: "Webhook signature rejected",
-        eventName: "webhook.inbound.rejected",
-        attributes: {
-          "webhook.source": "stripe",
-          "webhook.reject_reason": "missing_signature_or_secret",
-        },
-      });
-      throw new ApiError(400, "Invalid Stripe webhook.");
-    }
-
-    let event: any;
-    try {
-      event = stripe.webhooks.constructEvent(
-        request.body,
-        signature,
-        env.stripeWebhookSecret,
-      );
-    } catch {
-      await request.logger.warn({
-        message: "Webhook signature rejected",
-        eventName: "webhook.inbound.rejected",
-        attributes: {
-          "webhook.source": "stripe",
-          "webhook.reject_reason": "invalid_signature",
-        },
-      });
-      throw new ApiError(400, "Invalid Stripe webhook signature.");
-    }
-
-    if (
-      event.type === "checkout.session.completed" ||
-      event.type === "checkout.session.async_payment_succeeded"
-    ) {
-      if (
-        event.data.object.metadata?.paymentType === "CONTRACT_MILESTONE_FUNDING"
-      ) {
-        await fundContractMilestoneFromPayment(event.data.object);
-      } else {
-        await createContractFromPayment(event.data.object);
-      }
-    }
-
-    response.status(200).json({ received: true });
   },
 );

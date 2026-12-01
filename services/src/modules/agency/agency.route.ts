@@ -1,19 +1,12 @@
 import { Router } from "express";
 import { isAuthenticated } from "../../middleware/auth.middleware.js";
 import {
-  buyAgencyConnects,
   cancelAgencyInvitationHandler,
   createAgencyHandler,
-  getAgencyConnects,
-  getAgencyConnectsHistoryHandler,
   getAgencyEarningsOverviewHandler,
   getAgencyEarningsSummaryHandler,
-  getAgencyJobFeed,
   getAgencyMembershipHandler,
   getAgencyVerificationHandler,
-  getAgencyPayoutManagementLinkHandler,
-  getAgencyProposalMetadataHandler,
-  getAgencyProposalsHandler,
   getAgencyTeamInvitationsHandler,
   getLoggedInAgency,
   getMyAgencyInvitationsHandler,
@@ -23,7 +16,6 @@ import {
   resendAgencyInvitationHandler,
   respondToAgencyInvitationHandler,
   searchPublicAgenciesHandler,
-  submitAgencyProposalHandler,
   updateAgencyHandler,
   updateAgencyInvitationRoleHandler,
   updateAgencyMemberRoleHandler,
@@ -42,21 +34,6 @@ agencyRouter.get(
 );
 agencyRouter.post("/", isAuthenticated, createAgencyHandler);
 agencyRouter.put("/", isAuthenticated, updateAgencyHandler);
-agencyRouter.get("/jobs", isAuthenticated, getAgencyJobFeed);
-agencyRouter.get("/connects", isAuthenticated, getAgencyConnects);
-agencyRouter.get(
-  "/connects/history",
-  isAuthenticated,
-  getAgencyConnectsHistoryHandler,
-);
-agencyRouter.post("/connects/checkout", isAuthenticated, buyAgencyConnects);
-agencyRouter.get("/proposals", isAuthenticated, getAgencyProposalsHandler);
-agencyRouter.post("/proposals", isAuthenticated, submitAgencyProposalHandler);
-agencyRouter.get(
-  "/proposals/metadata",
-  isAuthenticated,
-  getAgencyProposalMetadataHandler,
-);
 agencyRouter.get(
   "/earnings/summary",
   isAuthenticated,
@@ -66,11 +43,6 @@ agencyRouter.get(
   "/earnings/overview",
   isAuthenticated,
   getAgencyEarningsOverviewHandler,
-);
-agencyRouter.get(
-  "/payouts/connect-link",
-  isAuthenticated,
-  getAgencyPayoutManagementLinkHandler,
 );
 agencyRouter.get(
   "/team/invitations",

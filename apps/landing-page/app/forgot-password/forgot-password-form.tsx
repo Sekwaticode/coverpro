@@ -166,7 +166,7 @@ export function ForgotPasswordForm() {
         </p>
 
         {!isDone && (
-          <form
+          <form method="post"
             className="mt-8 grid gap-4 text-left"
             onSubmit={step === "code" ? handleCode : handlePassword}
           >
@@ -294,7 +294,7 @@ export function ForgotPasswordForm() {
         </p>
       </div>
 
-      <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+      <form method="post" className="mt-8 space-y-5" onSubmit={handleSubmit}>
         <label className="grid gap-2 text-sm font-semibold text-[#33312f]">
           Email address
           <input

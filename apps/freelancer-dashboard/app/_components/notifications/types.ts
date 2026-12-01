@@ -1,6 +1,6 @@
 export type NotificationCategory =
   | "Contracts"
-  | "Proposals"
+  | "Bookings"
   | "Messages"
   | "Payments"
   | "Account";

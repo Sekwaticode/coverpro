@@ -1,27 +1,27 @@
-import { CircleCheck, FilePlus2, LockKeyhole, ShieldCheck, Users } from "lucide-react";
+import { CircleCheck, LockKeyhole, MessageCircle, Search, ShieldCheck } from "lucide-react";
 
 import { SectionHeading } from "./section-heading";
 
 const steps = [
   {
-    icon: FilePlus2,
-    title: "Post your project",
-    body: "Describe what you need — a new website, a wedding shoot, UGC videos, a makeup trial or a geyser fix — with your budget in rands.",
+    icon: Search,
+    title: "Choose a service",
+    body: "Browse verified pros and their fixed-price services, each with its milestones and timeline. Check their work and reviews first.",
   },
   {
-    icon: Users,
-    title: "Compare quotes from verified pros",
-    body: "Pros send proposals with milestones, timelines and pricing. Check their reviews, portfolio and verification first.",
+    icon: MessageCircle,
+    title: "Request it and chat",
+    body: "Say what you need and when. If the pro accepts, a chat opens so you can agree on the details before you pay anything.",
   },
   {
     icon: LockKeyhole,
-    title: "Fund each milestone into escrow",
-    body: "Your money is held safely by CoverPro — the pro can see it's secured, but it isn't released yet.",
+    title: "Pay into escrow",
+    body: "You pay the full price to TradeSafe, our escrow partner. The pro can see it's secured, but it isn't released yet.",
   },
   {
     icon: CircleCheck,
     title: "Approve the work, release payment",
-    body: "Only when you're happy with the finished milestone does the payment go to your pro. Not happy? Request changes first.",
+    body: "Each milestone is paid when you approve it. Not happy? Request changes. If you don't respond within 7 days, it's approved automatically.",
   },
 ];
 
@@ -38,7 +38,7 @@ export function HowItWorksSection() {
               <span className="text-primary">from deposit to delivery.</span>
             </>
           }
-          description="No more paying upfront and hoping the work shows up. CoverPro holds payment for each stage of the gig until you sign it off."
+          description="No more paying upfront and hoping the work shows up. TradeSafe holds the payment for each stage until you sign it off."
         />
 
         <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

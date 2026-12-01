@@ -23,7 +23,7 @@ export function AgenciesSection() {
             </h2>
             <p className="mt-5 max-w-md text-base leading-7 text-muted-foreground">
               Win more clients, show off your best work, and get paid on time —
-              every milestone is funded before you start.
+              the full price is in escrow before you start.
             </p>
             <ul className="mt-6 grid gap-3 text-sm text-foreground">
               {perks.map((perk) => (
@@ -47,11 +47,11 @@ export function AgenciesSection() {
             <div className="absolute right-4 -bottom-7 w-64 rounded-2xl border border-border bg-background p-4 shadow-xl shadow-black/8 sm:-right-4">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-                  KS
+                  YS
                 </span>
                 <div>
-                  <p className="text-sm font-semibold">Khumalo Studio</p>
-                  <p className="text-xs text-muted-foreground">Design &amp; content · Mpumalanga</p>
+                  <p className="text-sm font-semibold">Your studio</p>
+                  <p className="text-xs text-muted-foreground">Your team&apos;s public profile</p>
                 </div>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">

@@ -1,9 +1,7 @@
-import type Stripe from "stripe";
 import { createClerkClient } from "@clerk/backend";
 import { and, asc, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { env } from "../../config/env.js";
 import { AUTO_APPROVE_AFTER_DAYS, PLATFORM_FEE_RATE } from "../../config/constants.js";
-import { stripe } from "../../config/stripe.js";
 import { db } from "../../database/client.js";
 import {
   accounts,
@@ -19,21 +17,15 @@ import {
   conversations,
   job_posts,
   messages,
-  proposals,
   reviews,
   service_bookings,
-  tradesafe_transactions,
 } from "../../database/schema.js";
 import {
   advanceAllocation,
-  createEscrowTransaction,
   createTradeSafeUserToken,
-  getCheckoutLink,
-  getPlatformToken,
   type AllocationTarget,
 } from "../tradesafe/tradesafe.api.js";
 import { logger } from "../../config/logger.js";
-import { getSellerToken } from "../tradesafe/tradesafe.payouts.js";
 import { ApiError } from "../../utils/api-error.js";
 import type { ListingMilestone } from "../../database/schema.js";
 import { sendNotification } from "../../events/publisher.js";
@@ -48,12 +40,7 @@ const participantMatch = (accountId: string, agencyId?: string | null) =>
     : eq(conversation_participants.account_id, accountId);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-// TradeSafe's minimum. CoverPro only marks delivery complete once the client approves,
-// so this is just the delay before TradeSafe auto-releases (the client can release
-// instantly via TradeSafe's own email/SMS link).
-const TRADESAFE_INSPECTION_DAYS = 1;
-
-/** The TradeSafe transaction + allocation behind a milestone (null for Stripe contracts). */
+/** The TradeSafe transaction + allocation behind a milestone (null for old contracts). */
 const getMilestoneAllocation = async (milestoneId: string) => {
   const [row] = (await db
     .select({
@@ -125,171 +112,26 @@ export const getClientTradeSafeToken = async (clientId: string) => {
 };
 
 /**
- * Escrows the whole contract in one TradeSafe transaction (one allocation per milestone)
- * and returns the checkout link. The FUNDS_RECEIVED callback then creates the contract.
+ * Starts the next milestone. The whole contract is already in escrow, so there is nothing
+ * to pay. Returns where to send the client.
  */
-const createTradeSafeContractCheckout = async (
-  clientId: string,
-  proposalId: string,
-  job: { title: string; milestones: { title: string; budget: number; dueDate: string }[] },
-  seller: { freelancerId: string } | { agencyId: string },
-) => {
-  const amounts = job.milestones.map((milestone) => Number(milestone.budget));
-  if (amounts.some((amount) => !Number.isFinite(amount) || amount <= 0)) {
-    throw new ApiError(400, "Contract milestones are invalid.");
-  }
-
-  // Seller = the pro/agency who sent the proposal; CoverPro is the AGENT (commission).
-  const [buyerToken, sellerToken, agentToken] = await Promise.all([
-    getClientTradeSafeToken(clientId),
-    getSellerToken(seller),
-    getPlatformToken(),
-  ]);
-
-  const now = Date.now();
-  const transaction = await createEscrowTransaction({
-    title: job.title,
-    description: `CoverPro contract: ${job.title}`,
-    reference: `CP-${proposalId}`,
-    buyerToken,
-    sellerToken,
-    agent: { token: agentToken, feePercent: PLATFORM_FEE_RATE * 100 },
-    allocations: job.milestones.map((milestone, position) => ({
-      title: milestone.title,
-      description: milestone.title,
-      value: amounts[position]!,
-      daysToDeliver: Math.ceil((Date.parse(milestone.dueDate) - now) / DAY_MS),
-      daysToInspect: TRADESAFE_INSPECTION_DAYS,
-    })),
-  });
-
-  await db.insert(tradesafe_transactions).values({
-    transaction_id: transaction.id,
-    proposal_id: proposalId,
-    client_id: clientId,
-    amount: amounts.reduce((total, amount) => total + amount, 0).toFixed(2),
-    allocation_ids: transaction.allocationIds,
-    state: transaction.state,
-  });
-
-  return getCheckoutLink(transaction.id);
-};
-
-export const createContractCheckout = async (
-  clientId: string,
-  proposalId: string,
-) => {
-  const usesTradeSafe = env.paymentProvider === "tradesafe";
-  if (!usesTradeSafe && (!env.stripeSecretKey || !env.clientDashboard)) {
-    throw new ApiError(503, "Contract payments are not configured.");
-  }
-
-  const [offer] = await db
-    .select({
-      proposal: proposals,
-      job: job_posts,
-      account: accounts,
-    })
-    .from(proposals)
-    .innerJoin(job_posts, eq(proposals.job_id, job_posts.id))
-    .innerJoin(accounts, eq(accounts.auth_id, job_posts.client_id))
-    .where(and(eq(proposals.id, proposalId), eq(job_posts.client_id, clientId)))
-    .limit(1);
-
-  if (!offer) throw new ApiError(404, "Proposal not found.");
-  if (offer.proposal.status !== "INTERVIEWED") {
-    throw new ApiError(
-      400,
-      "Interview the freelancer before sending an offer.",
-    );
-  }
-
-  const firstMilestone = offer.job.milestones[0];
-  if (!firstMilestone) {
-    throw new ApiError(400, "This job does not have a milestone to fund.");
-  }
-
-  const amount = Number(firstMilestone.budget);
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw new ApiError(400, "The first milestone amount is invalid.");
-  }
-
-  if (usesTradeSafe) {
-    return createTradeSafeContractCheckout(
-      clientId,
-      offer.proposal.id,
-      offer.job,
-      offer.proposal.sender_type === "AGENCY"
-        ? { agencyId: offer.proposal.sender_id }
-        : { freelancerId: offer.proposal.sender_id },
-    );
-  }
-
-  let customerId = offer.account.stripe_customer_id;
-  if (!customerId) {
-    const customer = await stripe.customers.create({
-      email: offer.account.email,
-      metadata: { accountId: clientId, role: "CLIENT" },
-    });
-    customerId = customer.id;
-    await db
-      .update(accounts)
-      .set({ stripe_customer_id: customerId, updated_at: new Date() })
-      .where(eq(accounts.auth_id, clientId));
-  }
-
-  const session = await stripe.checkout.sessions.create({
-    mode: "payment",
-    customer: customerId,
-    invoice_creation: { enabled: true },
-    line_items: [
-      {
-        quantity: 1,
-        price_data: {
-          currency: "zar",
-          unit_amount: Math.round(amount * 100),
-          product_data: { name: firstMilestone.title },
-        },
-      },
-    ],
-    metadata: {
-      paymentType: "CONTRACT_MILESTONE",
-      proposalId: offer.proposal.id,
-      jobId: offer.job.id,
-      clientId,
-    },
-    success_url: `${env.clientDashboard}/proposals/${offer.job.id}?payment=success`,
-    cancel_url: `${env.clientDashboard}/proposals/${offer.job.id}?payment=cancelled`,
-  });
-
-  if (!session.url) throw new ApiError(502, "Stripe Checkout could not start.");
-  return session.url;
-};
-
-export const createMilestoneFundingCheckout = async (
+export const startNextMilestone = async (
   clientId: string,
   contractId: string,
   milestoneId: string,
   requirements?: string,
 ) => {
   if (!env.clientDashboard) {
-    throw new ApiError(503, "Contract payments are not configured.");
+    throw new ApiError(503, "The client dashboard is not configured.");
   }
 
   const [milestone] = await db
     .select({
-      contractId: contracts.id,
-      contractTitle: contracts.title,
       contractStatus: contracts.status,
       tradesafeTransactionId: contracts.tradesafe_transaction_id,
       tradesafeAllocationId: contract_milestones.tradesafe_allocation_id,
-      milestoneId: contract_milestones.id,
-      milestoneTitle: contract_milestones.title,
-      milestoneAmount: contract_milestones.amount,
-      milestonePosition: contract_milestones.position,
       milestoneStatus: contract_milestones.status,
       fundedAt: contract_milestones.funded_at,
-      customerId: accounts.stripe_customer_id,
       incompletePrevious: sql<number>`(
         select count(*)::int from contract_milestones previous
         where previous.contract_id = ${contracts.id}
@@ -303,11 +145,7 @@ export const createMilestoneFundingCheckout = async (
       )`,
     })
     .from(contracts)
-    .innerJoin(
-      contract_milestones,
-      eq(contract_milestones.contract_id, contracts.id),
-    )
-    .innerJoin(accounts, eq(accounts.auth_id, contracts.client_id))
+    .innerJoin(contract_milestones, eq(contract_milestones.contract_id, contracts.id))
     .where(
       and(
         eq(contracts.id, contractId),
@@ -325,137 +163,31 @@ export const createMilestoneFundingCheckout = async (
     milestone.incompletePrevious > 0 ||
     milestone.activeMilestones > 0
   ) {
-    throw new ApiError(409, "This milestone cannot be funded yet.");
+    throw new ApiError(409, "This milestone can't be started yet.");
   }
-
-  // TradeSafe contracts escrow every milestone upfront, so activating one needs no payment.
-  if (milestone.tradesafeTransactionId) {
-    if (!milestone.tradesafeAllocationId) {
-      throw new ApiError(
-        409,
-        "This milestone was added after the contract was escrowed and can't be funded yet.",
-      );
-    }
-    await activateFundedMilestone(
-      {
-        contractId: milestone.contractId,
-        milestoneId: milestone.milestoneId,
-        clientId,
-        requirements: requirements ?? null,
-      },
-      { funded_at: new Date() },
+  if (!milestone.tradesafeTransactionId || !milestone.tradesafeAllocationId) {
+    throw new ApiError(
+      409,
+      `This milestone isn't in escrow. Contact ${env.email.support} for help with it.`,
     );
-    return `${env.clientDashboard}/contracts?contractId=${milestone.contractId}&funding=success`;
   }
 
-  if (!env.stripeSecretKey) {
-    throw new ApiError(503, "Contract payments are not configured.");
-  }
-  if (!milestone.customerId) {
-    throw new ApiError(409, "Client payment profile was not found.");
-  }
-
-  const amount = Number(milestone.milestoneAmount);
-  const session = await stripe.checkout.sessions.create({
-    mode: "payment",
-    customer: milestone.customerId,
-    invoice_creation: { enabled: true },
-    line_items: [
-      {
-        quantity: 1,
-        price_data: {
-          currency: "zar",
-          unit_amount: Math.round(amount * 100),
-          product_data: { name: milestone.milestoneTitle },
-        },
-      },
-    ],
-    metadata: {
-      paymentType: "CONTRACT_MILESTONE_FUNDING",
-      contractId: milestone.contractId,
-      milestoneId: milestone.milestoneId,
-      clientId,
-      requirements: requirements ?? "",
-    },
-    success_url: `${env.clientDashboard}/contracts?contractId=${milestone.contractId}&funding=success`,
-    cancel_url: `${env.clientDashboard}/contracts?contractId=${milestone.contractId}&funding=cancelled`,
-  });
-
-  if (!session.url) throw new ApiError(502, "Stripe Checkout could not start.");
-  return session.url;
-};
-
-export const fundContractMilestoneFromPayment = async (
-  session: Stripe.Checkout.Session,
-) => {
-  if (
-    session.payment_status !== "paid" ||
-    session.metadata?.paymentType !== "CONTRACT_MILESTONE_FUNDING"
-  ) {
-    return;
-  }
-  const { contractId, milestoneId, clientId } = session.metadata;
-  if (!contractId || !milestoneId || !clientId) {
-    throw new ApiError(400, "Stripe milestone metadata is missing.");
-  }
-
-  const paymentIntentId =
-    typeof session.payment_intent === "string"
-      ? session.payment_intent
-      : session.payment_intent?.id;
-
-  await activateFundedMilestone(
-    {
-      contractId,
-      milestoneId,
-      clientId,
-      requirements: session.metadata?.requirements || null,
-    },
-    {
-      funded_at: new Date(),
-      stripe_checkout_session_id: session.id,
-      stripe_payment_intent_id: paymentIntentId,
-    },
-    (milestone) => {
-      const customerId =
-        typeof session.customer === "string"
-          ? session.customer
-          : session.customer?.id;
-      if (
-        customerId !== milestone.customerId ||
-        session.amount_total !==
-          Math.round(Number(milestone.milestoneAmount) * 100) ||
-        session.currency !== "zar"
-      ) {
-        throw new ApiError(400, "Stripe milestone payment does not match.");
-      }
-    },
-  );
+  await activateMilestone({ contractId, milestoneId, clientId, requirements: requirements ?? null });
+  return `${env.clientDashboard}/contracts?contractId=${contractId}&funding=success`;
 };
 
 /** Moves a PENDING milestone to ACTIVE and tells the pro they can start work. */
-const activateFundedMilestone = async (
-  {
-    contractId,
-    milestoneId,
-    clientId,
-    requirements,
-  }: {
-    contractId: string;
-    milestoneId: string;
-    clientId: string;
-    requirements: string | null;
-  },
-  fields: {
-    funded_at: Date;
-    stripe_checkout_session_id?: string;
-    stripe_payment_intent_id?: string;
-  },
-  verify?: (milestone: {
-    customerId: string | null;
-    milestoneAmount: string;
-  }) => void,
-) => {
+const activateMilestone = async ({
+  contractId,
+  milestoneId,
+  clientId,
+  requirements,
+}: {
+  contractId: string;
+  milestoneId: string;
+  clientId: string;
+  requirements: string | null;
+}) => {
   const [milestone] = await db
     .select({
       contractId: contracts.id,
@@ -465,7 +197,6 @@ const activateFundedMilestone = async (
       milestoneTitle: contract_milestones.title,
       milestoneAmount: contract_milestones.amount,
       conversationId: conversations.id,
-      customerId: accounts.stripe_customer_id,
     })
     .from(contracts)
     .innerJoin(
@@ -476,7 +207,6 @@ const activateFundedMilestone = async (
       conversations,
       eq(conversations.id, contracts.conversation_id),
     )
-    .innerJoin(accounts, eq(accounts.auth_id, contracts.client_id))
     .where(
       and(
         eq(contracts.id, contractId),
@@ -494,15 +224,13 @@ const activateFundedMilestone = async (
     (milestone.agencyId ? await getAgencyOwnerId(milestone.agencyId) : null);
   if (!recipientId) throw new ApiError(500, "Contract owner could not be resolved.");
 
-  verify?.(milestone);
-
   const now = new Date();
   const funded = await db.transaction(async (transaction) => {
     const [updated] = await transaction
       .update(contract_milestones)
       .set({
         status: "ACTIVE",
-        ...fields,
+        funded_at: now,
         updated_at: now,
       })
       .where(
@@ -520,7 +248,7 @@ const activateFundedMilestone = async (
         conversation_id: milestone.conversationId,
         sender_id: clientId,
         message_type: "SYSTEM_EVENT",
-        body: `Milestone funded: “${milestone.milestoneTitle}”.`,
+        body: `Milestone started: “${milestone.milestoneTitle}”.`,
         event_type: "MILESTONE_FUNDED",
         event_payload: {
           contractId: milestone.contractId,
@@ -562,8 +290,8 @@ const activateFundedMilestone = async (
       ? {
           agencyId: milestone.agencyId,
           type: "MILESTONE_FUNDED",
-          title: "Milestone funded",
-          message: `The client funded “${milestone.milestoneTitle}”. You can start work now.`,
+          title: "Milestone started",
+          message: `The client started “${milestone.milestoneTitle}”. It is in escrow, so you can begin work.`,
           link: `/contracts?contractId=${milestone.contractId}`,
           metadata: {
             contractId: milestone.contractId,
@@ -573,8 +301,8 @@ const activateFundedMilestone = async (
       : {
           recipientId,
           type: "MILESTONE_FUNDED",
-          title: "Milestone funded",
-          message: `The client funded “${milestone.milestoneTitle}”. You can start work now.`,
+          title: "Milestone started",
+          message: `The client started “${milestone.milestoneTitle}”. It is in escrow, so you can begin work.`,
           link: `/contracts?contractId=${milestone.contractId}`,
           metadata: {
             contractId: milestone.contractId,
@@ -1039,146 +767,6 @@ export const finishContractWithReview = async (
   };
 };
 
-export const acceptContract = async (
-  contractId: string,
-  freelancerId: string,
-  agencyId?: string | null,
-) => {
-  const [offer] = await db
-    .select({
-      id: contracts.id,
-      title: contracts.title,
-      status: contracts.status,
-      clientId: contracts.client_id,
-      freelancerId: contracts.freelancer_id,
-      agencyId: contracts.agency_id,
-      identityVerified: accounts.identityVerified,
-      conversationId: conversations.id,
-      milestoneId: contract_milestones.id,
-    })
-    .from(contracts)
-    .innerJoin(accounts, eq(accounts.auth_id, freelancerId))
-    .innerJoin(
-      conversations,
-      eq(conversations.id, contracts.conversation_id),
-    )
-    .innerJoin(
-      contract_milestones,
-      and(
-        eq(contract_milestones.contract_id, contracts.id),
-        eq(contract_milestones.position, 0),
-        isNotNull(contract_milestones.funded_at),
-      ),
-    )
-    .where(
-      and(
-        eq(contracts.id, contractId),
-        agencyId
-          ? eq(contracts.agency_id, agencyId)
-          : eq(contracts.freelancer_id, freelancerId),
-      ),
-    )
-    .limit(1);
-
-  if (!offer) throw new ApiError(404, "Funded contract offer not found.");
-  if (!offer.identityVerified) {
-    throw new ApiError(403, "Identity verification is required.");
-  }
-  if (offer.status !== "PENDING") {
-    throw new ApiError(409, "Contract offer has already been handled.");
-  }
-
-  const now = new Date();
-  await db.transaction(async (transaction) => {
-    const [contract] = await transaction
-      .update(contracts)
-      .set({ status: "ACTIVE", started_at: now, updated_at: now })
-      .where(and(eq(contracts.id, offer.id), eq(contracts.status, "PENDING")))
-      .returning({ id: contracts.id });
-    if (!contract)
-      throw new ApiError(409, "Contract offer was already handled.");
-
-    await transaction
-      .update(contract_milestones)
-      .set({ status: "ACTIVE", updated_at: now })
-      .where(eq(contract_milestones.id, offer.milestoneId));
-
-    if (agencyId) {
-      await transaction
-        .insert(agency_earning)
-        .values({ agency_id: agencyId, ongoing_jobs: 1 })
-        .onConflictDoUpdate({
-          target: agency_earning.agency_id,
-          set: {
-            ongoing_jobs: sql`${agency_earning.ongoing_jobs} + 1`,
-            updated_at: now,
-          },
-        });
-    } else {
-      await transaction
-        .insert(freelancer_earning)
-        .values({ freelancer_id: freelancerId, ongoing_jobs: 1 })
-        .onConflictDoUpdate({
-          target: freelancer_earning.freelancer_id,
-          set: {
-            ongoing_jobs: sql`${freelancer_earning.ongoing_jobs} + 1`,
-            updated_at: now,
-          },
-        });
-    }
-    await transaction
-      .insert(client_spents)
-      .values({ client_id: offer.clientId, ongoing_contracts: 1 })
-      .onConflictDoUpdate({
-        target: client_spents.client_id,
-        set: {
-          ongoing_contracts: sql`${client_spents.ongoing_contracts} + 1`,
-          updated_at: now,
-        },
-      });
-
-    const [message] = await transaction
-      .insert(messages)
-      .values({
-        conversation_id: offer.conversationId,
-        sender_id: freelancerId,
-        message_type: "SYSTEM_EVENT",
-        body: agencyId
-          ? "The agency accepted the contract offer. The contract is now active."
-          : "The freelancer accepted the contract offer. The contract is now active.",
-        event_type: "CONTRACT_ACCEPTED",
-        event_payload: { contractId: offer.id, title: offer.title },
-      })
-      .returning({ id: messages.id, createdAt: messages.created_at });
-    if (!message)
-      throw new ApiError(500, "Contract message could not be sent.");
-
-    await transaction
-      .update(conversations)
-      .set({
-        last_message_id: message.id,
-        last_message_at: message.createdAt,
-        updated_at: now,
-      })
-      .where(eq(conversations.id, offer.conversationId));
-
-    await transaction
-      .update(conversation_participants)
-      .set({
-        unread_count: sql`${conversation_participants.unread_count} + 1`,
-      })
-      .where(
-        and(
-          eq(conversation_participants.conversation_id, offer.conversationId),
-          eq(conversation_participants.account_id, offer.clientId),
-        ),
-      );
-  });
-
-  await startMilestoneAllocation(offer.milestoneId);
-  return { ...offer, freelancerId };
-};
-
 export const submitContractMilestone = async (
   contractId: string,
   milestoneId: string,
@@ -1544,431 +1132,6 @@ export const reviewContractMilestone = async (
   });
 
   return { ...milestone, approved, escrowRelease, freelancerId: freelancerAccountId };
-};
-
-export const addContractMilestone = async (
-  contractId: string,
-  clientId: string,
-  input: { title: string; amount: number; dueDate: string },
-) => {
-  const [contract] = await db
-    .select({
-      id: contracts.id,
-      jobId: contracts.job_id,
-      freelancerId: contracts.freelancer_id,
-      agencyId: contracts.agency_id,
-      status: contracts.status,
-      totalAmount: contracts.total_amount,
-      jobBudget: job_posts.total_budget,
-      jobMilestones: job_posts.milestones,
-      conversationId: conversations.id,
-      incompleteMilestones: sql<number>`(
-        select count(*)::int from contract_milestones incomplete
-        where incomplete.contract_id = ${contracts.id}
-          and incomplete.status <> 'COMPLETED'
-      )`,
-      nextPosition: sql<number>`(
-        select coalesce(max(existing.position), -1)::int + 1
-        from contract_milestones existing
-        where existing.contract_id = ${contracts.id}
-      )`,
-    })
-    .from(contracts)
-    .leftJoin(job_posts, eq(job_posts.id, contracts.job_id))
-    .leftJoin(
-      conversations,
-      eq(conversations.id, contracts.conversation_id),
-    )
-    .where(and(eq(contracts.id, contractId), eq(contracts.client_id, clientId)))
-    .limit(1);
-
-  if (!contract) throw new ApiError(404, "Contract not found.");
-  if (!contract.jobId || !contract.jobMilestones) {
-    throw new ApiError(409, "Booked services have a fixed milestone plan.");
-  }
-  const jobId = contract.jobId;
-  const jobMilestones = contract.jobMilestones;
-  if (contract.status !== "ACTIVE" || contract.incompleteMilestones > 0) {
-    throw new ApiError(
-      409,
-      "New milestones can be added only after all current milestones are completed.",
-    );
-  }
-
-  const freelancerAccountId =
-    contract.freelancerId ??
-    (contract.agencyId ? await getAgencyOwnerId(contract.agencyId) : null);
-  if (!freelancerAccountId) {
-    throw new ApiError(500, "Contract owner could not be resolved.");
-  }
-
-  const now = new Date();
-  const result = await db.transaction(async (transaction) => {
-    const [milestone] = await transaction
-      .insert(contract_milestones)
-      .values({
-        contract_id: contract.id,
-        title: input.title,
-        amount: input.amount.toFixed(2),
-        due_date: input.dueDate,
-        position: contract.nextPosition,
-        status: "PENDING",
-      })
-      .returning({ id: contract_milestones.id });
-    if (!milestone) throw new ApiError(500, "Milestone could not be added.");
-
-    const updatedJobMilestones = [
-      ...jobMilestones,
-      {
-        id: milestone.id,
-        title: input.title,
-        budget: input.amount,
-        dueDate: input.dueDate,
-      },
-    ];
-    await transaction
-      .update(job_posts)
-      .set({
-        milestones: updatedJobMilestones,
-        total_budget: (Number(contract.jobBudget) + input.amount).toFixed(2),
-        updated_at: now,
-      })
-      .where(eq(job_posts.id, jobId));
-    await transaction
-      .update(contracts)
-      .set({
-        total_amount: (Number(contract.totalAmount) + input.amount).toFixed(2),
-        updated_at: now,
-      })
-      .where(eq(contracts.id, contract.id));
-
-    if (!contract.conversationId) {
-      return { milestoneId: milestone.id, conversationId: null };
-    }
-    const [message] = await transaction
-      .insert(messages)
-      .values({
-        conversation_id: contract.conversationId,
-        sender_id: clientId,
-        message_type: "SYSTEM_EVENT",
-        body: `A new milestone was added: “${input.title}”.`,
-        event_type: "MILESTONE_ADDED",
-        event_payload: {
-          contractId: contract.id,
-          milestoneId: milestone.id,
-          milestoneTitle: input.title,
-          amount: input.amount,
-          dueDate: input.dueDate,
-        },
-      })
-      .returning({ id: messages.id, createdAt: messages.created_at });
-    if (!message) throw new ApiError(500, "Milestone event could not be sent.");
-    await transaction
-      .update(conversations)
-      .set({
-        last_message_id: message.id,
-        last_message_at: message.createdAt,
-        updated_at: now,
-      })
-      .where(eq(conversations.id, contract.conversationId));
-    await transaction
-      .update(conversation_participants)
-      .set({ unread_count: sql`${conversation_participants.unread_count} + 1` })
-      .where(
-        and(
-          eq(
-            conversation_participants.conversation_id,
-            contract.conversationId,
-          ),
-          participantMatch(freelancerAccountId, contract.agencyId),
-        ),
-      );
-    return {
-      milestoneId: milestone.id,
-      conversationId: contract.conversationId,
-    };
-  });
-
-  await sendNotification(
-    contract.agencyId
-      ? {
-          agencyId: contract.agencyId,
-          type: "MILESTONE_ADDED",
-          title: "New contract milestone",
-          message: `The client added “${input.title}” to your contract.`,
-          link: `/contracts?contractId=${contract.id}`,
-          metadata: { contractId: contract.id, milestoneId: result.milestoneId },
-        }
-      : {
-          recipientId: freelancerAccountId,
-          type: "MILESTONE_ADDED",
-          title: "New contract milestone",
-          message: `The client added “${input.title}” to your contract.`,
-          link: `/contracts?contractId=${contract.id}`,
-          metadata: { contractId: contract.id, milestoneId: result.milestoneId },
-        },
-  );
-  if (result.conversationId)
-    await emitConversationUpdate(result.conversationId);
-
-  return {
-    id: result.milestoneId,
-    title: input.title,
-    amount: input.amount,
-    dueDate: input.dueDate,
-    status: "PENDING" as const,
-  };
-};
-
-export const createContractFromPayment = async (
-  session: Stripe.Checkout.Session,
-) => {
-  if (
-    session.payment_status !== "paid" ||
-    session.metadata?.paymentType !== "CONTRACT_MILESTONE"
-  ) {
-    return;
-  }
-
-  const proposalId = session.metadata.proposalId;
-  const clientId = session.metadata.clientId;
-  if (!proposalId || !clientId) {
-    throw new ApiError(400, "Stripe contract metadata is missing.");
-  }
-
-  const contractOffer = await loadContractOffer(proposalId, clientId);
-  const { offer, amounts } = contractOffer;
-
-  const stripeCustomerId =
-    typeof session.customer === "string"
-      ? session.customer
-      : session.customer?.id;
-  const firstMilestoneAmount = Math.round(amounts[0]! * 100);
-  if (
-    stripeCustomerId !== offer.stripeCustomerId ||
-    session.amount_total !== firstMilestoneAmount ||
-    session.currency !== "zar"
-  ) {
-    throw new ApiError(400, "Stripe contract payment does not match.");
-  }
-
-  const paymentIntentId =
-    typeof session.payment_intent === "string"
-      ? session.payment_intent
-      : session.payment_intent?.id;
-
-  await insertContractOffer(contractOffer, clientId, {
-    milestone: (position) =>
-      position === 0
-        ? {
-            stripe_checkout_session_id: session.id,
-            stripe_payment_intent_id: paymentIntentId,
-            funded_at: new Date(),
-          }
-        : {},
-  });
-};
-
-/**
- * Creates the contract once TradeSafe confirms the whole contract amount is in escrow.
- * Milestone 0 counts as funded (as with Stripe); later milestones are already escrowed
- * and start when the client activates them, without another payment.
- */
-export const createContractFromTradeSafe = async (escrow: {
-  transactionId: string;
-  proposalId: string;
-  clientId: string;
-  amount: number;
-  escrowFee: number | null;
-  allocationIds: string[];
-}) => {
-  const contractOffer = await loadContractOffer(escrow.proposalId, escrow.clientId);
-  const { amounts } = contractOffer;
-
-  const expected = amounts.reduce(
-    (total: number, amount: number) => total + amount,
-    0,
-  );
-  if (
-    Math.round(expected * 100) !== Math.round(escrow.amount * 100) ||
-    escrow.allocationIds.length !== amounts.length
-  ) {
-    throw new ApiError(400, "TradeSafe escrow does not match the contract offer.");
-  }
-
-  return insertContractOffer(contractOffer, escrow.clientId, {
-    contract: {
-      tradesafe_transaction_id: escrow.transactionId,
-      escrow_fee: escrow.escrowFee?.toFixed(2),
-    },
-    milestone: (position) => ({
-      tradesafe_allocation_id: escrow.allocationIds[position],
-      funded_at: position === 0 ? new Date() : undefined,
-    }),
-  });
-};
-
-const loadContractOffer = async (proposalId: string, clientId: string) => {
-  const [offer] = await db
-    .select({
-      proposal: proposals,
-      job: job_posts,
-      stripeCustomerId: accounts.stripe_customer_id,
-      conversationId: conversations.id,
-    })
-    .from(proposals)
-    .innerJoin(job_posts, eq(proposals.job_id, job_posts.id))
-    .innerJoin(accounts, eq(accounts.auth_id, job_posts.client_id))
-    .innerJoin(conversations, eq(conversations.proposal_id, proposals.id))
-    .where(and(eq(proposals.id, proposalId), eq(job_posts.client_id, clientId)))
-    .limit(1);
-
-  if (!offer) throw new ApiError(404, "Contract offer data not found.");
-  const isAgency = offer.proposal.sender_type === "AGENCY";
-
-  const milestones = offer.job.milestones;
-  const amounts = milestones.map((milestone) => Number(milestone.budget));
-  if (
-    !milestones.length ||
-    amounts.some((amount) => !Number.isFinite(amount) || amount <= 0)
-  ) {
-    throw new ApiError(400, "Contract milestones are invalid.");
-  }
-
-  return { offer, isAgency, milestones, amounts };
-};
-
-type ContractOffer = Awaited<ReturnType<typeof loadContractOffer>>;
-
-const insertContractOffer = async (
-  { offer, isAgency, milestones, amounts }: ContractOffer,
-  clientId: string,
-  payment: {
-    contract?: { tradesafe_transaction_id: string; escrow_fee?: string };
-    milestone: (position: number) => {
-      stripe_checkout_session_id?: string;
-      stripe_payment_intent_id?: string;
-      tradesafe_allocation_id?: string;
-      funded_at?: Date;
-    };
-  },
-) => {
-  const result = await db.transaction(async (transaction) => {
-    const [contract] = await transaction
-      .insert(contracts)
-      .values({
-        ...payment.contract,
-        proposal_id: offer.proposal.id,
-        job_id: offer.job.id,
-        conversation_id: offer.conversationId,
-        client_id: clientId,
-        freelancer_id: isAgency ? null : offer.proposal.sender_id,
-        agency_id: isAgency ? offer.proposal.sender_id : null,
-        title: offer.job.title,
-        total_amount: amounts
-          .reduce((total, amount) => total + amount, 0)
-          .toFixed(2),
-        status: "PENDING",
-      })
-      .onConflictDoNothing({ target: contracts.proposal_id })
-      .returning({ id: contracts.id });
-
-    if (!contract) return;
-
-    await transaction.insert(contract_milestones).values(
-      milestones.map((milestone, position) => ({
-        contract_id: contract.id,
-        title: milestone.title,
-        amount: amounts[position]!.toFixed(2),
-        due_date: milestone.dueDate,
-        position,
-        ...payment.milestone(position),
-      })),
-    );
-
-    await transaction
-      .update(accounts)
-      .set({ paymentMethodVerified: true, updated_at: new Date() })
-      .where(eq(accounts.auth_id, clientId));
-
-    const [message] = await transaction
-      .insert(messages)
-      .values({
-        conversation_id: offer.conversationId,
-        sender_id: clientId,
-        message_type: "SYSTEM_EVENT",
-        body: "Contract offer sent",
-        event_type: "CONTRACT_OFFER",
-        event_payload: {
-          contractId: contract.id,
-          proposalId: offer.proposal.id,
-          title: offer.job.title,
-          firstMilestone: {
-            title: milestones[0]!.title,
-            amount: amounts[0],
-          },
-        },
-      })
-      .returning({ id: messages.id, createdAt: messages.created_at });
-
-    if (!message)
-      throw new ApiError(500, "Contract message could not be sent.");
-
-    await transaction
-      .update(conversations)
-      .set({
-        last_message_id: message.id,
-        last_message_at: message.createdAt,
-        updated_at: new Date(),
-      })
-      .where(eq(conversations.id, offer.conversationId));
-
-    await transaction
-      .update(conversation_participants)
-      .set({
-        unread_count: sql`${conversation_participants.unread_count} + 1`,
-      })
-      .where(
-        and(
-          eq(conversation_participants.conversation_id, offer.conversationId),
-          ne(conversation_participants.participant_type, "CLIENT"),
-        ),
-      );
-
-    return { contractId: contract.id };
-  });
-
-  // Already created (duplicate payment event): nothing more to do.
-  if (!result) return null;
-
-  await sendNotification(
-    isAgency
-      ? {
-          agencyId: offer.proposal.sender_id,
-          type: "CONTRACT_OFFER",
-          title: "New contract offer",
-          message: `A client sent you a contract offer for “${offer.job.title}”.`,
-          link: `/messages?conversationId=${offer.conversationId}`,
-          metadata: {
-            contractId: result.contractId,
-            proposalId: offer.proposal.id,
-          },
-        }
-      : {
-          recipientId: offer.proposal.sender_id,
-          type: "CONTRACT_OFFER",
-          title: "New contract offer",
-          message: `A client sent you a contract offer for “${offer.job.title}”.`,
-          link: `/messages?conversationId=${offer.conversationId}`,
-          metadata: {
-            contractId: result.contractId,
-            proposalId: offer.proposal.id,
-          },
-        },
-  );
-
-  await emitConversationUpdate(offer.conversationId, clientId);
-  return result.contractId;
 };
 
 /** What became of a booking's payment. */

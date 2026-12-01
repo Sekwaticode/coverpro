@@ -23,15 +23,6 @@ const parsePort = (value: string | undefined): number => {
 const nodeEnv = process.env.NODE_ENV || "development";
 const isProduction = nodeEnv === "production";
 
-/** TradeSafe unless Stripe (legacy) is asked for by name. A typo must not pick a provider. */
-const parsePaymentProvider = (value: string | undefined): "tradesafe" | "stripe" => {
-  if (!value) return "tradesafe";
-  if (value !== "tradesafe" && value !== "stripe") {
-    throw new Error('PAYMENT_PROVIDER must be "tradesafe" or "stripe".');
-  }
-  return value;
-};
-
 const parseTradeSafeEnvironment = (value: string | undefined): "sandbox" | "production" => {
   if (!value && !isProduction) return "sandbox";
   if (value !== "sandbox" && value !== "production") {
@@ -118,9 +109,6 @@ export const env = {
     database: parseRedisDatabase(process.env.REDIS_DB),
   },
   imageKitPrivateKey: process.env.IMAGEKIT_PRIVATE_KEY,
-  stripeSecretKey: process.env.STRIPE_SECRET_KEY,
-  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
-  stripeConnectsWebhookSecret: process.env.STRIPE_CONNECTS_WEBHOOK_SECRET,
   dailyApiKey: process.env.DAILY_API_KEY,
   dailyWebhookSecret: process.env.DAILY_WEBHOOK_SECRET,
   // This API's own public address, e.g. https://api.coverpro.co.za (for provider callbacks).
@@ -148,8 +136,6 @@ export const env = {
   clientDashboard: process.env.CLIENT_DASHBOARD,
   agencyDashboard: process.env.AGENCY_DASHBOARD,
   natsUrl: process.env.NATS_URL ?? "nats://localhost:4222",
-  // Which provider funds contracts: "tradesafe" (default; escrow, ZAR) or "stripe" (legacy).
-  paymentProvider: parsePaymentProvider(process.env.PAYMENT_PROVIDER),
   tradesafe: {
     clientId: process.env.TRADESAFE_CLIENT_ID,
     clientSecret: process.env.TRADESAFE_CLIENT_SECRET,

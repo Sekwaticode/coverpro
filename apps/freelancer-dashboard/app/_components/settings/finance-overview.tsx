@@ -2,13 +2,12 @@
 
 import { Icon } from "@iconify/react";
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { useAuth, useUser } from "@clerk/nextjs";
 import type { SettingsSectionId } from "./settings-data";
 
 type FinanceOverviewProps = {
   onOpenSection: (section: SettingsSectionId) => void;
-  onBuyConnects: () => void;
-  onWithdraw: () => void;
   onDownloadStatement: () => void;
 };
 
@@ -20,8 +19,6 @@ const formatCurrency = (value: number) =>
 
 export function FinanceOverview({
   onOpenSection,
-  onBuyConnects,
-  onWithdraw,
   onDownloadStatement,
 }: FinanceOverviewProps) {
   const { user } = useUser();
@@ -47,28 +44,6 @@ export function FinanceOverview({
     },
   });
 
-  const { data: connectsMetadata } = useQuery({
-    queryKey: ["connects"],
-    enabled: Boolean(user),
-    queryFn: async () => {
-      const token = await getToken();
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URI}/connects?role=freelancer`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        },
-      );
-      const result = await response.json();
-      if (!response.ok) {
-        throw new Error(
-          result.message || "Your Connects balance could not be loaded.",
-        );
-      }
-      return result.data;
-    },
-  });
-
   const { data: earnings } = useQuery({
     queryKey: ["freelancer-earnings-overview"],
     enabled: Boolean(user),
@@ -86,8 +61,6 @@ export function FinanceOverview({
         throw new Error(result.message || "Your earnings could not be loaded.");
       }
       return result.data as {
-        available: number;
-        pending: number;
         lifetime: number;
       };
     },
@@ -126,55 +99,23 @@ export function FinanceOverview({
 
   return (
     <div className="grid gap-5">
-      <section className="grid gap-4 md:grid-cols-3">
+      <section className="grid gap-4 md:grid-cols-2">
         <article className="rounded-2xl bg-[#272624] p-5 text-white">
-          <div className="flex items-start justify-between">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#d7a98f]">
-              <Icon icon="solar:wallet-money-linear" width="21" />
-            </span>
-            <span className="text-[11px] text-white/55">Available</span>
-          </div>
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#d7a98f]">
+            <Icon icon="solar:wallet-money-linear" width="21" />
+          </span>
           <p className="mt-6 text-3xl font-semibold tracking-[-0.045em]">
-            {earnings ? formatCurrency(earnings.available) : "..."}
+            {earningsSummary ? formatCurrency(earningsSummary.currentMonthTotal) : "..."}
           </p>
           <p className="mt-1 text-xs text-white/60">
-            {earnings
-              ? `${formatCurrency(earnings.pending)} pending clearance`
-              : "Loading..."}
+            Earned this month, after fees. TradeSafe pays it to your bank account.
           </p>
-          <button
-            type="button"
-            onClick={onWithdraw}
-            className="mt-5 h-10 w-full cursor-pointer rounded-xl bg-white text-xs font-semibold text-[#272624]"
+          <Link
+            href="/payout-details"
+            className="mt-5 flex h-10 w-full items-center justify-center rounded-xl bg-white text-xs font-semibold text-[#272624]"
           >
-            Withdraw earnings
-          </button>
-        </article>
-
-        <article className="rounded-2xl border border-black/8 bg-white p-5">
-          <div className="flex items-start justify-between">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eeeaf5] text-[#6b5d82]">
-              <Icon icon="solar:bolt-linear" width="21" />
-            </span>
-            <button
-              type="button"
-              onClick={() => onOpenSection("connects")}
-              className="cursor-pointer text-[11px] font-semibold text-[#dd5c1b] hover:underline"
-            >
-              View history
-            </button>
-          </div>
-          <p className="mt-6 text-3xl font-semibold tracking-[-0.045em]">
-            {connectsMetadata?.connects ?? "..."}
-          </p>
-          <p className="mt-1 text-xs text-[#807c78]">Connects available</p>
-          <button
-            type="button"
-            onClick={onBuyConnects}
-            className="mt-5 h-10 w-full cursor-pointer rounded-xl border border-black/10 text-xs font-semibold hover:bg-black/3"
-          >
-            Buy Connects
-          </button>
+            Payout details
+          </Link>
         </article>
 
         <article className="rounded-2xl border border-black/8 bg-white p-5">
@@ -240,10 +181,9 @@ export function FinanceOverview({
             </span>
             <Icon icon="solar:alt-arrow-right-linear" width="15" />
           </button>
-          <button
-            type="button"
-            onClick={() => onOpenSection("withdrawal")}
-            className="flex cursor-pointer items-center gap-3 rounded-xl border border-black/7 p-4 text-left hover:bg-[#fbf7f4]"
+          <Link
+            href="/payout-details"
+            className="flex items-center gap-3 rounded-xl border border-black/7 p-4 text-left hover:bg-[#fbf7f4]"
           >
             <Icon
               icon="solar:card-transfer-linear"
@@ -251,13 +191,13 @@ export function FinanceOverview({
               className="shrink-0 text-[#e46222]"
             />
             <span className="min-w-0 flex-1">
-              <strong className="block text-xs">Withdrawal methods</strong>
+              <strong className="block text-xs">Payout details</strong>
               <span className="mt-1 block truncate text-[11px] text-[#8a8682]">
-                Manage payouts on Stripe
+                Where TradeSafe pays you
               </span>
             </span>
             <Icon icon="solar:alt-arrow-right-linear" width="15" />
-          </button>
+          </Link>
           {!!earnings?.lifetime && (
             <button
               type="button"
@@ -270,9 +210,9 @@ export function FinanceOverview({
                 className="shrink-0 text-[#e46222]"
               />
               <span className="min-w-0 flex-1">
-                <strong className="block text-xs">Earnings certificate</strong>
+                <strong className="block text-xs">Earnings statement</strong>
                 <span className="mt-1 block truncate text-[11px] text-[#8a8682]">
-                  Download a signed PDF
+                  Download a PDF
                 </span>
               </span>
               <Icon icon="solar:alt-arrow-right-linear" width="15" />

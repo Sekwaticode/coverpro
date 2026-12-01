@@ -4,9 +4,6 @@ import {
   getFreelancerEarningsCertificate,
   getFreelancerEarningsOverviewHandler,
   getFreelancerEarningsSummary,
-  getFreelancerJobDetails,
-  getFreelancerJobFeed,
-  getFreelancerPayoutManagementLink,
   getLoggedInFreelancerProfile,
   getPublicFreelancer,
   searchPublicFreelancersHandler,
@@ -34,10 +31,4 @@ freelancerRouter.get(
   isAuthenticated,
   getFreelancerEarningsCertificate,
 );
-freelancerRouter.get(
-  "/payouts/connect-link",
-  isAuthenticated,
-  getFreelancerPayoutManagementLink,
-);
-freelancerRouter.get("/jobs", isAuthenticated, getFreelancerJobFeed);
-freelancerRouter.get("/jobs/:id", isAuthenticated, getFreelancerJobDetails);
+

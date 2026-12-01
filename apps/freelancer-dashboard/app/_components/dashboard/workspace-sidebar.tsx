@@ -7,12 +7,9 @@ import { sidebarNavigation } from "./navigation";
 import Image from "next/image";
 import { getToken, useUser } from "@clerk/nextjs";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { emptyJobFilters, JobFilters } from "../jobs/job-filter-popover";
 
 export function WorkspaceSidebar() {
   const { user, isLoaded } = useUser();
-  const [filters, setFilters] = useState<JobFilters>(emptyJobFilters);
 
   const { data: profileMetaData, isLoading: profileMetaDataLoading } = useQuery(
     {

@@ -3,7 +3,7 @@
 import type { ContractCancellationInfo } from "../_components/contracts/pro-cancellation-panel";
 import { useAuth } from "@clerk/nextjs";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AgencyShell } from "../_components/dashboard/agency-shell";
 import { ContractCard } from "../_components/contracts/contract-card";
@@ -137,7 +137,6 @@ const mapContract = (contract: ApiContract): AgencyContract => {
 const tabs = ["All running", "Pending", "Active", "Completed"] as const;
 
 export function ContractsDashboard() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const { getToken } = useAuth();
@@ -181,50 +180,6 @@ export function ContractsDashboard() {
       deepLinkHandledRef.current = true;
     }
   }, [contracts, deepLinkContractId]);
-
-  const acceptContract = async (contract: AgencyContract) => {
-    let profile = queryClient.getQueryData<{ identityVerified?: boolean }>([
-      "profile-metadata",
-    ]);
-
-    if (!profile) {
-      profile = await queryClient.fetchQuery({
-        queryKey: ["profile-metadata"],
-        queryFn: async () => {
-          const token = await getToken();
-          const response = await fetch(
-            `${process.env.NEXT_PUBLIC_SERVER_URI}/freelancer/profile?role=freelancer`,
-            { headers: { Authorization: `Bearer ${token}` } },
-          );
-          const result = await response.json();
-          if (!response.ok) throw new Error(result.message);
-          return result.data;
-        },
-      });
-    }
-
-    if (!profile?.identityVerified) {
-      router.push("/settings?section=verification&active=true");
-      return;
-    }
-
-    const token = await getToken();
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URI}/contracts/${contract.id}/accept?role=freelancer&scope=agency`,
-      {
-        method: "PATCH",
-        headers: { Authorization: `Bearer ${token}` },
-      },
-    );
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.message);
-
-    setSelected(null);
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["agency-contracts"] }),
-      queryClient.invalidateQueries({ queryKey: ["agency-conversations"] }),
-    ]);
-  };
 
   const submitWork = async (
     contract: AgencyContract,
@@ -403,8 +358,6 @@ export function ContractsDashboard() {
               contract={contract}
               onView={(contract) => setSelected(contract)}
               onSubmit={setSubmitTarget}
-              onAccept={(contract) => void acceptContract(contract)}
-              onReject={() => undefined}
               onFinish={setReviewTarget}
             />
           ))}
@@ -430,8 +383,6 @@ export function ContractsDashboard() {
             setSubmitTarget(selected);
             setSelected(null);
           }}
-          onAccept={() => void acceptContract(selected)}
-          onReject={() => undefined}
           onFinish={() => setReviewTarget(selected)}
         />
       )}

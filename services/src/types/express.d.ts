@@ -9,7 +9,6 @@ declare global {
         isOnboarded: boolean;
       };
       admin?: { id: string; email: string; name: string };
-      availableConnects?: number;
     }
   }
 }

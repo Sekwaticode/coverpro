@@ -26,9 +26,9 @@ const accountItems = [
     icon: "solar:users-group-rounded-linear",
   },
   {
-    href: "/finances?section=overview",
-    label: "Finances",
-    description: "Earnings, Connects, and withdrawals",
+    href: "/finances",
+    label: "Earnings",
+    description: "What the company has earned",
     icon: "solar:wallet-money-linear",
   },
   {

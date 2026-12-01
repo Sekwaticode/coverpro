@@ -47,152 +47,6 @@ const Panel = ({
   </section>
 );
 
-const ConnectsHistorySkeleton = () => (
-  <div aria-label="Loading Connects history" role="status">
-    {Array.from({ length: 4 }).map((_, index) => (
-      <div
-        key={index}
-        className={`flex animate-pulse items-center gap-4 px-5 py-4 sm:px-6 ${index ? "border-t border-black/6" : ""}`}
-      >
-        <span className="h-9 w-9 shrink-0 rounded-full bg-[#f4e6de]" />
-        <div className="min-w-0 flex-1">
-          <div className="h-3.5 w-36 rounded-full bg-[#e7e4e1]" />
-          <div className="mt-2 h-3 w-52 max-w-full rounded-full bg-[#f0eeec]" />
-        </div>
-        <span className="h-3.5 w-8 rounded-full bg-[#e7e4e1]" />
-      </div>
-    ))}
-  </div>
-);
-
-export function ConnectsPanel({ onBuy }: { onBuy: () => void }) {
-  const { user } = useUser();
-  const { getToken } = useAuth();
-
-  const { data: connectsMetadata, isLoading: connectsMetadataLoading } =
-    useQuery({
-      queryKey: ["connects"],
-      enabled: Boolean(user),
-      queryFn: async () => {
-        const token = await getToken();
-
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URI}/connects?role=freelancer`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            cache: "no-store",
-          },
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            result.message || "The client profile could not be loaded.",
-          );
-        }
-
-        return result.data;
-      },
-    });
-
-  const { data: connectsHistory, isLoading: connectsHistoryLoading } = useQuery(
-    {
-      queryKey: ["connects-history"],
-      enabled: Boolean(user),
-      queryFn: async () => {
-        const token = await getToken();
-
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URI}/connects/history?role=freelancer`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            cache: "no-store",
-          },
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            result.message || "The client profile could not be loaded.",
-          );
-        }
-
-        return result.data;
-      },
-    },
-  );
-
-  return (
-    <Panel
-      title="Connects"
-      description="Track how you use Connects and purchase more when you need them."
-    >
-      <div className="flex flex-col justify-between gap-4 border-b border-black/7 p-5 sm:flex-row sm:items-center sm:p-6">
-        <div>
-          <p className="text-xs text-[#807c78]">Available balance</p>
-          <p className="mt-1 text-3xl font-semibold">
-            {connectsMetadata?.connects || "..."}{" "}
-            <span className="text-sm font-normal text-[#807c78]">Connects</span>
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onBuy}
-          className="h-11 cursor-pointer rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white"
-        >
-          Buy Connects
-        </button>
-      </div>
-
-      <div>
-        {connectsHistoryLoading || connectsMetadataLoading ? (
-          <ConnectsHistorySkeleton />
-        ) : (
-          <div>
-            {connectsHistory?.map((item: any, index: number) => (
-              <div
-                key={item.id}
-                className={`flex items-center gap-4 px-5 py-4 sm:px-6 ${index ? "border-t border-black/6" : ""}`}
-              >
-                <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${item.amount > 0 ? "bg-[#fae7dc] text-[#d85a1b]" : "bg-[#f1f0e7] text-[#766f47]"}`}
-                >
-                  <Icon
-                    icon={
-                      item.amount > 0
-                        ? "solar:add-circle-linear"
-                        : "solar:plain-2-linear"
-                    }
-                    width="18"
-                  />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{item.type}</p>
-                  <p className="mt-1 truncate text-xs text-[#8a8682]">
-                    {item.description} · {format(item.created_at)}
-                  </p>
-                </div>
-                <strong
-                  className={`text-sm ${item.amount > 0 ? "text-[#d85a1b]" : "text-[#383633]"}`}
-                >
-                  {item.amount > 0 ? "+" : ""}
-                  {item.amount}
-                </strong>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </Panel>
-  );
-}
-
 const EarningsHistorySkeleton = () => (
   <div aria-label="Loading recent earnings" role="status">
     {Array.from({ length: 4 }).map((_, index) => (
@@ -218,15 +72,6 @@ const formatCurrency = (value: number) =>
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
-
-const formatAvailableIn = (availableAt: string) => {
-  const diffDays = Math.ceil(
-    (new Date(availableAt).getTime() - Date.now()) / (24 * 60 * 60 * 1000),
-  );
-  if (diffDays <= 0) return "Available now";
-  if (diffDays === 1) return "Available in 1 day";
-  return `Available in ${diffDays} days`;
-};
 
 function StatTile({
   label,
@@ -262,10 +107,8 @@ function StatTile({
 }
 
 export function EarningsPanel({
-  onWithdraw,
   onDownloadStatement,
 }: {
-  onWithdraw: () => void;
   onDownloadStatement: () => void;
 }) {
   const { user } = useUser();
@@ -294,21 +137,16 @@ export function EarningsPanel({
       }
 
       return result.data as {
-        available: number;
-        pending: number;
         lifetime: number;
         totalFees: number;
-        feeRatePercent: number;
         recentEarnings: Array<{
           id: string;
           title: string;
           client: string;
           grossAmount: number;
-          platformFeeAmount: number;
+          feeAmount: number;
           amount: number;
           date: string;
-          availableAt: string;
-          status: "AVAILABLE" | "PENDING" | "WITHDRAWN";
         }>;
       };
     },
@@ -317,20 +155,12 @@ export function EarningsPanel({
   return (
     <Panel
       title="Earnings"
-      description="Review payments from milestones and track when funds become available."
+      description="What you've earned from approved milestones. TradeSafe pays it to your bank account."
     >
-      <div className="grid gap-3 border-b border-black/7 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
-        <StatTile
-          label="Available"
-          value={earnings ? formatCurrency(earnings.available) : "..."}
-        />
-        <StatTile
-          label="Pending"
-          value={earnings ? formatCurrency(earnings.pending) : "..."}
-          tooltip="For security, every approved milestone payment becomes available to withdraw 5 days after the client approves it."
-        />
+      <div className="grid gap-3 border-b border-black/7 p-5 sm:grid-cols-2 sm:p-6">
         <StatTile
           label="Lifetime earnings"
+          tooltip="After fees. TradeSafe releases each approved milestone within 1 day."
           value={earnings ? formatCurrency(earnings.lifetime) : "..."}
         />
         <StatTile
@@ -350,13 +180,6 @@ export function EarningsPanel({
               >
                 <Icon icon="solar:download-minimalistic-linear" width="15" />{" "}
                 Download earnings statement
-              </button>
-              <button
-                type="button"
-                onClick={onWithdraw}
-                className="cursor-pointer text-xs font-semibold text-[#dd5c1b] hover:underline"
-              >
-                Withdraw funds
               </button>
             </>
           )}
@@ -384,10 +207,10 @@ export function EarningsPanel({
             <div className="text-right">
               <p className="text-[10px] text-[#9f9b96]">
                 {formatCurrency(item.grossAmount)} · −
-                {formatCurrency(item.platformFeeAmount)} fee (
+                {formatCurrency(item.feeAmount)} fee (
                 {item.grossAmount > 0
                   ? Math.round(
-                      (item.platformFeeAmount / item.grossAmount) * 100,
+                      (item.feeAmount / item.grossAmount) * 100,
                     )
                   : 0}
                 %)
@@ -395,26 +218,6 @@ export function EarningsPanel({
               <p className="mt-0.5 text-sm font-semibold">
                 {formatCurrency(item.amount)}
               </p>
-              <p
-                className={`mt-1 text-[10px] ${
-                  item.status === "AVAILABLE"
-                    ? "text-[#d85a1b]"
-                    : item.status === "WITHDRAWN"
-                      ? "text-[#807c78]"
-                      : "text-[#8a7a3a]"
-                }`}
-              >
-                {item.status === "AVAILABLE"
-                  ? "Available"
-                  : item.status === "WITHDRAWN"
-                    ? "Withdrawn"
-                    : "Pending"}
-              </p>
-              {item.status === "PENDING" && (
-                <p className="mt-0.5 text-[10px] text-[#8f8b87]">
-                  {formatAvailableIn(item.availableAt)}
-                </p>
-              )}
             </div>
           </div>
         ))
@@ -423,79 +226,6 @@ export function EarningsPanel({
           No earnings yet.
         </p>
       )}
-    </Panel>
-  );
-}
-
-export function WithdrawalPanel() {
-  const { getToken } = useAuth();
-  const [redirecting, setRedirecting] = useState(false);
-  const [error, setError] = useState("");
-
-  const manageOnStripe = async () => {
-    setRedirecting(true);
-    setError("");
-    try {
-      const token = await getToken();
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URI}/freelancer/payouts/connect-link?role=freelancer`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
-      const result = await response.json();
-      if (!response.ok || !result.data?.url) {
-        throw new Error(
-          result.message || "Stripe could not be opened right now.",
-        );
-      }
-      window.location.assign(result.data.url);
-    } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Stripe could not be opened right now.",
-      );
-      setRedirecting(false);
-    }
-  };
-
-  return (
-    <Panel
-      title="Withdrawal methods"
-      description="Manage where your available earnings are sent through Stripe."
-    >
-      <div className="grid gap-4 p-5 sm:p-6">
-        <article className="flex flex-col justify-between gap-4 rounded-2xl border border-black/8 bg-[#fbf7f4] p-5 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-4">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#dd5c1b]">
-              <Icon icon="solar:card-transfer-linear" width="23" />
-            </span>
-            <div>
-              <h3 className="text-sm font-semibold">Payout account</h3>
-              <p className="mt-1 text-xs text-[#807c78]">
-                Add your bank details, view payouts, and manage how you get paid
-                on Stripe.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => void manageOnStripe()}
-            disabled={redirecting}
-            className="h-10 cursor-pointer rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {redirecting ? "Redirecting..." : "Manage on Stripe"}
-          </button>
-        </article>
-        {error && <p className="text-xs text-red-600">{error}</p>}
-        <p className="rounded-xl bg-[#fbeceb] px-4 py-3 text-xs leading-5 text-[#a4453d]">
-          Payouts are currently only available for pros based in the
-          United States, United Kingdom, Canada, Switzerland, and the European
-          Economic Area (EEA). Support for more countries is coming soon — your
-          earnings stay safely on your account balance until then.
-        </p>
-      </div>
     </Panel>
   );
 }
@@ -577,7 +307,7 @@ export function AgencyPanel() {
           <h3 className="mt-5 text-xl font-semibold">{agency.name} is ready</h3>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#787470]">
             Complete the company profile, invite specialists, and choose which
-            members can submit proposals on behalf of the company.
+            members can work on bookings for the company.
           </p>
           <div className="mx-auto mt-6 grid max-w-md gap-3 text-left sm:grid-cols-2">
             <StatTile label="Team size" value={agency.size} />
@@ -627,8 +357,8 @@ export function AgencyPanel() {
             Win larger projects together.
           </h3>
           <p className="mt-2 max-w-xl text-sm leading-6 text-white/65">
-            A company workspace lets you present a combined team, submit company
-            proposals, coordinate delivery, and manage shared contracts.
+            A company workspace lets you present a combined team, take company
+            bookings, coordinate delivery, and manage shared contracts.
           </p>
           <button
             type="button"
@@ -653,7 +383,7 @@ export function AgencyPanel() {
             ],
             [
               "Manage together",
-              "Centralize proposals, contracts, messages, and payouts.",
+              "Centralize bookings, contracts, messages, and payouts.",
               "solar:widget-5-linear",
             ],
           ].map(([title, detail, icon]) => (

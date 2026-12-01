@@ -1,33 +1,8 @@
 import type { ContractDispute } from "../contracts/dispute-panel";
-export type JobStatus = "Open" | "Draft" | "Closed";
-
-export type ClientJob = {
-  id: number;
-  title: string;
-  status: JobStatus;
-  posted: string;
-  budget: number;
-  level: "Entry level" | "Intermediate" | "Expert";
-  duration: string;
-  description: string;
-  skills: string[];
-  proposals: number;
-  shortlisted: number;
-  hires: number;
-  visibility: "Marketplace";
-  screeningQuestions: string[];
-  milestones: { id: number; title: string; amount: number; due: string }[];
-};
-
-export type ClientProposal = {
+export type ProProfile = {
   id: number | string;
-  contractId?: string | null;
-  backendStatus?: "SUBMITTED" | "VIEWED" | "INTERVIEWED" | "HIRED";
-  conversationId?: string | null;
   freelancerId?: string;
-  senderId?: string;
   memberCount?: number;
-  jobId: number | string;
   bidder: string;
   avatarUrl?: string | null;
   initials: string;
@@ -41,11 +16,8 @@ export type ClientProposal = {
   completedProjects: number;
   bid: number;
   duration: string;
-  submitted: string;
   coverLetter: string;
   skills: string[];
-  milestonePlan: { title: string; amount: number; duration: string }[];
-  screeningAnswers?: { question: string; answer: string }[];
   portfolios?: Array<{
     title: string;
     category: string;
@@ -68,13 +40,6 @@ export type ClientProposal = {
     clientHasReviewed: boolean;
     freelancerHasReviewed: boolean;
   }>;
-  status:
-    | "New"
-    | "Shortlisted"
-    | "Interview"
-    | "Offer sent"
-    | "Rejected"
-    | "Hired";
 };
 
 export type ClientContract = {
@@ -94,8 +59,6 @@ export type ClientContract = {
   reviewedByCurrentUser?: boolean;
   /** Paid through TradeSafe escrow (refunds are automatic when cancelled). */
   escrowEnabled?: boolean;
-  /** Booked service: fixed milestone plan, no "Add milestone". */
-  isBooking?: boolean;
   /** Not yet released to the pro (what a cancellation refunds). */
   refundable: number;
   cancellation?: { reason: string | null; by: string | null; at: string | null } | null;
@@ -110,23 +73,6 @@ export type ClientContract = {
     submissionComment?: string;
     clientRequirements?: string;
   }[];
-};
-
-export type CompletedClientContract = {
-  id: number;
-  title: string;
-  talent: string;
-  accountType: "Freelancer" | "Agency";
-  completed: string;
-  budget: number;
-  clientReview?: {
-    rating: number;
-    text: string;
-  };
-  talentReview?: {
-    rating: number;
-    text: string;
-  };
 };
 
 export type ClientConversation = {
@@ -160,18 +106,6 @@ export type ClientMessage =
         type: string;
         url?: string;
       };
-    }
-  | {
-      id: number | string;
-      kind: "proposal";
-      sender: "talent";
-      title: string;
-      bid: number;
-      duration: string;
-      summary: string;
-      skills: string[];
-      href: string;
-      time: string;
     }
   | {
       id: number | string;

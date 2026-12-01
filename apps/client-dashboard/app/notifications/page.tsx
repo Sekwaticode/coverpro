@@ -6,7 +6,7 @@ import { Suspense } from "react";
 export const metadata: Metadata = {
   title: "Notifications | CoverPro",
   description:
-    "Review client updates about proposals, contracts, messages, and payments.",
+    "Review client updates about bookings, contracts, messages, and payments.",
 };
 
 export default function ClientNotificationsPage() {

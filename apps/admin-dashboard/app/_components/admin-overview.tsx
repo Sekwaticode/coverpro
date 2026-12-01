@@ -11,9 +11,6 @@ export interface AdminDashboardData extends DashboardData {
     clients: number;
     agencies: number;
     activeServices: number;
-    jobPosts: number;
-    proposals: number;
-    connectsRevenue: number;
     disputes: number;
   };
 }
@@ -33,9 +30,6 @@ export function AdminOverview({
     { label: "Companies", value: count(platform.agencies) },
     { label: "Active services", value: count(platform.activeServices) },
     { label: "Open disputes", value: count(platform.disputes), alert: platform.disputes > 0 },
-    { label: "Job posts", value: count(platform.jobPosts) },
-    { label: "Proposals", value: count(platform.proposals) },
-    { label: "Connects revenue", value: `R${count(platform.connectsRevenue)}` },
   ];
 
   return (

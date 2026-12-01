@@ -6,12 +6,11 @@ import { ClientSettings } from "./settings-client";
 export const metadata: Metadata = {
   title: "Settings | CoverPro",
   description:
-    "Manage client finances, company access, security, and marketplace preferences.",
+    "Manage your hiring profile, notifications and security.",
 };
 
 const sections = [
   "overview",
-  "finances",
   "company",
   "notifications",
   "account",

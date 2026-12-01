@@ -9,6 +9,6 @@ export const siteNavigation: NavigationSection[] = [
   { title: "Home", href: "/" },
   { title: "Browse services", href: "/talents" },
   { title: "How escrow works", href: "/#how-it-works" },
-  { title: "For pros", href: "/works" },
+  { title: "For pros", href: "/signup?role=freelancer" },
   { title: "Companies", href: "/agencies" },
 ];

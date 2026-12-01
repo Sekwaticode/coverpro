@@ -170,12 +170,9 @@ export function OverviewPanel({
         ))}
       </div>
       <div className="border-t border-black/7 px-5 py-4 text-xs text-[#787470] sm:px-6">
-        Financial settings and Connects are managed from the{" "}
-        <a
-          href="/finances?section=overview"
-          className="font-semibold text-[#dd5c1b] hover:underline"
-        >
-          Finances page
+        Bank details are under{" "}
+        <a href="/payout-details" className="font-semibold text-[#dd5c1b] hover:underline">
+          Payouts
         </a>
         .
       </div>
@@ -872,11 +869,11 @@ export function NotificationsPanel() {
     >
       <div className="grid gap-3 p-5 sm:p-6">
         {[
-          "Proposal and interview activity",
+          "Booking requests",
           "Contract and milestone updates",
           "Messages from clients",
           "Company invitation responses",
-          "Payments and withdrawals",
+          "Payments and refunds",
         ].map((label) => (
           <div
             key={label}

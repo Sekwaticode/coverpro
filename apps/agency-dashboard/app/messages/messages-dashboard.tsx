@@ -92,9 +92,6 @@ export function MessagesDashboard({
   const { getToken, userId } = useAuth();
   const [search, setSearch] = useState("");
   const [sending, setSending] = useState(false);
-  const [acceptingContractId, setAcceptingContractId] = useState<
-    string | null
-  >(null);
   const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
   const [typingUser, setTypingUser] = useState<{
     conversationId: string;
@@ -258,11 +255,11 @@ export function MessagesDashboard({
           contextHref:
             conversation.contractStatus === "ACTIVE" && conversation.contractId
               ? `/contracts?contractId=${conversation.contractId}`
-              : "/proposals",
+              : "/bookings",
           contextLabel:
             conversation.contractStatus === "ACTIVE"
               ? "View contract details"
-              : "View proposal",
+              : "View bookings",
           online: person
             ? onlineUsers.has(person.agencyId ?? person.accountId ?? "")
             : false,
@@ -700,58 +697,6 @@ export function MessagesDashboard({
     }
   };
 
-  const acceptContractOffer = async (contractId: string) => {
-    if (acceptingContractId) return;
-    setAcceptingContractId(contractId);
-    try {
-      let profile = queryClient.getQueryData<{ identityVerified?: boolean }>([
-        "profile-metadata",
-      ]);
-
-      if (!profile) {
-        profile = await queryClient.fetchQuery({
-          queryKey: ["profile-metadata"],
-          queryFn: async () => {
-            const token = await getToken();
-            const response = await fetch(
-              `${process.env.NEXT_PUBLIC_SERVER_URI}/freelancer/profile?role=freelancer`,
-              { headers: { Authorization: `Bearer ${token}` } },
-            );
-            const result = await response.json();
-            if (!response.ok) throw new Error(result.message);
-            return result.data;
-          },
-        });
-      }
-
-      if (!profile?.identityVerified) {
-        router.push("/settings?section=verification&active=true");
-        return;
-      }
-
-      const token = await getToken();
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URI}/contracts/${contractId}/accept?role=freelancer&scope=agency`,
-        {
-          method: "PATCH",
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message);
-
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["agency-contracts"] }),
-        queryClient.invalidateQueries({ queryKey: ["agency-conversations"] }),
-        queryClient.invalidateQueries({
-          queryKey: ["agency-conversation-messages", conversationId],
-        }),
-      ]);
-    } finally {
-      setAcceptingContractId(null);
-    }
-  };
-
   const filtered = useMemo(
     () =>
       conversations.filter((item) =>
@@ -805,10 +750,6 @@ export function MessagesDashboard({
               onBack={() => router.push("/messages")}
               onSend={(text) => void sendMessage(text)}
               onSendFile={(file) => void sendMessage("", file)}
-              onAcceptOffer={(contractId) =>
-                void acceptContractOffer(contractId)
-              }
-              acceptingContractId={acceptingContractId}
               onCreateMeeting={() => void createMeeting()}
               creatingMeeting={creatingMeeting}
               meetingError={meetingError}

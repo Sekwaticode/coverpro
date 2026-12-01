@@ -4,7 +4,7 @@ import { MessagesDashboard } from "./messages-dashboard";
 export const metadata: Metadata = {
   title: "Company Messages | CoverPro",
   description:
-    "Manage company conversations with clients about proposals and contracts.",
+    "Manage company conversations with clients about bookings and contracts.",
 };
 
 export default async function AgencyMessagesPage({

@@ -172,50 +172,6 @@ export function ContractsDashboard() {
     if (match) setSelected(match);
   }, [contracts, searchParams]);
 
-  const acceptContract = async (contract: Contract) => {
-    let profile = queryClient.getQueryData<{ identityVerified?: boolean }>([
-      "profile-metadata",
-    ]);
-
-    if (!profile) {
-      profile = await queryClient.fetchQuery({
-        queryKey: ["profile-metadata"],
-        queryFn: async () => {
-          const token = await getToken();
-          const response = await fetch(
-            `${process.env.NEXT_PUBLIC_SERVER_URI}/freelancer/profile?role=freelancer`,
-            { headers: { Authorization: `Bearer ${token}` } },
-          );
-          const result = await response.json();
-          if (!response.ok) throw new Error(result.message);
-          return result.data;
-        },
-      });
-    }
-
-    if (!profile?.identityVerified) {
-      router.push("/settings?section=verification&active=true");
-      return;
-    }
-
-    const token = await getToken();
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URI}/contracts/${contract.id}/accept?role=freelancer`,
-      {
-        method: "PATCH",
-        headers: { Authorization: `Bearer ${token}` },
-      },
-    );
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.message);
-
-    setSelected(null);
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["freelancer-contracts"] }),
-      queryClient.invalidateQueries({ queryKey: ["freelancer-conversations"] }),
-    ]);
-  };
-
   const submitWork = async (
     contract: Contract,
     input: { submissionMessage: string; submissionDeliveryLink?: string },
@@ -406,8 +362,6 @@ export function ContractsDashboard() {
                     router.push(`/contracts?contractId=${contract.id}`);
                   }}
                   onSubmit={setSubmitTarget}
-                  onAccept={(contract) => void acceptContract(contract)}
-                  onReject={() => undefined}
                   onFinish={setReviewTarget}
                 />
               ))}
@@ -443,8 +397,6 @@ export function ContractsDashboard() {
             setSubmitTarget(selected);
             setSelected(null);
           }}
-          onAccept={() => void acceptContract(selected)}
-          onReject={() => undefined}
           onFinish={() => setReviewTarget(selected)}
         />
       )}

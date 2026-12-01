@@ -30,14 +30,14 @@ export function EarningsStatementModal({
       if (!response.ok) {
         const result = await response.json().catch(() => null);
         throw new Error(
-          result?.message || "The earnings certificate could not be generated.",
+          result?.message || "The earnings statement could not be generated.",
         );
       }
 
       const disposition = response.headers.get("Content-Disposition") ?? "";
       const fileName =
         /filename="([^"]+)"/.exec(disposition)?.[1] ??
-        "CoverPro-Earnings-Certificate.pdf";
+        "CoverPro-Earnings-Statement.pdf";
 
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
@@ -53,7 +53,7 @@ export function EarningsStatementModal({
       setError(
         error instanceof Error
           ? error.message
-          : "The earnings certificate could not be generated.",
+          : "The earnings statement could not be generated.",
       );
     } finally {
       setDownloading(false);
@@ -71,10 +71,10 @@ export function EarningsStatementModal({
         <div className="flex items-start justify-between">
           <div>
             <p className="text-xs font-semibold tracking-wide text-[#e66d31] uppercase">
-              Verified document
+              Your records
             </p>
             <h2 id="statement-title" className="mt-2 text-xl font-semibold">
-              Earnings certificate
+              Earnings statement
             </h2>
           </div>
           <button
@@ -88,9 +88,8 @@ export function EarningsStatementModal({
         </div>
 
         <p className="mt-4 text-sm leading-6 text-[#787470]">
-          Download a signed PDF certificate confirming your marketplace
-          earnings and professional trade activity on CoverPro —
-          useful for visa, loan, or income verification purposes.
+          Download a PDF summary of what you&apos;ve earned on CoverPro, for your
+          own records. It isn&apos;t signed or certified.
         </p>
 
         <div className="mt-5 rounded-2xl border border-black/8 bg-[#faf4f0] p-5">
@@ -102,16 +101,11 @@ export function EarningsStatementModal({
               <p className="text-sm font-semibold">
                 Statement of Earnings (PDF)
               </p>
-              <p className="mt-0.5 text-[11px] text-[#807c78]">
-                Signed by CoverPro (Pty) Ltd
-              </p>
             </div>
           </div>
           <p className="mt-4 border-t border-black/7 pt-4 text-xs leading-5 text-[#807c78]">
-            The certificate includes your name, title, location, when you
-            joined CoverPro, and payments received this month,
-            quarter, half-year, and year — generated fresh from your account
-            records.
+            It shows your name, title, location, when you joined, and your
+            earnings after fees for the last 30, 90, 180 and 365 days.
           </p>
         </div>
 
@@ -133,7 +127,7 @@ export function EarningsStatementModal({
             className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Icon icon="solar:download-minimalistic-linear" width="18" />
-            {downloading ? "Generating..." : "Download certificate"}
+            {downloading ? "Generating..." : "Download statement"}
           </button>
         </div>
       </div>

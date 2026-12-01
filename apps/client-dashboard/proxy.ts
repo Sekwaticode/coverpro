@@ -11,43 +11,44 @@ interface MeResponse {
   };
 }
 
-const redirectToLandingPage = (request: NextRequest) =>
+/** Sends people who can't use this dashboard somewhere that explains why. */
+const redirectToLanding = (path: string) =>
   NextResponse.redirect(
     new URL(
+      path,
       process.env.NEXT_PUBLIC_LANDING_PAGE ?? "http://localhost:3000",
-      request.url,
     ),
   );
+
+const reasonFor = (status: number) =>
+  status === 401 ? "/login" : `/error?reason=${status === 403 ? "account_suspended" : "service_unavailable"}`;
 
 export default clerkMiddleware(async (auth, request) => {
   if (request.nextUrl.pathname === "/api/me") {
     return NextResponse.next();
   }
 
-  const { userId } = await auth();
+  const { userId, getToken } = await auth();
   if (!userId) {
-    console.error(`No Clerk userId for ${request.nextUrl.pathname}.`);
-    return redirectToLandingPage(request);
+    return redirectToLanding("/login");
   }
 
   try {
-    const headers = new Headers();
-    const cookie = request.headers.get("cookie");
-    const authorization = request.headers.get("authorization");
+    const token = await getToken();
+    if (!token) return redirectToLanding("/login");
 
-    if (cookie) headers.set("cookie", cookie);
-    if (authorization) headers.set("authorization", authorization);
-    const meResponse = await fetch(new URL("/api/me", request.url), {
-      headers,
-      cache: "no-store",
-    });
+    // Straight to the API: behind an HTTPS proxy or tunnel, request.url isn't reachable from here.
+    const meResponse = await fetch(
+      `${process.env.NEXT_PUBLIC_SERVER_URI}/auth/status?role=client`,
+      { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" },
+    );
 
     if (!meResponse.ok) {
       console.error(
-        `/api/me returned ${meResponse.status} for userId ${userId}.`,
+        `The account check returned ${meResponse.status} for userId ${userId}.`,
         await meResponse.text().catch(() => "<unreadable>"),
       );
-      return redirectToLandingPage(request);
+      return redirectToLanding(reasonFor(meResponse.status));
     }
 
     const account = (await meResponse.json()) as MeResponse;
@@ -57,10 +58,10 @@ export default clerkMiddleware(async (auth, request) => {
       account.data.role !== "client"
     ) {
       console.error(
-        `/api/me rejected userId ${userId}.`,
+        `The account check rejected userId ${userId}.`,
         JSON.stringify(account),
       );
-      return redirectToLandingPage(request);
+      return redirectToLanding("/error?reason=wrong_dashboard");
     }
 
     const isEditingProfile = request.nextUrl.pathname === "/profile/edit";
@@ -76,7 +77,7 @@ export default clerkMiddleware(async (auth, request) => {
     return NextResponse.next();
   } catch (error) {
     console.error("Client account status check failed.", error);
-    return redirectToLandingPage(request);
+    return redirectToLanding("/error?reason=service_unavailable");
   }
 });
 

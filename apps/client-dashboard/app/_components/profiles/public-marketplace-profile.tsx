@@ -2,7 +2,7 @@ import { Icon } from "@iconify/react";
 import Link from "next/link";
 import { ReportButton } from "../report-button";
 import { ProfileServices } from "../services/profile-services";
-import type { ClientProposal } from "../data/client-data";
+import type { ProProfile } from "../data/client-data";
 import { OngoingProjects } from "./ongoing-projects";
 import { WorkHistoryPagination } from "./work-history-pagination";
 import Image from "next/image";
@@ -10,7 +10,7 @@ import Image from "next/image";
 export function PublicMarketplaceProfile({
   profile,
 }: {
-  profile: ClientProposal;
+  profile: ProProfile;
 }) {
   const portfolio = (profile.portfolios ?? []).map((project) => ({
     title: project.title,

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { SubmitEvent, useEffect, useState } from "react";
 import { provinces, SOUTH_AFRICA_CODE } from "./provinces";
 import styles from "./signup.module.css";
-import { useAuth, useSignUp, useUser } from "@clerk/nextjs";
+import { useAuth, useSignUp, useClerk, useUser } from "@clerk/nextjs";
+import { finishSignIn } from "@/lib/finish-sign-in";
 
 interface SignupFormProps {
   role: "client" | "freelancer";
@@ -20,23 +21,10 @@ export function SignupForm({ role }: SignupFormProps) {
   const [pendingEmail, setPendingEmail] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
   const { user } = useUser();
+  const { buildUrlWithAuth } = useClerk();
 
   const isClient = role === "client";
   const isLoading = fetchStatus === "fetching";
-
-  function goToBackendSync(sessionRole: unknown, token: string | null) {
-    if (typeof sessionRole !== "string") {
-      window.location.assign("/error?reason=account_not_registered");
-      return;
-    }
-    if (!token) {
-      window.location.assign("/error?reason=invalid_or_expired_token");
-      return;
-    }
-    window.location.assign(
-      `/api/sign-up?token=${encodeURIComponent(token)}&role=${encodeURIComponent(sessionRole)}`,
-    );
-  }
 
   useEffect(() => {
     if (!user) return;
@@ -54,9 +42,9 @@ export function SignupForm({ role }: SignupFormProps) {
           return;
         }
       }
-      goToBackendSync(sessionRole, await getToken());
+      await finishSignIn({ role: sessionRole, getToken, buildUrlWithAuth, automatic: true });
     })();
-  }, [getToken, user, role]);
+  }, [buildUrlWithAuth, getToken, user, role]);
 
   function getErrorMessage(error: unknown) {
     if (error instanceof Error) {
@@ -76,18 +64,8 @@ export function SignupForm({ role }: SignupFormProps) {
     }
 
     const { error } = await signUp.finalize({
-      navigate: async ({ session, decorateUrl }) => {
-        const token = await session.getToken();
-
-        if (!token) {
-          throw new Error("Clerk did not return a session token.");
-        }
-
-        window.location.assign(
-          decorateUrl(
-            `/api/sign-up?token=${encodeURIComponent(token)}&role=${encodeURIComponent(role)}`,
-          ),
-        );
+      navigate: async ({ session }) => {
+        await finishSignIn({ role, getToken: () => session.getToken(), buildUrlWithAuth });
       },
     });
 
@@ -265,7 +243,7 @@ export function SignupForm({ role }: SignupFormProps) {
           </p>
         </div>
 
-        <form onSubmit={handleVerification} className="mt-8 space-y-5">
+        <form method="post" onSubmit={handleVerification} className="mt-8 space-y-5">
           <label className="grid gap-2 text-sm font-semibold text-[#33312f]">
             Verification code
             <input
@@ -344,7 +322,7 @@ export function SignupForm({ role }: SignupFormProps) {
         </p>
       </div>
 
-      <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+      <form method="post" className="mt-8 space-y-5" onSubmit={handleSubmit}>
         <div className="grid gap-3 sm:grid-cols-2">
           <button
             type="button"

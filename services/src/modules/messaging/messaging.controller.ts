@@ -3,13 +3,11 @@ import { asyncHandler } from "../../utils/async-handler.js";
 import { ApiResponse } from "../../types/common.types.js";
 import {
   ConversationScope,
-  createConversation,
   getConversations,
   getMessages,
   markConversationRead,
   sendMessage,
 } from "./messaging.service.js";
-import { requireClient } from "../proposals/proposals.controller.js";
 import { requireText } from "../../config/constants.js";
 import { ApiError } from "../../utils/api-error.js";
 
@@ -51,26 +49,6 @@ export const listConversations: RequestHandler = asyncHandler(
     response.json({
       success: true,
       message: "Conversations retrieved.",
-      data,
-    } satisfies ApiResponse<typeof data>);
-  },
-);
-
-export const openConversation: RequestHandler = asyncHandler(
-  async (request, response) => {
-    const auth = requireClient(request);
-    const data = await createConversation(auth.userId, {
-      recipientId:
-        typeof request.body?.recipientId === "string"
-          ? request.body.recipientId.trim()
-          : undefined,
-      jobId: optionalId(request.body?.jobId, "Job post"),
-      proposalId: optionalId(request.body?.proposalId, "Proposal"),
-    });
-
-    response.status(201).json({
-      success: true,
-      message: "Conversation ready.",
       data,
     } satisfies ApiResponse<typeof data>);
   },
