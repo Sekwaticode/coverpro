@@ -3,6 +3,7 @@
 import { Icon } from "@iconify/react";
 import { useAuth, useUser } from "@clerk/nextjs";
 import {
+  ArrowLeft,
   Download,
   ExternalLink,
   FileText,
@@ -881,8 +882,12 @@ export function MessagesDashboard({
         </p>
       </div>
 
-      <div className="mt-7 grid h-[calc(100svh-13rem)] min-h-120 max-h-180 overflow-hidden rounded-lg border border-border bg-card lg:grid-cols-[340px_minmax(0,1fr)]">
-        <section className="flex min-h-0 flex-col border-b border-border lg:border-r lg:border-b-0">
+      {/* One column on phones, so a long word or file name can't widen it past the screen. */}
+      <div className="mt-7 grid h-[calc(100svh-13rem)] min-h-120 max-h-180 overflow-hidden rounded-lg border border-border bg-card grid-cols-[minmax(0,1fr)] lg:grid-cols-[340px_minmax(0,1fr)]">
+        {/* Phones show the list or the open thread, not both. */}
+        <section
+          className={`${conversationId ? "hidden lg:flex" : "flex"} min-h-0 flex-col lg:border-r`}
+        >
           <header className="shrink-0 border-b border-border px-4 py-3">
             <h2 className="font-semibold text-base">Project threads</h2>
             <p className="text-muted-foreground text-xs">
@@ -928,7 +933,7 @@ export function MessagesDashboard({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className="truncate font-semibold text-sm">
+                    <span className="min-w-0 truncate font-semibold text-sm">
                       {conversation.person}
                     </span>
                     <span className="shrink-0 text-muted-foreground text-xs">
@@ -939,7 +944,7 @@ export function MessagesDashboard({
                     {conversation.accountType} · {conversation.context}
                   </span>
                   <span className="flex items-center justify-between gap-2">
-                    <span className="truncate text-sm">
+                    <span className="min-w-0 truncate text-sm">
                       {conversation.lastMessage}
                     </span>
                     {conversation.unread > 0 && (
@@ -961,7 +966,19 @@ export function MessagesDashboard({
 
         {selected ? (
           <MessageConversation
-            className="rounded-none border-0"
+            className="min-w-0 rounded-none border-0"
+            leading={
+              <Button
+                aria-label="Back to project threads"
+                className="size-9 lg:hidden"
+                onClick={() => router.push("/messages")}
+                size="icon"
+                type="button"
+                variant="ghost"
+              >
+                <ArrowLeft aria-hidden="true" className="size-4" />
+              </Button>
+            }
             participant={{
               name: selected.person,
               avatarUrl: selected.avatarUrl,
@@ -1102,7 +1119,9 @@ export function MessagesDashboard({
             <div ref={messagesEndRef} />
           </MessageConversation>
         ) : (
-          <section className="flex min-h-0 items-center justify-center p-8 text-center">
+          <section
+            className={`${conversationId ? "flex" : "hidden lg:flex"} min-h-0 items-center justify-center p-8 text-center`}
+          >
             <div>
               <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-lg bg-muted text-foreground">
                 <Icon icon="solar:chat-round-dots-linear" width="30" />

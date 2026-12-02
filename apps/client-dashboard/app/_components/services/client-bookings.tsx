@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
 import { useState } from "react";
+import { PaymentReturnBanner, rememberCheckout } from "./payment-return";
 import { rand } from "./profile-services";
 
 type BookingStatus = "REQUESTED" | "ACCEPTED" | "DECLINED" | "CANCELLED" | "PAID";
@@ -71,6 +72,7 @@ export function ClientBookings() {
       );
       const result = await response.json();
       if (!response.ok) throw new Error(result.message);
+      rememberCheckout(booking.id);
       window.location.assign(result.data.url);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Checkout could not start.");
@@ -100,6 +102,7 @@ export function ClientBookings() {
 
   return (
     <div>
+      <PaymentReturnBanner />
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-xs font-semibold tracking-[.14em] text-[#e66d31] uppercase">Hiring</p>

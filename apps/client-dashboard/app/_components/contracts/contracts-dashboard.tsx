@@ -6,6 +6,7 @@ import { EscrowCard } from "@/components/ui/escrow-card";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { PaymentReturnBanner } from "../services/payment-return";
 import { useEffect, useState } from "react";
 import { type ClientContract } from "../data/client-data";
 import { CancellationPanel } from "./cancellation-panel";
@@ -257,6 +258,7 @@ export function ContractsDashboard() {
   };
   return (
     <>
+      <PaymentReturnBanner />
       <div>
         <p className="text-xs font-semibold tracking-[.14em] text-[#e66d31] uppercase">
           Delivery

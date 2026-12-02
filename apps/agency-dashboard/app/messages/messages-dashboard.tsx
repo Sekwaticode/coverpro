@@ -730,7 +730,7 @@ export function MessagesDashboard({
         </p>
       </div>
 
-      <div className="grid h-[calc(100svh-7.5rem)] min-h-160 items-stretch gap-4 lg:h-[calc(100svh-15.5rem)] lg:grid-cols-[330px_minmax(0,1fr)]">
+      <div className="grid h-[calc(100svh-7.5rem)] min-h-160 grid-cols-[minmax(0,1fr)] items-stretch gap-4 lg:h-[calc(100svh-15.5rem)] lg:grid-cols-[330px_minmax(0,1fr)]">
         <div className={`min-h-0 ${selected ? "hidden lg:block" : "block"}`}>
           <InboxList
             conversations={filtered}

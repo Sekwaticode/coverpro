@@ -89,7 +89,7 @@ export function InboxList({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
-                      <span className="truncate font-semibold text-sm">
+                      <span className="min-w-0 truncate font-semibold text-sm">
                         {conversation.client}
                       </span>
                       <span className="shrink-0 text-muted-foreground text-xs">
@@ -101,7 +101,7 @@ export function InboxList({
                     </span>
                     <span className="flex items-center justify-between gap-2">
                       <span
-                        className={`truncate text-sm ${
+                        className={`min-w-0 truncate text-sm ${
                           conversation.unread ? "font-semibold" : ""
                         }`}
                       >
