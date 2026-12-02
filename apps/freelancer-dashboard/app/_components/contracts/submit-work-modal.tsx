@@ -50,7 +50,7 @@ export function SubmitWorkModal({ contract, onClose, onSubmit }: SubmitWorkModal
   if (submitted) {
     return (
       <div role="dialog" aria-modal="true" className="fixed inset-0 z-60 grid place-items-center bg-[#201a17]/45 p-5 backdrop-blur-[2px]">
-        <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-2xl">
+        <div className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-8 text-center shadow-2xl">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fbe6da] text-[#d85a1b]">
             <Icon icon="solar:check-circle-bold" width="30" />
           </span>
@@ -64,7 +64,7 @@ export function SubmitWorkModal({ contract, onClose, onSubmit }: SubmitWorkModal
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="submit-work-title" className="fixed inset-0 z-60 grid place-items-center bg-[#201a17]/45 p-5 backdrop-blur-[2px]">
-      <form onSubmit={submitWork} className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl sm:p-7">
+      <form onSubmit={submitWork} className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl sm:p-7">
         <div className="flex items-start justify-between">
           <div>
             <p className="text-xs font-semibold tracking-wide text-[#e66d31] uppercase">Milestone submission</p>

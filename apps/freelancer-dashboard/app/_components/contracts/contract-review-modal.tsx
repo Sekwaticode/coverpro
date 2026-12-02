@@ -24,7 +24,7 @@ export function ContractReviewModal({
   return (
     <div className="fixed inset-0 z-70 grid place-items-center bg-[#201a17]/50 p-5 backdrop-blur-sm">
       <form
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+        className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl"
         onSubmit={(event) => {
           event.preventDefault();
           setSaving(true);

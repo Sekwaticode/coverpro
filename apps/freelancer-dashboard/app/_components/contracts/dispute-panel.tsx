@@ -127,7 +127,7 @@ export function DisputePanel({
             role="dialog"
             aria-modal="true"
             aria-labelledby="dispute-title"
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+            className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl"
           >
             <h3 id="dispute-title" className="text-lg font-semibold">
               Open a dispute

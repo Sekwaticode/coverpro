@@ -408,7 +408,7 @@ export function TeamDashboard() {
           aria-modal="true"
           className="fixed inset-0 z-60 grid place-items-center bg-[#201a17]/45 p-5 backdrop-blur-[2px]"
         >
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+          <div className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl">
             <h2 className="text-lg font-semibold">
               {removeTarget.kind === "invitation"
                 ? "Cancel this invitation?"

@@ -55,6 +55,16 @@ export function LoginForm() {
     })();
   }, [buildUrlWithAuth, getToken, signOut, user]);
 
+  // Back can restore this page as it was left, without running the effect above again.
+  useEffect(() => {
+    const resume = (event: PageTransitionEvent) => {
+      if (!event.persisted || typeof user?.unsafeMetadata.role !== "string") return;
+      void finishSignIn({ role: user.unsafeMetadata.role, getToken, buildUrlWithAuth });
+    };
+    window.addEventListener("pageshow", resume);
+    return () => window.removeEventListener("pageshow", resume);
+  }, [buildUrlWithAuth, getToken, user]);
+
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setStatus("");
@@ -63,6 +73,13 @@ export function LoginForm() {
     if (!signIn) {
       setIsError(true);
       setStatus("Authentication is still loading.");
+      return;
+    }
+
+    // Clerk refuses a second sign-in, so carry on with the session there already is.
+    if (typeof user?.unsafeMetadata.role === "string") {
+      setStatus("You're already signed in. Opening your dashboard...");
+      await finishSignIn({ role: user.unsafeMetadata.role, getToken, buildUrlWithAuth });
       return;
     }
 

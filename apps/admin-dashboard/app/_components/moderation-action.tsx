@@ -68,7 +68,7 @@ export function ModerationAction({
             role="dialog"
             aria-modal="true"
             aria-labelledby="moderation-title"
-            className="w-full max-w-md rounded-2xl bg-white p-6 text-left whitespace-normal shadow-2xl"
+            className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 text-left whitespace-normal shadow-2xl"
           >
             <h2 id="moderation-title" className="text-lg font-semibold">
               {title}

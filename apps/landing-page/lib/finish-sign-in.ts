@@ -41,6 +41,13 @@ type Options = {
 
 let running: Promise<void> | null = null;
 
+if (typeof window !== "undefined") {
+  // The Back button can restore a page with its memory intact, including a finished hand-off.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) running = null;
+  });
+}
+
 /** Safe to call twice: signing in and noticing the new session both lead here. */
 export function finishSignIn(options: Options): Promise<void> {
   // Cleared again shortly after, for someone who comes back with the Back button.
@@ -76,7 +83,8 @@ async function run(options: Options): Promise<void> {
     if (!response.ok || !result?.url) return goToError(result?.reason ?? "service_unavailable");
 
     rememberHandoffs([...handoffs, Date.now()]);
-    window.location.assign(options.buildUrlWithAuth(result.url));
+    // Replaces this page, so Back from the dashboard doesn't return to the sign-in form.
+    window.location.replace(options.buildUrlWithAuth(result.url));
   } catch {
     goToError("service_unavailable");
   }

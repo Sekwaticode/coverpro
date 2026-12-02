@@ -686,7 +686,7 @@ function ContractReviewModal({
   return (
     <div className="fixed inset-0 z-80 grid place-items-center bg-[#201a17]/50 p-5 backdrop-blur-sm">
       <form
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+        className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl"
         onSubmit={(event) => {
           event.preventDefault();
           setSaving(true);
@@ -818,7 +818,7 @@ function MilestoneDecisionModal({
       {requestingChanges ? (
         <form
           onSubmit={submitChanges}
-          className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl sm:p-7"
+          className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl sm:p-7"
         >
           <ModalHeading
             eyebrow="Revision request"
@@ -874,7 +874,7 @@ function MilestoneDecisionModal({
           </div>
         </form>
       ) : activating ? (
-        <section className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl sm:p-7">
+        <section className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl sm:p-7">
           <ModalHeading
             eyebrow="Next milestone"
             title="Start this milestone?"
@@ -948,7 +948,7 @@ function MilestoneDecisionModal({
           {error && <p className="mt-3 text-xs text-[#a65050]">{error}</p>}
         </section>
       ) : (
-        <section className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl sm:p-7">
+        <section className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl sm:p-7">
           <ModalHeading
             eyebrow="Payment release"
             title="Approve this milestone?"

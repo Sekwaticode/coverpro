@@ -116,7 +116,7 @@ export function CancellationPanel({
             if (event.target === event.currentTarget && !busy) setOpen(false);
           }}
         >
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+          <div className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl">
             <h3 className="text-lg font-semibold">Request cancellation</h3>
             <p className="mt-2 text-sm leading-6 text-[#77736f]">
               The pro will be asked to accept. If they do, the contract ends and TradeSafe refunds

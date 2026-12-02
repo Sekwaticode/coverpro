@@ -58,7 +58,7 @@ export function SubmitWorkModal({
         aria-modal="true"
         className="fixed inset-0 z-60 grid place-items-center bg-[#201a17]/45 p-5 backdrop-blur-[2px]"
       >
-        <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-2xl">
+        <div className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-8 text-center shadow-2xl">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fbe6da] text-[#d85a1b]">
             <Icon name="check-circle" size={30} />
           </span>
@@ -87,7 +87,7 @@ export function SubmitWorkModal({
     >
       <form
         onSubmit={submitWork}
-        className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl sm:p-7"
+        className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl sm:p-7"
       >
         <div className="flex items-start justify-between">
           <div>

@@ -1156,7 +1156,7 @@ function AttachmentModal({
 }) {
   return (
     <div className="fixed inset-0 z-90 grid place-items-center bg-black/50 p-5 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-lg bg-card p-6 shadow-2xl">
+      <div className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-lg bg-card p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <span className="flex h-11 w-11 items-center justify-center rounded-md bg-muted text-foreground">
             <Icon icon="solar:paperclip-linear" width="23" />
@@ -1564,13 +1564,13 @@ function TransactionMessage({
     </article>
     {reviewDialog && message.kind === "milestone" && (
       <div
-        className="fixed w-full h-screen inset-0 z-60 flex items-center justify-center bg-black/35 p-4"
+        className="fixed inset-0 z-60 flex items-center justify-center bg-black/35 p-4"
         onMouseDown={(event) => {
           if (event.target === event.currentTarget && !reviewing)
             setReviewDialog(null);
         }}
       >
-        <div className="w-full max-w-md rounded-lg bg-card p-6 shadow-2xl">
+        <div className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-lg bg-card p-6 shadow-2xl">
           <h3 className="text-lg font-semibold">
             {reviewDialog === "APPROVE"
               ? "Accept submitted work?"

@@ -146,7 +146,7 @@ export function ProCancellationPanel({
             if (event.target === event.currentTarget && !busy) setMode(null);
           }}
         >
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+          <div className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl">
             <h3 className="text-lg font-semibold">
               {mode === "cancel" ? "Cancel this contract?" : "Decline the cancellation?"}
             </h3>

@@ -67,7 +67,7 @@ export function EarningsStatementModal({
       aria-labelledby="statement-title"
       className="fixed inset-0 z-60 grid place-items-center bg-[#201a17]/45 p-5 backdrop-blur-[2px]"
     >
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl sm:p-7">
+      <div className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl sm:p-7">
         <div className="flex items-start justify-between">
           <div>
             <p className="text-xs font-semibold tracking-wide text-[#e66d31] uppercase">

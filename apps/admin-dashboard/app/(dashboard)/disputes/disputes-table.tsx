@@ -134,7 +134,7 @@ export function DisputesTable({
             role="dialog"
             aria-modal="true"
             aria-labelledby="dispute-title"
-            className="max-h-full w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
+            className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
           >
             <h2 id="dispute-title" className="text-lg font-semibold">
               {selected.contractTitle}

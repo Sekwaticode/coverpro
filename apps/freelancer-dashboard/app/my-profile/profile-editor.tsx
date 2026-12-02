@@ -1667,9 +1667,9 @@ export function ProfileEditor({
         >
           <form
             onSubmit={addPortfolio}
-            className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl sm:p-8"
+            className="flex max-h-[calc(100svh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
           >
-            <div className="flex items-start justify-between">
+            <div className="flex shrink-0 items-start justify-between px-6 pt-6 sm:px-8 sm:pt-8">
               <div>
                 <p className="text-xs font-semibold tracking-[0.12em] text-[#e56a2d] uppercase">
                   Portfolio
@@ -1690,7 +1690,7 @@ export function ProfileEditor({
                 <Icon icon="solar:close-circle-linear" width="24" />
               </button>
             </div>
-            <div className="mt-6 grid gap-5">
+            <div className="relative mt-4 grid min-h-0 auto-rows-max gap-5 overflow-y-auto overscroll-contain px-6 py-2 sm:px-8">
               <label className={labelClass}>
                 Project title *
                 <input
@@ -1782,7 +1782,7 @@ export function ProfileEditor({
                 />
               </label>
             </div>
-            <div className="mt-6 flex justify-end gap-3 border-t border-black/7 pt-5">
+            <div className="flex shrink-0 justify-end gap-3 border-t border-black/7 px-6 py-5 sm:px-8">
               <button
                 type="button"
                 onClick={closePortfolioForm}
