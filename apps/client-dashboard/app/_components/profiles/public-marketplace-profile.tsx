@@ -70,16 +70,16 @@ export function PublicMarketplaceProfile({
                 <span className="absolute right-1 bottom-1 h-5 w-5 rounded-full border-4 border-white bg-[#e77840]" />
               )}
             </div>
-            <h2 className="mt-5 inline-flex items-center justify-center gap-1.5 text-xl font-semibold">
-              {profile.bidder}
-              {profile.verified && (
-                <Icon
-                  icon="solar:verified-check-bold"
-                  width="18"
-                  className="text-[#e56d30]"
-                />
-              )}
-            </h2>
+            <h2 className="mt-5 text-xl font-semibold">{profile.bidder}</h2>
+            {profile.verified && (
+              <span
+                title="ID verified by CoverPro with VerifyNow"
+                className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#faece4] px-2 py-0.5 text-[11px] font-semibold text-[#c75319]"
+              >
+                <Icon icon="solar:verified-check-bold" width="14" />
+                ID verified
+              </span>
+            )}
             <p className="mt-2 text-sm leading-6 text-[#6b6763]">
               {profile.title}
             </p>
@@ -126,7 +126,7 @@ export function PublicMarketplaceProfile({
             <section className="rounded-2xl border border-[#ebd2c3] bg-[#faece4] p-5">
               <div className="flex items-center gap-2 text-sm font-semibold text-[#c75319]">
                 <Icon icon="solar:verified-check-bold" width="20" />
-                Identity verified
+                ID verified
               </div>
               <p className="mt-2 text-xs leading-5 text-[#706a63]">
                 Verified by CoverPro with VerifyNow.

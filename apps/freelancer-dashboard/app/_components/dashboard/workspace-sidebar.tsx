@@ -7,6 +7,8 @@ import { sidebarNavigation } from "./navigation";
 import Image from "next/image";
 import { getToken, useUser } from "@clerk/nextjs";
 import { useQuery } from "@tanstack/react-query";
+import { getProfileStrength } from "@/lib/profile-strength";
+import { IdVerifiedBadge } from "../identity/id-verified-badge";
 
 export function WorkspaceSidebar() {
   const { user, isLoaded } = useUser();
@@ -64,27 +66,15 @@ export function WorkspaceSidebar() {
       (item: { language: string }) => item.language,
     ).length ?? 0;
 
-  const strength = Number(
-    (
-      (user?.hasImage ? 10 : 0) +
-      personalFields.filter(Boolean).length * 3.75 +
-      professionalFields.filter(Boolean).length * 5 +
-      Math.min(skills.length / 10, 1) * 15 +
-      Math.min(completedLanguages / 3, 1) * 10 +
-      Math.min(portfolios.length / 3, 1) * 20
-    ).toFixed(2),
-  );
-
-  const strengthSuggestions = [
-    !user?.hasImage && "Add a real profile photo.",
-    personalFields.some((field) => !field) && "Complete your personal details.",
-    professionalFields.some((field) => !field) &&
-      "Complete every professional field.",
-    skills.length < 10 && `Add ${10 - skills.length} more skills.`,
-    completedLanguages < 3 && `Add ${3 - completedLanguages} more languages.`,
-    portfolios.length < 3 &&
-      `Add ${3 - portfolios.length} more portfolio projects.`,
-  ].filter(Boolean) as string[];
+  const { strength, suggestions: strengthSuggestions } = getProfileStrength({
+    hasImage: Boolean(user?.hasImage),
+    personalFields,
+    professionalFields,
+    skills: skills.length,
+    languages: completedLanguages,
+    portfolios: portfolios.length,
+    identityVerified: Boolean(profileMetaData?.identityVerified),
+  });
 
   const profileLoading = !isLoaded || profileMetaDataLoading;
   const pathname = usePathname();
@@ -124,16 +114,10 @@ export function WorkspaceSidebar() {
               className="flex object-cover h-12 w-12 items-center justify-center rounded-full"
             />
             <div className="min-w-0 flex-1">
-              <h2 className="flex items-center gap-1.5 truncate font-semibold">
-                <span className="truncate">{user?.fullName}</span>
-                {profileMetaData?.identityVerified && (
-                  <Icon
-                    icon="solar:verified-check-bold"
-                    width="17"
-                    className="shrink-0 text-[#e67036]"
-                  />
-                )}
-              </h2>
+              <h2 className="truncate font-semibold">{user?.fullName}</h2>
+              {profileMetaData?.identityVerified && (
+                <IdVerifiedBadge className="mt-1" />
+              )}
               <p className="truncate text-xs text-[#807c78]">
                 {profileMetaData?.professional_title}
               </p>

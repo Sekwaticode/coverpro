@@ -211,7 +211,7 @@ export default async function TalentProfilePage({
                     {profile.identityVerified && (
                       <span
                         className="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-2.5 py-1 text-xs font-semibold text-[#cc5519]"
-                        title="Identity verified"
+                        title="ID verified by CoverPro with VerifyNow"
                       >
                         <svg
                           viewBox="0 0 16 16"
@@ -227,7 +227,7 @@ export default async function TalentProfilePage({
                             d="m6.9 10.55-2.1-2.1.95-.95L6.9 8.65l3.35-3.35.95.95-4.3 4.3Z"
                           />
                         </svg>
-                        Identity verified
+                        ID verified
                       </span>
                     )}
                   </div>

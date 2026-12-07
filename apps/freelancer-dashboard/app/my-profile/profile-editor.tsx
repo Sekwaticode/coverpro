@@ -14,6 +14,8 @@ import {
   IdentityVerification,
   useIdentityVerification,
 } from "../_components/identity/identity-verification";
+import { IdVerifiedBadge } from "../_components/identity/id-verified-badge";
+import { getProfileStrength } from "@/lib/profile-strength";
 import { countries } from "@/utils/countries";
 import {
   isProvince,
@@ -179,16 +181,12 @@ function ProfilePreview({
                   className="rounded-full h-28 w-28 object-cover"
                 />
               </div>
-              <h1 className="mt-2 inline-flex items-center gap-2 text-2xl font-semibold tracking-[-0.035em]">
+              <h1 className="mt-2 text-2xl font-semibold tracking-[-0.035em]">
                 {user?.fullName}
-                {profileMetaData?.identityVerified && (
-                  <Icon
-                    icon="solar:verified-check-bold"
-                    width="21"
-                    className="text-[#e67036]"
-                  />
-                )}
               </h1>
+              {profileMetaData?.identityVerified && (
+                <IdVerifiedBadge className="mt-2" />
+              )}
               <p className="mt-2 text-sm leading-6 text-[#6b6763]">
                 {profileMetaData?.professional_title}
               </p>
@@ -280,7 +278,7 @@ function ProfilePreview({
                       width="15"
                       className="text-[#e67036]"
                     />
-                    Personal Identity Verified
+                    ID verified
                   </p>
                 )}
               </div>
@@ -946,25 +944,15 @@ export function ProfileEditor({
 
   const completedLanguages = languages.filter((item) => item.language).length;
 
-  const strength = (
-    Math.min(user?.hasImage ? 10 : 0) +
-    personalFields.filter(Boolean).length * 3.75 +
-    professionalFields.filter(Boolean).length * 5 +
-    Math.min(skills.length / 10, 1) * 15 +
-    Math.min(completedLanguages / 3, 1) * 10 +
-    Math.min(portfolio.length / 3, 1) * 20
-  ).toFixed(2);
-
-  const strengthSuggestions = [
-    !user?.hasImage && "Add a real profile photo.",
-    personalFields.some((field) => !field) && "Complete your personal details.",
-    professionalFields.some((field) => !field) &&
-      "Complete every professional field.",
-    skills.length < 10 && `Add ${10 - skills.length} more skills.`,
-    completedLanguages < 3 && `Add ${3 - completedLanguages} more languages.`,
-    portfolio.length < 3 &&
-      `Add ${3 - portfolio.length} more portfolio projects.`,
-  ].filter(Boolean) as string[];
+  const { strength, suggestions: strengthSuggestions } = getProfileStrength({
+    hasImage: Boolean(user?.hasImage),
+    personalFields,
+    professionalFields,
+    skills: skills.length,
+    languages: completedLanguages,
+    portfolios: portfolio.length,
+    identityVerified: isIdentityVerified,
+  });
 
   useEffect(() => {
     if (!isEditing) return;
@@ -1072,16 +1060,8 @@ export function ProfileEditor({
                   />
                 </label>
               </div>
-              <h2 className="mt-4 flex items-center justify-center gap-1.5 text-lg font-semibold">
-                {user?.fullName}
-                {profileMetaData?.identityVerified && (
-                  <Icon
-                    icon="solar:verified-check-bold"
-                    width="18"
-                    className="text-[#e67036]"
-                  />
-                )}
-              </h2>
+              <h2 className="mt-4 text-lg font-semibold">{user?.fullName}</h2>
+              {isIdentityVerified && <IdVerifiedBadge className="mt-1.5" />}
               <p className="mt-1 text-xs text-[#7c7874]">
                 {profileMetaData?.professional_title}
               </p>
@@ -1089,7 +1069,7 @@ export function ProfileEditor({
                 <span className="font-medium">Profile strength</span>
                 <span className="flex items-center gap-1.5">
                   <strong className="text-[#dd5c1b]">{strength}%</strong>
-                  {parseInt(strength) < 100 && (
+                  {strength < 100 && (
                     <span className="group relative">
                       <button
                         type="button"
