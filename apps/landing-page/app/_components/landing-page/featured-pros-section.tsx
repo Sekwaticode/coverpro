@@ -1,4 +1,4 @@
-import { ArrowRight, Clock, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Clock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -38,10 +38,9 @@ export async function FeaturedProsSection() {
   if (!services.length) return null;
 
   return (
-    <section id="pros" className="border-y border-border bg-secondary py-20 sm:py-24">
+    <section id="pros" className="py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <SectionHeading
-          icon={Sparkles}
           eyebrow="New on CoverPro"
           title="Services you can book now."
           description="Fixed prices, clear milestones, paid through escrow."
@@ -60,7 +59,7 @@ export async function FeaturedProsSection() {
             <Link
               key={service.id}
               href={`/${service.owner!.type === "Agency" ? "agency" : "talent"}/${service.owner!.profileId}#services`}
-              className="flex flex-col rounded-3xl border border-border bg-background p-6 shadow-xl shadow-black/5 transition hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/10"
+              className="flex flex-col rounded-3xl border border-border p-6 transition hover:-translate-y-1 hover:border-primary/50"
             >
               <span className="self-start rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">
                 {service.category}

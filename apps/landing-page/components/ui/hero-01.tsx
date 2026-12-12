@@ -21,8 +21,6 @@ import BrandSlider, {
   BrandList,
 } from "@/components/ui/hero-01-utils/brand-slider";
 
-import GridBackground from "@/components/ui/hero-01-utils/grid-background";
-
 export default function AgencyHeroSection({
   children,
 }: {
@@ -52,12 +50,8 @@ export default function AgencyHeroSection({
     <div className="relative">
       <Header navigationData={navigationData} />
       <main>
-        {/* Pulled up under the 80px floating header so the background runs behind it. */}
-        <div className="relative isolate -mt-20 overflow-hidden pt-20">
-          <GridBackground />
-          <HeroSection />
-          <BrandSlider brandList={brandList} />
-        </div>
+        <HeroSection />
+        <BrandSlider brandList={brandList} />
         {children}
       </main>
     </div>

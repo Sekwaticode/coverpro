@@ -118,8 +118,6 @@ export default function Header({
     subMenus: navSubMenus[item.href],
   }));
 
-  // pt-4 + h-16 = 80px; the hero pulls itself up by this much so its
-  // background runs behind the floating bar.
   return (
     <header className="sticky top-0 z-50 px-3 pt-4 sm:px-6">
       <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 rounded-full border border-border bg-background/80 pr-2 pl-3 shadow-lg shadow-black/5 backdrop-blur-md">

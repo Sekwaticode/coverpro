@@ -1,11 +1,14 @@
 import Link from "next/link";
+
+import { cn } from "@/lib/utils";
+
 import { BrandMark } from "./brand-mark";
 
-export function Footer() {
+export function Footer({ className }: { className?: string }) {
   const footerLinkClass = "transition hover:text-foreground";
 
   return (
-    <footer className="border-t border-border bg-background">
+    <footer className={cn("border-t border-border bg-background", className)}>
       <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">

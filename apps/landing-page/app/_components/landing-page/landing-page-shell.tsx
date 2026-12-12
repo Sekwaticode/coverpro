@@ -115,7 +115,7 @@ export function LandingPageShell({ children }: LandingPageShellProps) {
   }, []);
 
   return (
-    <div className="aura-source-body bg-[#fbfbfa] font-['DM_Sans'] text-[#21201f] antialiased">
+    <div className="aura-source-body isolate font-['DM_Sans'] text-[#21201f] antialiased">
       {children}
     </div>
   );

@@ -1,9 +1,9 @@
 "use client";
 
-import { Activity, Map as MapIcon, MessageCircle } from "lucide-react";
 import DottedMap from "dotted-map";
 import { Area, AreaChart, CartesianGrid } from "recharts";
 
+import Tag from "@/components/Tag";
 import {
   type ChartConfig,
   ChartContainer,
@@ -13,14 +13,11 @@ import {
 
 export function Features() {
   return (
-    <section id="features" className="scroll-mt-16 bg-background px-4 py-16 md:py-32">
+    <section id="features" className="scroll-mt-16 px-4 py-16 md:py-32">
       <div className="mx-auto grid max-w-5xl border md:grid-cols-2">
         <div>
           <div className="p-6 sm:p-12">
-            <span className="flex items-center gap-2 text-muted-foreground">
-              <MapIcon className="size-4" />
-              For all nine provinces
-            </span>
+            <Tag>For all nine provinces</Tag>
 
             <p className="mt-8 text-2xl font-semibold">
               Hire verified pros nearby or work fully remote.
@@ -35,18 +32,14 @@ export function Features() {
               <div className="absolute inset-2 -bottom-2 mx-auto rounded-lg border bg-background px-3 py-4 text-xs font-medium shadow-md shadow-black/5"></div>
             </div>
 
-            <div className="relative overflow-hidden">
-              <div className="absolute inset-0 z-1 bg-radial from-transparent to-background to-75%"></div>
+            <div className="overflow-hidden [mask-image:radial-gradient(black,transparent_75%)]">
               <WorldMap />
             </div>
           </div>
         </div>
-        <div className="overflow-hidden border-t bg-secondary p-6 sm:p-12 md:border-0 md:border-l">
+        <div className="overflow-hidden border-t p-6 sm:p-12 md:border-0 md:border-l">
           <div className="relative z-10">
-            <span className="flex items-center gap-2 text-muted-foreground">
-              <MessageCircle className="size-4" />
-              Chat
-            </span>
+            <Tag>Chat</Tag>
 
             <p className="my-8 text-2xl font-semibold">
               Built-in messaging to keep every gig on track.
@@ -80,10 +73,7 @@ export function Features() {
         </div>
         <div className="relative col-span-full">
           <div className="absolute z-10 max-w-lg px-6 pt-6 pr-12 md:px-12 md:pt-12">
-            <span className="flex items-center gap-2 text-muted-foreground">
-              <Activity className="size-4" />
-              Escrow activity (example)
-            </span>
+            <Tag>Escrow activity (example)</Tag>
 
             <p className="my-8 text-2xl font-semibold">
               Follow every milestone in real time.{" "}
@@ -104,7 +94,6 @@ const map = new DottedMap({ height: 55, grid: "diagonal" });
 const points = map.getPoints();
 
 const svgOptions = {
-  backgroundColor: "var(--color-background)",
   color: "currentColor",
   radius: 0.15,
 };
@@ -112,7 +101,7 @@ const svgOptions = {
 const WorldMap = () => {
   const viewBox = `0 0 120 60`;
   return (
-    <svg viewBox={viewBox} style={{ background: svgOptions.backgroundColor }}>
+    <svg viewBox={viewBox}>
       {points.map((point, index) => (
         <circle
           key={index}

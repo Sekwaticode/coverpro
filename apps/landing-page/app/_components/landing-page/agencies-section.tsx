@@ -1,8 +1,7 @@
-import { Building2, CircleCheck } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 
+import Tag from "@/components/Tag";
 import ArrowLink from "@/components/ui/hero-01-utils/arrow-link";
-
-import { Eyebrow } from "./section-heading";
 
 const perks = [
   "A public team profile with your portfolio",
@@ -12,11 +11,11 @@ const perks = [
 
 export function AgenciesSection() {
   return (
-    <section id="companies" className="bg-secondary py-20 sm:py-24">
+    <section id="companies" className="py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div className="grid items-center gap-14 overflow-hidden rounded-3xl border border-border bg-background p-6 shadow-xl shadow-black/5 sm:p-10 lg:grid-cols-2 lg:gap-10 lg:p-14">
+        <div className="grid items-center gap-14 overflow-hidden rounded-3xl border border-border p-6 sm:p-10 lg:grid-cols-2 lg:gap-10 lg:p-14">
           <div>
-            <Eyebrow icon={Building2}>CoverPro for agencies &amp; teams</Eyebrow>
+            <Tag>For agencies &amp; teams</Tag>
             <h2 className="mt-6 max-w-lg text-3xl leading-[1.1] font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
               Run an agency, studio or crew?{" "}
               <span className="text-primary">Bring your whole team.</span>
