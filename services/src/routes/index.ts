@@ -37,11 +37,12 @@ apiRouter.use("/meetings", meetingsRouter);
 apiRouter.use("/admin", adminRouter);
 apiRouter.use("/tradesafe", tradesafeRouter);
 
-apiRouter.get("/health", (_request, response) => {
+apiRouter.get("/health", (request, response) => {
   const body: ApiResponse<{
     service: string;
     status: "healthy";
     timestamp: string;
+    yourIp: string | undefined;
   }> = {
     success: true,
     message: "Service is healthy",
@@ -49,6 +50,8 @@ apiRouter.get("/health", (_request, response) => {
       service: SERVICE_NAME,
       status: "healthy",
       timestamp: new Date().toISOString(),
+      // Rate limits go by this address: if it isn't the visitor's, TRUST_PROXY_HOPS is wrong.
+      yourIp: request.ip,
     },
   };
 

@@ -1,0 +1,9 @@
+{
+  "name": "coverpro-railway",
+  "private": true,
+  "type": "module",
+  "description": "Railway hosting setup. See README.md.",
+  "dependencies": {
+    "railway": "3.22.0"
+  }
+}
