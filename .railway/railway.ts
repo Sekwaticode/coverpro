@@ -16,6 +16,12 @@ import { defineRailway, github, image, project, redis, service, volume } from "r
 const MODE: "sandbox" | "live" = "sandbox";
 
 const DOMAIN = "sekwaticode.co.za";
+/**
+ * Railway can't register new domains from this file. Add all six in the dashboard first
+ * (README, step 4), then set this to true so later applies keep them.
+ */
+const DOMAINS_ADDED = false;
+
 const REPO = "Sekwaticode/coverpro";
 const BRANCH = "main";
 const REGION = "europe-west4-drams3a"; // Amsterdam: the closest to South Africa.
@@ -55,7 +61,8 @@ const fromRepo = (folder: string) => ({
   },
 });
 
-const domain = (address: string) => [{ domain: new URL(address).hostname, port: PORT }];
+const domain = (address: string) =>
+  DOMAINS_ADDED ? { domains: [{ domain: new URL(address).hostname, port: PORT }] } : {};
 
 export default defineRailway((ctx) => {
   /** A secret with separate test and live values. Both are shared variables in Railway. */
@@ -83,7 +90,7 @@ export default defineRailway((ctx) => {
     // Exactly one: chat, live notifications and scheduled jobs are kept in this process.
     replicas: { [REGION]: 1 },
     deploy: { restartPolicyType: "ALWAYS", drainingSeconds: 10, sleepApplication: false },
-    domains: domain(url.api),
+    ...domain(url.api),
     env: {
       ...common,
       // The API refuses made-up ID checks in production mode, so testing runs in development mode.
@@ -136,14 +143,14 @@ export default defineRailway((ctx) => {
       healthcheckTimeout: 120,
       replicas: { [REGION]: 1 },
       deploy: { restartPolicyType: "ALWAYS" },
-      domains: domain(address),
+      ...domain(address),
       // NEXT_PUBLIC_ values are built into the pages: changing one needs a new build.
       env: { ...common, NEXT_PUBLIC_SERVER_URI: `${url.api}/api/v1`, ...env },
     });
 
   const userSite = (name: string, folder: string, address: string) =>
     website(name, folder, address, "/coverpro-logo.png", {
-      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: secret("CLERK_PUBLISHABLE_KEY"),
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: secret("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"),
       CLERK_SECRET_KEY: secret("CLERK_SECRET_KEY"),
       NEXT_PUBLIC_LANDING_PAGE: url.landing,
       NEXT_PUBLIC_FREELANCER_DASHBOARD: url.freelancer,

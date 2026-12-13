@@ -27,7 +27,7 @@ In the Railway project: Settings → Shared Variables → `production`. Add thes
 | Name | Value |
 |---|---|
 | `DATABASE_URL` | From `.env.local` in the project root (not `services/.env`, which is the old database) |
-| `CLERK_PUBLISHABLE_KEY` | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` from `services/.env` |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | From `services/.env` |
 | `CLERK_SECRET_KEY` | From `services/.env` |
 | `CLERK_JWT_KEY` | The whole key, including the BEGIN and END lines |
 | `ADMIN_SESSION_SECRET` | New random value (see below) |
@@ -52,8 +52,9 @@ Read the plan first. The first one should only create things.
 ## 4. Point the domain at Railway
 
 1. Stop `scripts/tunnels.mjs`.
-2. In each website's service and the API: Settings → Networking. Railway shows the DNS records it needs.
+2. In each website's service and the API: Settings → Networking → Custom Domain. Add the address from the table below, with port `8080`. Railway shows the DNS records it needs.
 3. In Cloudflare DNS, replace the tunnel's records with those. Set them to **DNS only** (grey cloud): with Cloudflare's proxy on, `TRUST_PROXY_HOPS` would be wrong.
+4. In `railway.ts`, set `DOMAINS_ADDED` to `true`. Run `railway config plan`: it must not remove any domains. Commit the change.
 
 | Service | Address |
 |---|---|
@@ -81,7 +82,7 @@ Not before TradeSafe has answered the questions about partial refunds and fees.
 1. Get live access from TradeSafe and VerifyNow, a production instance in Clerk, and a verified sending domain in Resend.
 2. Create another new, empty database in Frankfurt. Never reuse the test one: its payout accounts and ID checks aren't real.
 3. Add these shared variables. The values must be the live ones, with new random secrets:
-   `LIVE_DATABASE_URL`, `LIVE_CLERK_PUBLISHABLE_KEY`, `LIVE_CLERK_SECRET_KEY`, `LIVE_CLERK_JWT_KEY`, `LIVE_ADMIN_SESSION_SECRET`, `LIVE_IDENTITY_HASH_SECRET`, `LIVE_TRADESAFE_CLIENT_ID`, `LIVE_TRADESAFE_CLIENT_SECRET`, `LIVE_TRADESAFE_CALLBACK_SECRET`, `LIVE_VERIFYNOW_API_KEY`, `LIVE_VERIFYNOW_WEBHOOK_SECRET`, plus `RESEND_API_KEY` and `EMAIL_FROM` (for example `CoverPro <notifications@sekwaticode.co.za>`).
+   `LIVE_DATABASE_URL`, `LIVE_NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `LIVE_CLERK_SECRET_KEY`, `LIVE_CLERK_JWT_KEY`, `LIVE_ADMIN_SESSION_SECRET`, `LIVE_IDENTITY_HASH_SECRET`, `LIVE_TRADESAFE_CLIENT_ID`, `LIVE_TRADESAFE_CLIENT_SECRET`, `LIVE_TRADESAFE_CALLBACK_SECRET`, `LIVE_VERIFYNOW_API_KEY`, `LIVE_VERIFYNOW_WEBHOOK_SECRET`, plus `RESEND_API_KEY` and `EMAIL_FROM` (for example `CoverPro <notifications@sekwaticode.co.za>`).
 4. Set the callback URL in TradeSafe's live account, using the live callback secret.
 5. In `railway.ts`, change `MODE` to `"live"`. Then run `railway config plan` and `railway config apply`.
 6. Add an admin to the live database.
