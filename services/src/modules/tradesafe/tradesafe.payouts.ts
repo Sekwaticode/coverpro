@@ -69,6 +69,17 @@ export const getSellerToken = async (owner: ListingOwner): Promise<string> => {
 export const hasPayoutDetails = async (owner: ListingOwner) =>
   Boolean(await getStoredTokenId(owner));
 
+/** Publishing a service needs somewhere to pay the money: clients can book it straight away. */
+export const requirePayoutDetails = async (owner: ListingOwner) => {
+  if (await hasPayoutDetails(owner)) return;
+  throw new ApiError(
+    409,
+    "agencyId" in owner
+      ? "The company owner must add payout details before services can go live (Payout details)."
+      : "Add your payout details before your services can go live (Payout details).",
+  );
+};
+
 const mask = (value: string | null | undefined, visible = 3) =>
   value ? `${"•".repeat(Math.max(0, value.length - visible))}${value.slice(-visible)}` : null;
 

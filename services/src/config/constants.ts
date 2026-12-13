@@ -40,5 +40,9 @@ export const requireWebsite = (value: string | undefined): string => {
 
 export const PLATFORM_FEE_RATE = 0.1;
 
+/** TradeSafe doesn't accept escrows below this total (rand). */
+export const MIN_SERVICE_PRICE = 50;
+export const MAX_SERVICE_PRICE = 1_000_000;
+
 /** Submitted milestones the client hasn't reviewed are approved after this many days. */
 export const AUTO_APPROVE_AFTER_DAYS = 7;

@@ -96,7 +96,7 @@ export const env = {
   nodeEnv,
   isProduction,
   allowedOrigins: parseAllowedOrigins(),
-  trustProxyHops: parseProxyHops(process.env.TRUST_PROXY_HOPS),
+  trustProxyHops: parseProxyHops(requireInProduction("TRUST_PROXY_HOPS")),
   rateLimit: {
     // Per IP. Generous: the Next.js servers call the API for every user from one address.
     ipPerMinute: parsePositive("RATE_LIMIT_IP_PER_MINUTE", 1200),

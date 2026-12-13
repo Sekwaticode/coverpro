@@ -13,7 +13,7 @@ import {
   contracts,
 } from "../../database/schema.js";
 import { ApiError } from "../../utils/api-error.js";
-import { disputeAllocation, getTradeSafeTransaction } from "../tradesafe/tradesafe.api.js";
+import { disputeAllocation, getTradeSafeTransaction, holdsMoney } from "../tradesafe/tradesafe.api.js";
 import {
   assertPro,
   cancelContract,
@@ -158,6 +158,22 @@ export const withdrawDispute = async (
 // ---------------------------------------------------------------------------
 // Admin
 
+/** Cancelling here moves no money, so TradeSafe must already have returned it. */
+const assertEscrowReturned = async (contractId: string) => {
+  const { tradesafeTransactionId } = await loadContract(contractId);
+  if (!tradesafeTransactionId) return;
+  const transaction = await getTradeSafeTransaction(tradesafeTransactionId).catch(() => null);
+  if (!transaction) {
+    throw new ApiError(502, "We couldn't check this escrow with TradeSafe. Please try again.");
+  }
+  if (holdsMoney(transaction)) {
+    throw new ApiError(
+      409,
+      `TradeSafe still holds money for this contract (${transaction.state}). Refund it with TradeSafe first, then cancel the contract here.`,
+    );
+  }
+};
+
 export const getDisputes = async (page: { limit: number; offset: number }) => {
   const rows = await db
     .select({
@@ -217,6 +233,7 @@ export const resolveDispute = async (
 
   // First: if the contract can't be cancelled, the dispute stays open.
   if (input.cancelContract) {
+    await assertEscrowReturned(dispute.contractId);
     await cancelContract(dispute.contractId, {
       by: "TRADESAFE",
       actorId: null,

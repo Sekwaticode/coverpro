@@ -31,7 +31,7 @@ import {
   UNPAID_STATES,
 } from "../tradesafe/tradesafe.api.js";
 import { getSellerToken, hasPayoutDetails } from "../tradesafe/tradesafe.payouts.js";
-import { PLATFORM_FEE_RATE } from "../../config/constants.js";
+import { MIN_SERVICE_PRICE, PLATFORM_FEE_RATE } from "../../config/constants.js";
 
 type BookingRow = typeof service_bookings.$inferSelect;
 type ListingRow = typeof service_listings.$inferSelect;
@@ -43,6 +43,16 @@ const ownerCondition = (owner: ListingOwner) =>
   "freelancerId" in owner
     ? eq(service_bookings.freelancer_id, owner.freelancerId)
     : eq(service_bookings.agency_id, owner.agencyId);
+
+/** Services from before the minimum price may still be below what TradeSafe accepts. */
+const assertPayable = (price: string) => {
+  if (Number(price) < MIN_SERVICE_PRICE) {
+    throw new ApiError(
+      409,
+      `This service costs less than R${MIN_SERVICE_PRICE}, the minimum for escrow, so it can't be booked.`,
+    );
+  }
+};
 
 const fromRow = (row: BookingRow) => ({
   id: row.id,
@@ -92,6 +102,7 @@ export const requestBooking = async (
   if (!listing || listing.status !== "ACTIVE") {
     throw new ApiError(404, "This service is no longer available.");
   }
+  assertPayable(listing.price);
   if (
     listing.freelancer_id === clientId ||
     (listing.agency_id && (await getAgencyIdForMember(clientId)) === listing.agency_id)
@@ -258,6 +269,7 @@ export const acceptBooking = async (owner: ListingOwner, actorId: string, id: st
   if (booking.status !== "REQUESTED") {
     throw new ApiError(409, "This request has already been answered.");
   }
+  assertPayable(booking.price);
 
   const conversationId = await openBookingConversation(booking);
   const [updated] = await db

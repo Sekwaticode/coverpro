@@ -53,6 +53,9 @@ const categories = [
   "Other",
 ];
 
+// TradeSafe's minimum escrow; the API enforces it too.
+const MIN_PRICE = 50;
+
 const emptyMilestone = { title: "", description: "", amount: "", days: "" };
 const emptyDraft: Draft = {
   title: "",
@@ -314,7 +317,7 @@ function ServiceForm({
         description: draft.description,
         category: draft.category,
         // A price that's already filled in is kept as the total.
-        budget: total || undefined,
+        budget: total >= MIN_PRICE ? total : undefined,
       });
       setDraft((current) => ({
         ...current,
@@ -343,6 +346,10 @@ function ServiceForm({
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (total < MIN_PRICE) {
+      setError(`A service must cost at least ${rand(MIN_PRICE)} in total.`);
+      return;
+    }
     setSaving(true);
     setError("");
     try {
