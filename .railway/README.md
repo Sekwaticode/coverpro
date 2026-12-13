@@ -8,7 +8,7 @@ Deploys build from the `main` branch on GitHub, so commit and push first. After 
 
 1. Subscribe to the Hobby plan and set a usage limit (Workspace → Usage).
 2. Connect GitHub to Railway and give it access to `Sekwaticode/coverpro`.
-3. On Neon, create a new, empty database in **Frankfurt** for testing. The first deploy creates the tables.
+3. The test database is the Neon project `Coverpro_railway_test` (Frankfurt). Its tables already exist; later deploys update them. `neon env pull` writes its address to `.env.local`.
 4. Install the command line tool and create the project:
 
    ```
@@ -26,7 +26,7 @@ In the Railway project: Settings → Shared Variables → `production`. Add thes
 
 | Name | Value |
 |---|---|
-| `DATABASE_URL` | The new Frankfurt database |
+| `DATABASE_URL` | From `.env.local` in the project root (not `services/.env`, which is the old database) |
 | `CLERK_PUBLISHABLE_KEY` | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` from `services/.env` |
 | `CLERK_SECRET_KEY` | From `services/.env` |
 | `CLERK_JWT_KEY` | The whole key, including the BEGIN and END lines |

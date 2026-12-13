@@ -4,3 +4,6 @@
 docs
 .claude
 .env
+.neon
+node_modules/
+.env.local

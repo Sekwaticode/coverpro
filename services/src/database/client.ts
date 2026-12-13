@@ -11,8 +11,12 @@ net.setDefaultAutoSelectFamilyAttemptTimeout(2000);
 
 neonConfig.webSocketConstructor = ws;
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL!,
-});
+export const createDatabase = (connectionString: string) => {
+  const pool = new Pool({ connectionString });
+  // Neon drops idle connections when it restarts or sleeps. The pool opens a new one, but
+  // without this listener the error would stop the whole API.
+  pool.on("error", (error: Error) => console.error("Idle database connection lost.", error.message));
+  return drizzle(pool, { schema });
+};
 
-export const db = drizzle(pool, { schema });
+export const db = createDatabase(process.env.DATABASE_URL!);
