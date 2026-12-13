@@ -74,7 +74,7 @@ export default defineRailway((ctx) => {
     source: image("nats:2.10-alpine"),
     // "::" accepts both IPv4 and IPv6 on Railway's private network. It has no public address.
     start: "nats-server --addr :: --port 4222 --jetstream --store_dir /data/jetstream",
-    volumeMounts: { "/data": volume("nats-data", { region: REGION }) },
+    volumeMounts: { "/data": volume("nats-data", { region: REGION, sizeMB: 5000 }) },
     replicas: { [REGION]: 1 },
     deploy: { restartPolicyType: "ALWAYS" },
   });
