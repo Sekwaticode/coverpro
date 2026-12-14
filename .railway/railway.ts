@@ -20,7 +20,7 @@ const DOMAIN = "sekwaticode.co.za";
  * Railway can't register new domains from this file. Add all six in the dashboard first
  * (README, step 4), then set this to true so later applies keep them.
  */
-const DOMAINS_ADDED = false;
+const DOMAINS_ADDED = true;
 
 const REPO = "Sekwaticode/coverpro";
 const BRANCH = "main";
@@ -108,7 +108,8 @@ export default defineRailway((ctx) => {
       AGENCY_DASHBOARD: url.agency,
       CORS_ORIGINS: url.admin,
       PUBLIC_API_URL: url.api,
-      TRUST_PROXY_HOPS: "1",
+      // Two: Railway adds its own edge address after the visitor's. Check with /api/v1/health.
+      TRUST_PROXY_HOPS: "2",
 
       CLERK_SECRET_KEY: secret("CLERK_SECRET_KEY"),
       CLERK_JWT_KEY: secret("CLERK_JWT_KEY"),
