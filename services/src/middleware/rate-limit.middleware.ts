@@ -11,6 +11,8 @@ const windowKey = (scope: string, id: string, windowSeconds: number) =>
 
 /** Counts one hit in the current fixed window and returns the total so far. */
 const countHit = async (scope: string, id: string, windowSeconds: number) => {
+  // Unlike single commands, a multi has no timeout: it would wait until Redis is back.
+  if (!redis.isReady) throw new ApiError(503, "Please try again in a moment.");
   const key = windowKey(scope, id, windowSeconds);
   const [count] = await redis.multi().incr(key).expire(key, windowSeconds).exec();
   return Number(count);
