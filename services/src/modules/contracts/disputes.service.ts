@@ -44,7 +44,7 @@ const disputeOnTradeSafe = async (contract: ContractForCancel, reason: string) =
   try {
     const transaction = await getTradeSafeTransaction(contract.tradesafeTransactionId);
     const pending = transaction.allocations.filter((item) => item.state === "PENDING_ACCEPTANCE");
-    for (const allocation of pending) await disputeAllocation(allocation.id, reason.slice(0, 500));
+    for (const allocation of pending) await disputeAllocation(allocation.id, reason);
     return pending.length > 0;
   } catch (error) {
     await logger.error({

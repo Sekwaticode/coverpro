@@ -340,11 +340,24 @@ export const advanceAllocation = async (
   return state;
 };
 
+/**
+ * allocationDisputeDelivery(id: ID!, comment: String!). The docs' example shows only `id`,
+ * but the schema (introspected 2026-12-15) requires `comment`, so don't drop it.
+ */
+export const DISPUTE_ALLOCATION_MUTATION = `mutation ($id: ID!, $comment: String!) { allocationDisputeDelivery(id: $id, comment: $comment) { id state } }`;
+
+/** TradeSafe's limit is undocumented; CoverPro keeps the full reason in its own dispute. */
+export const disputeComment = (reason: string) => {
+  const comment = reason.trim().slice(0, 500);
+  if (!comment) throw new Error("A TradeSafe dispute needs a comment.");
+  return comment;
+};
+
 /** Asks TradeSafe to start its own dispute process on delivered work. */
-export const disputeAllocation = async (id: string, comment: string) => {
+export const disputeAllocation = async (id: string, reason: string) => {
   const data = await tradesafeQuery<{ allocationDisputeDelivery: { id: string; state: string } }>(
-    `mutation ($id: ID!, $comment: String!) { allocationDisputeDelivery(id: $id, comment: $comment) { id state } }`,
-    { id, comment },
+    DISPUTE_ALLOCATION_MUTATION,
+    { id, comment: disputeComment(reason) },
   );
   return data.allocationDisputeDelivery.state;
 };
