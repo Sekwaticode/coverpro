@@ -3,6 +3,7 @@ import { RequestHandler } from "express";
 import { env } from "../../config/env.js";
 import { ApiError } from "../../utils/api-error.js";
 import { asyncHandler } from "../../utils/async-handler.js";
+import { callbackBodyKeys, callbackTransactionId } from "./tradesafe.callback.js";
 import {
   callbackFingerprint,
   getTradeSafeTransaction,
@@ -22,8 +23,9 @@ const tokenMatches = (provided: unknown, expected: string): boolean => {
 };
 
 /**
- * TradeSafe POSTs JSON like { id, reference, state, ... } to the callback URL.
- * TradeSafe's own plugins don't verify a signature, so this endpoint:
+ * TradeSafe POSTs JSON like { url, data: { id, reference, state, allocations, ... } } to
+ * the callback URL on every transaction state change. Callbacks are not signed, so this
+ * endpoint:
  *   1. requires the secret ?token= set in the callback URL, and
  *   2. ignores the posted state and re-fetches the transaction from TradeSafe's API.
  */
@@ -42,13 +44,7 @@ export const tradesafeCallback: RequestHandler = asyncHandler(
       throw new ApiError(401, "Invalid TradeSafe callback.");
     }
 
-    const body = (request.body ?? {}) as Record<string, unknown>;
-    const transactionId =
-      typeof body.id === "string"
-        ? body.id
-        : typeof body.transactionId === "string"
-          ? body.transactionId
-          : undefined;
+    const transactionId = callbackTransactionId(request.body);
 
     if (!transactionId) {
       await request.logger.warn({
@@ -57,7 +53,7 @@ export const tradesafeCallback: RequestHandler = asyncHandler(
         attributes: {
           "webhook.source": "tradesafe",
           "webhook.reject_reason": "missing_transaction_id",
-          "webhook.body_keys": Object.keys(body).join(","),
+          "webhook.body_keys": callbackBodyKeys(request.body),
         },
       });
       throw new ApiError(400, "TradeSafe callback has no transaction id.");
