@@ -163,6 +163,10 @@ export const createEscrowTransaction = async (input: {
   };
 };
 
+/**
+ * A hosted payment link, valid for 15 minutes. Never store or reuse it: ask for a new one
+ * each time the client clicks Pay (the escrow itself can be reused while unpaid).
+ */
 export const getCheckoutLink = async (transactionId: string): Promise<string> => {
   const data = await tradesafeQuery<{ checkoutLink: string }>(
     `mutation ($transactionId: ID!) { checkoutLink(transactionId: $transactionId) }`,

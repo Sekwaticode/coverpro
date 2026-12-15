@@ -9,7 +9,10 @@ import { useState } from "react";
 import { PaymentReturnBanner, rememberCheckout } from "./payment-return";
 import { rand } from "./profile-services";
 
-type BookingStatus = "REQUESTED" | "ACCEPTED" | "DECLINED" | "CANCELLED" | "PAID";
+/** TradeSafe's limit per payment for Card and SnapScan (the whole booking is one payment). */
+const CARD_MAX_PAYMENT = 25_000;
+
+type BookingStatus ="REQUESTED" | "ACCEPTED" | "DECLINED" | "CANCELLED" | "PAID";
 
 type ClientBooking = {
   id: string;
@@ -178,6 +181,13 @@ export function ClientBookings() {
                       <Icon icon="solar:shield-check-linear" width="16" className="mt-0.5 shrink-0 text-[#dd5c1b]" />
                       Agree on the details in the chat, then pay {rand(booking.price)} into
                       TradeSafe escrow. The pro is paid per milestone, only when you approve it.
+                    </p>
+                  )}
+                  {booking.status === "ACCEPTED" && booking.price > CARD_MAX_PAYMENT && (
+                    <p className="mt-2 flex gap-2 text-xs leading-5 text-[#6b6763]">
+                      <Icon icon="solar:info-circle-linear" width="16" className="mt-0.5 shrink-0" />
+                      Card and SnapScan payments go up to {rand(CARD_MAX_PAYMENT)}, so TradeSafe
+                      won&apos;t offer them for this booking. You can pay by EFT or Ozow instead.
                     </p>
                   )}
                 </div>
