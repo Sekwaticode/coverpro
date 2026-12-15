@@ -62,6 +62,8 @@ const apiEnv = {
   PUBLIC_API_URL: url.api,
   // cloudflared sits in front, so rate limits see each visitor rather than one address.
   TRUST_PROXY_HOPS: "1",
+  // Lets the TradeSafe callback IP allow-list trust CF-Connecting-IP from cloudflared.
+  CLOUDFLARE_TUNNEL: "true",
 };
 // The public admin dashboard shouldn't depend on a short secret meant for this computer.
 const adminSecret = { ADMIN_SESSION_SECRET: randomBytes(32).toString("hex") };

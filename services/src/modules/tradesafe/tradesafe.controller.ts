@@ -3,7 +3,12 @@ import { RequestHandler } from "express";
 import { env } from "../../config/env.js";
 import { ApiError } from "../../utils/api-error.js";
 import { asyncHandler } from "../../utils/async-handler.js";
-import { callbackBodyKeys, callbackTransactionId } from "./tradesafe.callback.js";
+import {
+  callbackBodyKeys,
+  callbackClientIp,
+  callbackTransactionId,
+  isTradeSafeCallbackIp,
+} from "./tradesafe.callback.js";
 import {
   callbackFingerprint,
   getTradeSafeTransaction,
@@ -26,8 +31,9 @@ const tokenMatches = (provided: unknown, expected: string): boolean => {
  * TradeSafe POSTs JSON like { url, data: { id, reference, state, allocations, ... } } to
  * the callback URL on every transaction state change. Callbacks are not signed, so this
  * endpoint:
- *   1. requires the secret ?token= set in the callback URL, and
- *   2. ignores the posted state and re-fetches the transaction from TradeSafe's API.
+ *   1. requires the secret ?token= set in the callback URL,
+ *   2. optionally (TRADESAFE_CALLBACK_IP_ALLOWLIST=true) only accepts TradeSafe's IPs, and
+ *   3. ignores the posted state and re-fetches the transaction from TradeSafe's API.
  */
 export const tradesafeCallback: RequestHandler = asyncHandler(
   async (request, response) => {
@@ -42,6 +48,22 @@ export const tradesafeCallback: RequestHandler = asyncHandler(
         },
       });
       throw new ApiError(401, "Invalid TradeSafe callback.");
+    }
+
+    if (env.tradesafe.callbackIpAllowlist) {
+      const ip = callbackClientIp(request, env.cloudflareTunnel);
+      if (!isTradeSafeCallbackIp(ip, env.tradesafe.environment)) {
+        await request.logger.warn({
+          message: "TradeSafe callback from an unknown address",
+          eventName: "webhook.inbound.rejected",
+          attributes: {
+            "webhook.source": "tradesafe",
+            "webhook.reject_reason": "ip_not_allowed",
+            "client.address": ip ?? "",
+          },
+        });
+        throw new ApiError(403, "Invalid TradeSafe callback.");
+      }
     }
 
     const transactionId = callbackTransactionId(request.body);

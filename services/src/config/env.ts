@@ -60,7 +60,17 @@ const parseVerifyNowMode = (value: string | undefined): "sandbox" | "production"
   return value;
 };
 
-const requireInProduction = (name: string): string | undefined => {
+/** "true" or "false"; anything else is a typo worth failing on. */
+const parseFlag = (name: string, fallback = false): boolean => {
+  const value = process.env[name]?.trim().toLowerCase();
+  if (!value) return fallback;
+  if (value !== "true" && value !== "false") {
+    throw new Error(`${name} must be "true" or "false".`);
+  }
+  return value === "true";
+};
+
+const requireInProduction =(name: string): string | undefined => {
   const value = process.env[name] || undefined;
   if (isProduction && !value) throw new Error(`${name} must be set in production.`);
   return value;
@@ -144,5 +154,10 @@ export const env = {
     environment: parseTradeSafeEnvironment(process.env.TRADESAFE_ENV),
     // Random string appended to the callback URL (?token=...) so only TradeSafe can call it.
     callbackSecret: process.env.TRADESAFE_CALLBACK_SECRET,
+    // Also reject callbacks from outside TradeSafe's published IPs. Off by default.
+    callbackIpAllowlist: parseFlag("TRADESAFE_CALLBACK_IP_ALLOWLIST"),
   },
+  // The API is reached through a cloudflared tunnel on this machine, so CF-Connecting-IP
+  // can be trusted on requests that arrive from the local cloudflared.
+  cloudflareTunnel: parseFlag("CLOUDFLARE_TUNNEL"),
 } as const;
