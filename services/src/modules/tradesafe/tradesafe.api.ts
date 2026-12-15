@@ -4,18 +4,15 @@
  * (github.com/tradesafe/woocommerce, helpers/class-tradesafeapiclient.php).
  */
 import { tradesafeQuery } from "../../config/tradesafe.js";
+import type { TradeSafeTransactionState } from "./tradesafe.states.js";
 
-// Transaction states seen in TradeSafe callbacks.
-export type TradeSafeTransactionState =
-  | "CREATED"
-  | "FUNDS_DEPOSITED"
-  | "FUNDS_RECEIVED"
-  | "INITIATED"
-  | "DELIVERED"
-  | "FUNDS_RELEASED"
-  | "REFUNDED"
-  | "ADMIN_REFUNDED"
-  | (string & {});
+export {
+  CLOSED_STATES,
+  FUNDED_STATES,
+  holdsMoney,
+  UNPAID_STATES,
+  type TradeSafeTransactionState,
+} from "./tradesafe.states.js";
 
 export type TradeSafeTransaction = {
   id: string;
@@ -25,42 +22,6 @@ export type TradeSafeTransaction = {
   /** TradeSafe's own fee incl. VAT. Depends on how the buyer paid, so final once funded. */
   calculation: { processingFeeTotal: number | null } | null;
 };
-
-/** Not paid: the buyer can still use the checkout link. */
-export const UNPAID_STATES: ReadonlySet<string> = new Set([
-  "CREATED",
-  "ACCEPTED",
-  "PAYMENT_FAILED",
-]);
-/** Paid, and not (entirely) paid out or refunded yet. */
-export const FUNDED_STATES: ReadonlySet<string> = new Set([
-  "FUNDS_RECEIVED",
-  "INITIATED",
-  "DELIVERED",
-]);
-/** Closed without the money reaching the seller. */
-export const CLOSED_STATES: ReadonlySet<string> = new Set([
-  "CANCELED",
-  "REFUNDED",
-  "DECLINED",
-  "ABANDONED",
-  "ADMIN_CANCELED",
-  "ADMIN_REFUNDED",
-]);
-
-/** Milestones whose money hasn't gone to the seller or back to the buyer. */
-const HELD_ALLOCATION_STATES: ReadonlySet<string> = new Set([
-  "CREATED",
-  "INITIATED",
-  "IN_TRANSIT",
-  "PENDING_ACCEPTANCE",
-  "DISPUTED",
-]);
-
-/** Whether TradeSafe still holds any of the client's money. */
-export const holdsMoney = (transaction: Pick<TradeSafeTransaction, "state" | "allocations">) =>
-  !CLOSED_STATES.has(transaction.state) &&
-  transaction.allocations.some((allocation) => HELD_ALLOCATION_STATES.has(allocation.state));
 
 const str = (value: string) => JSON.stringify(value);
 

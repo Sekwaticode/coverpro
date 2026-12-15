@@ -15,11 +15,14 @@ import {
 } from "../contracts/contracts.service.js";
 import { cancelContract } from "../contracts/cancellation.service.js";
 import { ApiError } from "../../utils/api-error.js";
+import { cancelTradeSafeTransaction, type TradeSafeTransaction } from "./tradesafe.api.js";
 import {
-  cancelTradeSafeTransaction,
+  DISPUTE_STATES,
   FUNDED_STATES,
-  type TradeSafeTransaction,
-} from "./tradesafe.api.js";
+  REFUND_STATES,
+  RELEASED_ALLOCATION_STATES,
+  STUCK_STATES,
+} from "./tradesafe.states.js";
 
 export { getTradeSafeTransaction } from "./tradesafe.api.js";
 
@@ -196,8 +199,6 @@ const loadContractMilestones = async (contractId: string): Promise<ContractMiles
     .innerJoin(contracts, eq(contracts.id, contract_milestones.contract_id))
     .where(eq(contract_milestones.contract_id, contractId))) as ContractMilestoneRow[];
 
-const RELEASED_ALLOCATION_STATES = new Set(["DELIVERED", "FUNDS_RELEASED"]);
-
 /**
  * TradeSafe can release a milestone without CoverPro asking (the client accepted via
  * TradeSafe's email/SMS link, or the inspection period ran out). Record those as
@@ -264,9 +265,6 @@ const syncReleasedMilestones = async (transaction: TradeSafeTransaction, contrac
   }
 };
 
-const REFUND_STATES = new Set(["CANCELED", "REFUNDED", "ADMIN_CANCELED", "ADMIN_REFUNDED"]);
-const DISPUTE_STATES = new Set(["DISPUTED", "DISPUTED_EXTENDED", "DISPUTED_RENEGOTIATE"]);
-
 /** Disputes and refunds are handled by TradeSafe; make sure both sides know. */
 const notifyEscrowProblems = async (transaction: TradeSafeTransaction, contractId: string) => {
   const disputed =
@@ -314,8 +312,6 @@ const notifyEscrowProblems = async (transaction: TradeSafeTransaction, contractI
       : { ...notification, recipientId: milestone.freelancerId! },
   );
 };
-
-const STUCK_STATES = new Set(["PAYMENT_ERROR", "LEGAL", "ADMIN_SUSPENDED"]);
 
 /** Situations only a person can sort out with TradeSafe. */
 const alertOnStuckEscrow = async (

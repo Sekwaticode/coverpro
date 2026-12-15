@@ -32,7 +32,7 @@ import { ApiError } from "../../utils/api-error.js";
 import { closeBookingsOfAccount } from "../bookings/bookings.service.js";
 import { queueEmail } from "../email/email.service.js";
 import { disconnectUser } from "../messaging/messaging.socket.js";
-import { CLOSED_STATES } from "../tradesafe/tradesafe.api.js";
+import { CLOSED_STATES, UNPAID_STATES } from "../tradesafe/tradesafe.api.js";
 
 const DAY_SECONDS = 24 * 60 * 60;
 
@@ -215,9 +215,7 @@ const assertDeletable = async (accountId: string) => {
           ...CLOSED_STATES,
           "FUNDS_RELEASED",
           // Not paid yet; closing the booking below deals with it.
-          "CREATED",
-          "ACCEPTED",
-          "PAYMENT_FAILED",
+          ...UNPAID_STATES,
         ]),
       ),
     )
