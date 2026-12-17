@@ -138,8 +138,12 @@ export const env = {
     // Keys the hash that spots an ID used on two accounts. Must never change.
     hashSecret: process.env.IDENTITY_HASH_SECRET || undefined,
   },
-  // Pros must be verified to work. Off only in development without VerifyNow.
-  identityRequired: isProduction || Boolean(process.env.VERIFYNOW_API_KEY),
+  // Pros must be verified to work. While VerifyNow is in sandbox the check is
+  // optional (pros can still try it) unless IDENTITY_REQUIRED=true.
+  identityRequired:
+    isProduction ||
+    (Boolean(process.env.VERIFYNOW_API_KEY) &&
+      (process.env.VERIFYNOW_MODE === "production" || parseFlag("IDENTITY_REQUIRED"))),
   oneMinuteLogsApiKey: process.env.ONE_MINUTE_LOGS_API_KEY,
   adminSessionSecret: process.env.ADMIN_SESSION_SECRET,
   freelancerDashboard: process.env.FREELANCER_DASHBOARD,
