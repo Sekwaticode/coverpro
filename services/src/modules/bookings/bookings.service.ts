@@ -110,21 +110,7 @@ export const requestBooking = async (
     throw new ApiError(403, "You can't book your own service.");
   }
 
-  const [open] = await db
-    .select({ id: service_bookings.id })
-    .from(service_bookings)
-    .where(
-      and(
-        eq(service_bookings.client_id, clientId),
-        eq(service_bookings.listing_id, listing.id),
-        inArray(service_bookings.status, OPEN_STATUSES),
-      ),
-    )
-    .limit(1);
-  if (open) {
-    throw new ApiError(409, "You already have an open request for this service.");
-  }
-
+  // Several open requests for one service are fine: a client can need the same job done twice.
   const [booking] = await db
     .insert(service_bookings)
     .values({

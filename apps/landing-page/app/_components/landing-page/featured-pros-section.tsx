@@ -1,7 +1,8 @@
-import { ArrowRight, Clock, ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { ProfileCard } from "@/components/ui/profile-card";
 
 import { rand, type PublicService } from "../public-services";
 import { SectionHeading } from "./section-heading";
@@ -11,6 +12,7 @@ type FeaturedService = PublicService & {
     type: "Freelancer" | "Agency";
     profileId: string;
     name: string;
+    avatarUrl: string | null;
     verified: boolean;
   } | null;
 };
@@ -31,6 +33,54 @@ async function getNewestServices(): Promise<FeaturedService[]> {
   } catch {
     return [];
   }
+}
+
+function ServiceCard({
+  service,
+  owner,
+}: {
+  service: FeaturedService;
+  owner: NonNullable<FeaturedService["owner"]>;
+}) {
+  return (
+    <ProfileCard
+      className="h-full"
+      name={owner.name}
+      avatarSrc={owner.avatarUrl ?? undefined}
+      role={
+        <>
+          <span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs">
+            {service.category}
+            {owner.verified && (
+              <span className="inline-flex items-center gap-1">
+                <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-primary" />
+                Identity verified
+              </span>
+            )}
+          </span>
+          <span className="mt-3 block text-base font-semibold text-foreground">{service.title}</span>
+        </>
+      }
+      bio={<span className="line-clamp-3">{service.description}</span>}
+      stats={[
+        { label: "Fixed price", value: rand(service.price) },
+        {
+          label: "Delivery",
+          value: `${service.deliveryDays} ${service.deliveryDays === 1 ? "day" : "days"}`,
+        },
+      ]}
+      primaryAction={
+        <Button asChild className="rounded-full font-semibold">
+          <Link
+            href={`/${owner.type === "Agency" ? "agency" : "talent"}/${owner.profileId}#services`}
+            aria-label={`View service: ${service.title}`}
+          >
+            View service
+          </Link>
+        </Button>
+      }
+    />
+  );
 }
 
 export async function FeaturedProsSection() {
@@ -56,32 +106,7 @@ export async function FeaturedProsSection() {
 
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {services.map((service) => (
-            <Link
-              key={service.id}
-              href={`/${service.owner!.type === "Agency" ? "agency" : "talent"}/${service.owner!.profileId}#services`}
-              className="flex flex-col rounded-3xl border border-border p-6 transition hover:-translate-y-1 hover:border-primary/50"
-            >
-              <span className="self-start rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">
-                {service.category}
-              </span>
-              <h3 className="mt-4 text-lg font-semibold text-foreground">{service.title}</h3>
-              <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground">
-                {service.description}
-              </p>
-              <p className="mt-4 flex items-center gap-1.5 text-sm text-foreground">
-                {service.owner!.name}
-                {service.owner!.verified && (
-                  <ShieldCheck aria-label="Identity verified" className="h-4 w-4 text-primary" />
-                )}
-              </p>
-              <div className="mt-auto flex items-center justify-between border-t border-border pt-4 text-sm">
-                <strong>{rand(service.price)}</strong>
-                <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Clock className="h-3.5 w-3.5" />
-                  {service.deliveryDays} {service.deliveryDays === 1 ? "day" : "days"}
-                </span>
-              </div>
-            </Link>
+            <ServiceCard key={service.id} service={service} owner={service.owner!} />
           ))}
         </div>
       </div>

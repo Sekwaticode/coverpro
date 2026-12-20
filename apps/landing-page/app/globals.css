@@ -26,6 +26,13 @@
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
 
+  /* Names used by components/ui/profile-card, mapped to the same palette. */
+  --color-ink: var(--foreground);
+  --color-ink-soft: var(--muted-foreground);
+  --color-surface: var(--card);
+  --color-surface-muted: var(--muted);
+  --color-line: var(--border);
+
   --animate-marquee: marquee var(--duration) infinite linear;
   --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
 }

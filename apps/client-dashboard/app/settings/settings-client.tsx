@@ -23,7 +23,14 @@ const extractClerkError = (error: unknown): string => {
       );
     }
   }
-  return error instanceof Error ? error.message : "Something went wrong.";
+  const message = error instanceof Error ? error.message : "";
+  if (/network ?error|failed to fetch|load failed/i.test(message)) {
+    return "We couldn't connect. Please check your internet connection and try again.";
+  }
+  // Clerk's own runtime errors are written for developers.
+  return message && !/clerk|https?:\/\//i.test(message)
+    ? message
+    : "Something went wrong. Please try again.";
 };
 
 const inputClass =

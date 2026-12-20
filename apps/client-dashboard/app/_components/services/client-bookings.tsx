@@ -171,6 +171,11 @@ export function ClientBookings() {
                     · {rand(booking.price)} · requested{" "}
                     {formatDistanceToNow(new Date(booking.createdAt), { addSuffix: true })}
                   </p>
+                  {booking.note && (
+                    <p className="mt-2 line-clamp-2 text-xs leading-5 break-words text-[#6b6763]">
+                      Your note: {booking.note}
+                    </p>
+                  )}
                   {booking.status === "DECLINED" && booking.declineReason && (
                     <p className="mt-3 rounded-xl bg-[#fcf8f5] px-4 py-3 text-sm text-[#5f5b57]">
                       “{booking.declineReason}”

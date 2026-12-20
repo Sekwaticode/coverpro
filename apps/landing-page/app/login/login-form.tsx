@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { SubmitEvent, useEffect, useState } from "react";
+import { getAuthErrorMessage } from "@/lib/auth-error";
 import { finishSignIn } from "@/lib/finish-sign-in";
 import styles from "../signup/signup.module.css";
 import { useAuth, useClerk, useSignIn, useUser } from "@clerk/nextjs";
@@ -117,9 +118,7 @@ export function LoginForm() {
     } catch (error) {
       setIsError(true);
       setStatus(
-        error instanceof Error
-          ? error.message
-          : "We could not log you in. Please check your credentials.",
+        getAuthErrorMessage(error, "We couldn't log you in. Please try again."),
       );
     }
   }
@@ -143,11 +142,7 @@ export function LoginForm() {
     } catch (error) {
       setIsError(true);
       setStatus(
-        error instanceof Error
-          ? error.message
-          : error && typeof error === "object" && "message" in error
-            ? String(error.message)
-            : `${provider} login could not be started.`,
+        getAuthErrorMessage(error, `${provider} login couldn't be started. Please try again.`),
       );
     }
   }
@@ -169,7 +164,7 @@ export function LoginForm() {
     } catch (error) {
       setIsError(true);
       setStatus(
-        error instanceof Error ? error.message : "Invalid verification code.",
+        getAuthErrorMessage(error, "We couldn't verify that code. Please try again."),
       );
     }
   }

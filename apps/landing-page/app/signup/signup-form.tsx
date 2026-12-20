@@ -5,6 +5,7 @@ import { SubmitEvent, useEffect, useState } from "react";
 import { provinces, SOUTH_AFRICA_CODE } from "./provinces";
 import styles from "./signup.module.css";
 import { useAuth, useSignUp, useClerk, useUser } from "@clerk/nextjs";
+import { getAuthErrorMessage } from "@/lib/auth-error";
 import { finishSignIn } from "@/lib/finish-sign-in";
 
 interface SignupFormProps {
@@ -47,15 +48,10 @@ export function SignupForm({ role }: SignupFormProps) {
   }, [buildUrlWithAuth, getToken, user, role]);
 
   function getErrorMessage(error: unknown) {
-    if (error instanceof Error) {
-      return error.message;
-    }
-
-    if (error && typeof error === "object" && "message" in error) {
-      return String(error.message);
-    }
-
-    return "We couldn't create account. Please check your details and try again.";
+    return getAuthErrorMessage(
+      error,
+      "We couldn't create your account. Please check your details and try again.",
+    );
   }
 
   async function redirectWithSessionToken() {

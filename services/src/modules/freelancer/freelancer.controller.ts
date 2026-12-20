@@ -1,4 +1,5 @@
 import { requireVerifiedOwner } from "../identity/identity.service.js";
+import { hasPayoutDetails } from "../tradesafe/tradesafe.payouts.js";
 import { RequestHandler } from "express";
 import { ApiError } from "../../utils/api-error.js";
 import { asyncHandler } from "../../utils/async-handler.js";
@@ -45,6 +46,9 @@ export const upsertFreelanceProfile: RequestHandler = asyncHandler(
   async (request, response) => {
     const auth = requireFreelancer(request);
     await requireVerifiedOwner({ freelancerId: auth.userId });
+    if (!(await hasPayoutDetails({ freelancerId: auth.userId }))) {
+      throw new ApiError(409, "Add your payout details before saving your profile (Payout details).");
+    }
     const metadata = request.body?.freelancer_metadata as
       | Record<string, any>
       | undefined;

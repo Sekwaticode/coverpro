@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SubmitEvent, useState } from "react";
 import styles from "../signup/signup.module.css";
 import { useSignIn } from "@clerk/nextjs";
+import { getAuthErrorMessage } from "@/lib/auth-error";
 
 export function ForgotPasswordForm() {
   const { signIn, fetchStatus } = useSignIn();
@@ -42,9 +43,7 @@ export function ForgotPasswordForm() {
     } catch (error) {
       setIsError(true);
       setStatus(
-        error instanceof Error
-          ? error.message
-          : "Unable to send the reset code.",
+        getAuthErrorMessage(error, "We couldn't send the reset code. Please try again."),
       );
     }
   }
@@ -54,12 +53,13 @@ export function ForgotPasswordForm() {
     setIsError(false);
 
     try {
-      await signIn?.resetPasswordEmailCode.sendCode();
+      const { error } = await signIn!.resetPasswordEmailCode.sendCode();
+      if (error) throw error;
       setStatus("A new verification code has been sent.");
     } catch (error) {
       setIsError(true);
       setStatus(
-        error instanceof Error ? error.message : "Unable to resend the code.",
+        getAuthErrorMessage(error, "We couldn't resend the code. Please try again."),
       );
     }
   }
@@ -77,7 +77,7 @@ export function ForgotPasswordForm() {
 
     if (error) {
       setIsError(true);
-      setStatus(error.message);
+      setStatus(getAuthErrorMessage(error, "We couldn't verify that code. Please try again."));
       return;
     }
 
@@ -106,7 +106,7 @@ export function ForgotPasswordForm() {
 
     if (error) {
       setIsError(true);
-      setStatus(error.message);
+      setStatus(getAuthErrorMessage(error, "We couldn't reset your password. Please try again."));
       return;
     }
 

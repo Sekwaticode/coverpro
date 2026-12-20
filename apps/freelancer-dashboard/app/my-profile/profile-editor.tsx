@@ -15,6 +15,7 @@ import {
   useIdentityVerification,
 } from "../_components/identity/identity-verification";
 import { IdVerifiedBadge } from "../_components/identity/id-verified-badge";
+import { usePayoutDetails } from "../_components/services/payout-details-form";
 import { getProfileStrength } from "@/lib/profile-strength";
 import { countries } from "@/utils/countries";
 import {
@@ -542,6 +543,8 @@ export function ProfileEditor({
   const { user, isLoaded } = useUser();
   const isEditing = initialEditing;
   const { data: identity } = useIdentityVerification();
+  const { data: payouts } = usePayoutDetails();
+  const hasPayouts = payouts?.configured === true;
   const {
     register,
     handleSubmit,
@@ -915,6 +918,7 @@ export function ProfileEditor({
     JSON.stringify({ skills, languages, portfolio }) !== savedDynamicValues;
 
   const canSave =
+    hasPayouts &&
     (isDirty || hasDynamicChanges) &&
     isValid &&
     skills.length >= 3 &&
@@ -1033,6 +1037,24 @@ export function ProfileEditor({
               matches your document.
             </p>
             <IdentityVerification />
+          </section>
+        )}
+
+        {payouts && !hasPayouts && (
+          <section className="mt-8 flex flex-col justify-between gap-4 rounded-2xl border border-[#ebcfbf] bg-white p-5 sm:flex-row sm:items-center sm:p-6">
+            <div>
+              <h2 className="text-lg font-semibold">Add your payout details</h2>
+              <p className="mt-1.5 text-sm text-[#77736f]">
+                You can save your profile once we know where to pay you.
+              </p>
+            </div>
+            <Link
+              href="/payout-details"
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#272624] px-4 text-sm font-semibold text-white hover:bg-[#3e3c39]"
+            >
+              Add payout details
+              <Icon icon="solar:arrow-right-linear" width="18" />
+            </Link>
           </section>
         )}
 
@@ -1624,7 +1646,9 @@ export function ProfileEditor({
 
             <div className="sticky bottom-4 z-20 flex items-center justify-between gap-4 rounded-2xl border border-black/9 bg-white/95 p-4 shadow-xl shadow-black/8 backdrop-blur">
               <p className="hidden text-xs text-[#7c7874] sm:block">
-                Review your changes before saving.
+                {payouts && !hasPayouts
+                  ? "Add your payout details before saving."
+                  : "Review your changes before saving."}
               </p>
               <button
                 type="submit"
