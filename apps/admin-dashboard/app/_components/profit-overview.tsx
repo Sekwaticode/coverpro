@@ -18,7 +18,6 @@ import { formatKey } from "@/lib/workspace";
 export interface ProfitData {
   feeRate: number;
   total: number;
-  fees: number;
   thisMonth: number;
   lastMonth: number;
   yearToDate: number;
@@ -102,7 +101,7 @@ export function ProfitOverview({ data }: { data: ProfitData }) {
   const split = data.processed
     ? [
         { label: "Paid to pros and companies", value: data.paidToPros, swatch: "bg-[var(--cpd-accent-deep)]" },
-        { label: "CoverPro fees", value: data.fees, swatch: "bg-[var(--cpd-accent)]" },
+        { label: "CoverPro fees", value: data.total, swatch: "bg-[var(--cpd-accent)]" },
       ]
     : [];
   return (
