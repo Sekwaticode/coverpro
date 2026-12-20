@@ -49,6 +49,7 @@ export type AgencyChatMessage =
       time: string;
       note?: string;
       deliveryLink?: string;
+      files?: import("../contracts/file-picker").StoredFile[];
       dueDate?: string;
     }
   | {

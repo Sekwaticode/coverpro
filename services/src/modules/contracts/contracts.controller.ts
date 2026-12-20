@@ -1,6 +1,7 @@
 import { RequestHandler } from "express";
 import { ApiError } from "../../utils/api-error.js";
 import { asyncHandler } from "../../utils/async-handler.js";
+import { filesFrom } from "../../utils/uploaded-files.js";
 import { requireClientAuth as requireClient } from "../listings/listings.owner.js";
 import { requireFreelancer } from "../freelancer/freelancer.controller.js";
 import { getAgencyIdForMember } from "../agency/agency.service.js";
@@ -115,6 +116,8 @@ export const submitMilestoneWork: RequestHandler = asyncHandler(
       }
     }
 
+    const files = filesFrom(request.body);
+
     const milestone = await submitContractMilestone(
       requireUuid(request.params.contractId, "Contract"),
       requireUuid(request.params.milestoneId, "Milestone"),
@@ -122,6 +125,7 @@ export const submitMilestoneWork: RequestHandler = asyncHandler(
       submissionMessage,
       rawLink || undefined,
       agencyId,
+      files,
     );
 
     await emitConversationUpdate(milestone.conversationId, auth.userId);

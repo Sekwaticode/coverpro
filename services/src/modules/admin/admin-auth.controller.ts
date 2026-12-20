@@ -58,8 +58,8 @@ export const loginAdminHandler: RequestHandler = asyncHandler(async (request, re
   });
 });
 
-// Reads worth a record: personal details, and raw Redis values.
-const AUDITED_READS = /^\/(accounts|system\/redis\/keys\/.+|audit-log)$/;
+// Reads worth a record: personal details, private chats, and raw Redis values.
+const AUDITED_READS = /^\/(accounts|disputes\/.+|system\/redis\/keys\/.+|audit-log)$/;
 
 /** Records every change made through the admin API, and sensitive reads. */
 export const auditAdminRequests: RequestHandler = asyncHandler(async (request, _response, next) => {

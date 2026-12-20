@@ -49,6 +49,12 @@ const sections: LegalSection[] = [
           updates.
         </p>
         <p>
+          If a dispute is opened on a contract, our team reviews that
+          contract&apos;s bookings, payments, submitted work, files and chat
+          messages so we can help resolve it. Statements and files added to a
+          dispute are shared with the other side.
+        </p>
+        <p>
           We may also use aggregated or de-identified information to understand
           marketplace trends and improve product performance.
         </p>

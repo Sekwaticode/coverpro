@@ -1,5 +1,6 @@
 "use client";
 
+import type { StoredFile } from "../_components/contracts/file-picker";
 import { useAuth } from "@clerk/nextjs";
 import {
   type InfiniteData,
@@ -396,6 +397,7 @@ export function MessagesDashboard({
           amount?: number;
           submissionMessage?: string;
           submissionDeliveryLink?: string | null;
+          submissionFiles?: StoredFile[];
           requirements?: string | null;
           dueDate?: string;
         } | null;
@@ -422,6 +424,7 @@ export function MessagesDashboard({
           time: format(message.createdAt),
           note: payload?.submissionMessage ?? payload?.requirements ?? undefined,
           deliveryLink: payload?.submissionDeliveryLink ?? undefined,
+          files: payload?.submissionFiles,
           dueDate: payload?.dueDate,
         };
       }

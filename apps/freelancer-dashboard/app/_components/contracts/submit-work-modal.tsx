@@ -3,6 +3,7 @@
 import { Icon } from "@iconify/react";
 import { useState } from "react";
 import type { Contract } from "./types";
+import { FilePicker, readFiles, type NewFile } from "./file-picker";
 
 type SubmitWorkModalProps = {
   contract: Contract;
@@ -10,6 +11,7 @@ type SubmitWorkModalProps = {
   onSubmit: (input: {
     submissionMessage: string;
     submissionDeliveryLink?: string;
+    files?: NewFile[];
   }) => Promise<void>;
 };
 
@@ -18,6 +20,7 @@ export function SubmitWorkModal({ contract, onClose, onSubmit }: SubmitWorkModal
   const [comment, setComment] = useState("");
   const [commentError, setCommentError] = useState("");
   const [deliveryLink, setDeliveryLink] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -36,6 +39,7 @@ export function SubmitWorkModal({ contract, onClose, onSubmit }: SubmitWorkModal
       await onSubmit({
         submissionMessage: normalizedComment,
         submissionDeliveryLink: deliveryLink.trim() || undefined,
+        files: await readFiles(files),
       });
       setSubmitted(true);
     } catch (error) {
@@ -107,6 +111,14 @@ export function SubmitWorkModal({ contract, onClose, onSubmit }: SubmitWorkModal
           Deliverable link <span className="font-normal text-[#8f8b87]">(optional)</span>
           <input type="url" value={deliveryLink} onChange={(event) => setDeliveryLink(event.target.value)} placeholder="https://…" className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e77840]" />
         </label>
+        <div className="mt-4">
+          <FilePicker
+            label="Upload completed work (optional)"
+            files={files}
+            disabled={submitting}
+            onChange={setFiles}
+          />
+        </div>
         {submitError && <p className="mt-3 text-xs text-[#a65050]">{submitError}</p>}
         <div className="mt-6 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="h-11 cursor-pointer rounded-xl border border-black/10 px-5 text-sm font-semibold">Cancel</button>

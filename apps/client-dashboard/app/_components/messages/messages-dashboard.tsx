@@ -1,5 +1,6 @@
 "use client";
 
+import { FileLinks, type StoredFile } from "../contracts/file-picker";
 import { Icon } from "@iconify/react";
 import { useAuth, useUser } from "@clerk/nextjs";
 import {
@@ -460,6 +461,7 @@ export function MessagesDashboard({
           amount?: number;
           submissionMessage?: string;
           submissionDeliveryLink?: string | null;
+          submissionFiles?: StoredFile[];
           requirements?: string | null;
           dueDate?: string;
         } | null;
@@ -487,6 +489,7 @@ export function MessagesDashboard({
           submissionMessage:
             payload?.submissionMessage ?? payload?.requirements ?? undefined,
           submissionDeliveryLink: payload?.submissionDeliveryLink ?? undefined,
+          submissionFiles: payload?.submissionFiles,
           dueDate: payload?.dueDate,
         };
       }
@@ -1532,6 +1535,7 @@ function TransactionMessage({
                     {message.submissionMessage}
                   </p>
                 )}
+                <FileLinks files={message.submissionFiles} />
                 {message.submissionDeliveryLink && (
                   <a
                     href={message.submissionDeliveryLink}

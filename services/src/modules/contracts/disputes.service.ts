@@ -29,7 +29,7 @@ export type DisputeActor =
   | { role: "CLIENT"; userId: string }
   | { role: "PRO"; actor: ProActor };
 
-const assertParty = (contract: ContractForCancel, party: DisputeActor) => {
+export const assertParty = (contract: ContractForCancel, party: DisputeActor) => {
   if (party.role === "PRO") assertPro(contract, party.actor);
   else if (contract.clientId !== party.userId) throw new ApiError(404, "Contract not found.");
 };

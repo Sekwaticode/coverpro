@@ -4,6 +4,7 @@
 import { useAuth } from "@clerk/nextjs";
 import { Icon } from "@iconify/react";
 import { useState } from "react";
+import { DisputeEvidence } from "./dispute-evidence";
 
 export type ContractDispute = {
   id: string;
@@ -92,6 +93,12 @@ export function DisputePanel({
               {busy ? "Withdrawing…" : "Withdraw dispute"}
             </button>
           )}
+          <DisputeEvidence
+            contractId={contractId}
+            disputeId={dispute.id}
+            side={side}
+            scope={scope}
+          />
         </div>
       ) : (
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -134,7 +141,8 @@ export function DisputePanel({
             </h3>
             <p className="mt-2 text-sm leading-6 text-[#77736f]">
               Try to settle it in the chat first. A dispute goes to CoverPro&apos;s team and is
-              shared with the {other}. Money still in escrow stays there unless the client approves
+              shared with the {other}. They can see your contract, chat and submitted work, and you can
+              add photos and files once it&apos;s open. Money still in escrow stays there unless the client approves
               work or the contract is cancelled.
             </p>
             <textarea

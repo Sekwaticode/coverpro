@@ -7,6 +7,8 @@ import {
   withdrawCancellationHandler,
 } from "./cancellation.controller.js";
 import {
+  addDisputeStatementHandler,
+  getDisputeEntriesHandler,
   openDisputeHandler,
   withdrawDisputeHandler,
 } from "./disputes.controller.js";
@@ -42,6 +44,8 @@ contractsRouter.post(
 contractsRouter.post("/:contractId/finish", isAuthenticated, finishContract);
 // Disputes: either side opens one; CoverPro's team resolves it.
 contractsRouter.post("/:contractId/disputes", isAuthenticated, openDisputeHandler);
+contractsRouter.get("/:contractId/disputes/:disputeId/entries", isAuthenticated, getDisputeEntriesHandler);
+contractsRouter.post("/:contractId/disputes/:disputeId/entries", isAuthenticated, addDisputeStatementHandler);
 contractsRouter.post("/:contractId/disputes/:disputeId/withdraw", isAuthenticated, withdrawDisputeHandler);
 // Cancellation: the pro cancels directly; the client requests and the pro responds.
 contractsRouter.post("/:contractId/cancel", isAuthenticated, cancelContractHandler);

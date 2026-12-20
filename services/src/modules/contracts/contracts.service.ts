@@ -27,7 +27,9 @@ import {
 } from "../tradesafe/tradesafe.api.js";
 import { logger } from "../../config/logger.js";
 import { ApiError } from "../../utils/api-error.js";
-import type { ListingMilestone } from "../../database/schema.js";
+import { deleteDocuments } from "../../utils/upload-documents.js";
+import { storeFiles } from "../../utils/uploaded-files.js";
+import type { ListingMilestone, StoredFile } from "../../database/schema.js";
 import { sendNotification } from "../../events/publisher.js";
 import { emitConversationUpdate } from "../messaging/messaging.socket.js";
 import { getJSSContribution } from "../freelancer/freelancer.service.js";
@@ -774,6 +776,7 @@ export const submitContractMilestone = async (
   submissionMessage: string,
   submissionDeliveryLink?: string,
   agencyId?: string | null,
+  files: StoredFile[] = [],
 ) => {
   const [milestone] = await db
     .select({
@@ -820,17 +823,53 @@ export const submitContractMilestone = async (
     );
   }
 
-  // Delivery is only completed on TradeSafe when the client approves (see review),
-  // so the inspection clock never runs while work is still under review.
-  await startMilestoneAllocation(milestone.milestoneId);
+  const { documents: submissionFiles, uploadedIds } = await storeFiles(
+    `contracts/${milestone.contractId}/${milestone.milestoneId}`,
+    files,
+  );
+  try {
+    // Delivery is only completed on TradeSafe when the client approves (see review),
+    // so the inspection clock never runs while work is still under review.
+    await startMilestoneAllocation(milestone.milestoneId);
+    await recordSubmission(milestone, freelancerId, {
+      submissionMessage,
+      submissionDeliveryLink: submissionDeliveryLink ?? null,
+      submissionFiles,
+    });
+  } catch (error) {
+    await deleteDocuments(uploadedIds);
+    throw error;
+  }
 
+  return milestone;
+};
+
+/** Saves the hand-in on the milestone and posts it to the contract's chat. */
+const recordSubmission = async (
+  milestone: {
+    contractId: string;
+    contractTitle: string;
+    clientId: string;
+    milestoneId: string;
+    milestoneTitle: string;
+    milestoneAmount: string;
+    conversationId: string;
+  },
+  freelancerId: string,
+  submission: {
+    submissionMessage: string;
+    submissionDeliveryLink: string | null;
+    submissionFiles: StoredFile[];
+  },
+) => {
   const now = new Date();
   await db.transaction(async (transaction) => {
     await transaction
       .update(contract_milestones)
       .set({
-        submission_message: submissionMessage,
-        submission_delivery_link: submissionDeliveryLink ?? null,
+        submission_message: submission.submissionMessage,
+        submission_delivery_link: submission.submissionDeliveryLink,
+        submission_files: submission.submissionFiles,
         payment_requested_at: now,
         updated_at: now,
       })
@@ -850,8 +889,7 @@ export const submitContractMilestone = async (
           contractTitle: milestone.contractTitle,
           milestoneTitle: milestone.milestoneTitle,
           amount: Number(milestone.milestoneAmount),
-          submissionMessage,
-          submissionDeliveryLink: submissionDeliveryLink ?? null,
+          ...submission,
         },
       })
       .returning({ id: messages.id, createdAt: messages.created_at });
@@ -879,8 +917,6 @@ export const submitContractMilestone = async (
         ),
       );
   });
-
-  return milestone;
 };
 
 export const reviewContractMilestone = async (
@@ -1086,6 +1122,7 @@ export const reviewContractMilestone = async (
               contractTitle: milestone.contractTitle,
               milestoneTitle: milestone.milestoneTitle,
               amount: Number(milestone.milestoneAmount),
+              feedback,
             },
             created_at: now,
           },

@@ -696,6 +696,15 @@ export const contracts = pgTable(
   ],
 );
 
+/** A file uploaded through CoverPro and kept in ImageKit. */
+export type StoredFile = {
+  fileId: string;
+  fileUrl: string;
+  fileName: string;
+  mimeType: string;
+  fileSize: number;
+};
+
 export const contract_milestones = pgTable(
   "contract_milestones",
   {
@@ -717,6 +726,8 @@ export const contract_milestones = pgTable(
     }),
     submission_message: text("submission_message"),
     submission_delivery_link: text("submission_delivery_link"),
+    // Files of the latest submission. Earlier ones stay in the chat's event payloads.
+    submission_files: jsonb("submission_files").$type<StoredFile[]>().notNull().default([]),
     completed_at: timestamp("completed_at", { withTimezone: true }),
     created_at: timestamp("created_at", { withTimezone: true })
       .defaultNow()
@@ -1585,6 +1596,42 @@ export const support_requests = pgTable(
 );
 
 /** People who can sign in to the admin dashboard. Created with `npm run admin`. */
+/**
+ * What was said and handed in during a dispute: statements and evidence from both sides,
+ * requests from CoverPro, and the team's private notes.
+ */
+export const dispute_entries = pgTable(
+  "dispute_entries",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    dispute_id: uuid("dispute_id")
+      .notNull()
+      .references(() => contract_disputes.id, { onDelete: "cascade" }),
+    // STATEMENT (client or pro) | REQUEST (CoverPro asks for something) | NOTE (admins only)
+    kind: text("kind").notNull(),
+    // CLIENT | PRO | ADMIN
+    author_role: text("author_role").notNull(),
+    author_id: text("author_id").references(() => accounts.auth_id, { onDelete: "set null" }),
+    admin_id: uuid("admin_id").references((): AnyPgColumn => admin_users.id, {
+      onDelete: "set null",
+    }),
+    // For a REQUEST: CLIENT | PRO | BOTH
+    requested_from: text("requested_from"),
+    body: text("body").notNull(),
+    files: jsonb("files").$type<StoredFile[]>().notNull().default([]),
+    created_at: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("dispute_entries_dispute_created_idx").on(table.dispute_id, table.created_at),
+    check(
+      "dispute_entries_kind_check",
+      sql`(${table.kind} = 'STATEMENT' AND ${table.author_role} IN ('CLIENT', 'PRO')) OR (${table.kind} IN ('REQUEST', 'NOTE') AND ${table.author_role} = 'ADMIN')`,
+    ),
+  ],
+);
+
 export const admin_users = pgTable("admin_users", {
   id: uuid("id").defaultRandom().primaryKey(),
   email: text("email").notNull().unique(),

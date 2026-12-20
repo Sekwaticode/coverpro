@@ -12,7 +12,13 @@ import {
   streamLogsHandler,
 } from "./admin.controller.js";
 import { auditAdminRequests, getAuditLogHandler, loginAdminHandler } from "./admin-auth.controller.js";
-import { getDisputesHandler, resolveDisputeHandler } from "./admin-disputes.controller.js";
+import {
+  addDisputeEntryHandler,
+  getDisputeCaseHandler,
+  getDisputeMessagesHandler,
+  getDisputesHandler,
+  resolveDisputeHandler,
+} from "./admin-disputes.controller.js";
 import { moderationRouter } from "./moderation.route.js";
 import { createWorkspaceRouter } from "../workspace/workspace.route.js";
 import { requireAdminSession } from "./admin-session.middleware.js";
@@ -25,6 +31,9 @@ adminRouter.use(requireAdminSession, auditAdminRequests);
 adminRouter.use("/moderation", moderationRouter);
 adminRouter.get("/audit-log", getAuditLogHandler);
 adminRouter.get("/disputes", getDisputesHandler);
+adminRouter.get("/disputes/:id", getDisputeCaseHandler);
+adminRouter.get("/disputes/:id/messages", getDisputeMessagesHandler);
+adminRouter.post("/disputes/:id/entries", addDisputeEntryHandler);
 adminRouter.post("/disputes/:id/resolve", resolveDisputeHandler);
 adminRouter.get("/dashboard", getDashboardHandler);
 adminRouter.get("/profits", getProfitsHandler);

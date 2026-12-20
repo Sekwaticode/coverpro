@@ -160,6 +160,7 @@ export type ClientMessage =
       milestoneId?: string;
       submissionMessage?: string;
       submissionDeliveryLink?: string;
+      submissionFiles?: import("../contracts/file-picker").StoredFile[];
       dueDate?: string;
     }
   | {

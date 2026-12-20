@@ -319,6 +319,11 @@ export const getMessages = async (
   limit = 30,
 ) => {
   await requireMember(conversationId, userId);
+  return readMessages(conversationId, cursor, limit);
+};
+
+/** A page of a chat, newest page first. The caller must check who may read it. */
+export const readMessages = async (conversationId: string, cursor?: string, limit = 30) => {
   const before = cursor ? decodeCursor(cursor) : null;
   const rows = await db
     .select({

@@ -1,5 +1,6 @@
 "use client";
 
+import { FileLinks } from "../contracts/file-picker";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -497,6 +498,7 @@ function TransactionMessage({
                     Due {message.dueDate}
                   </p>
                 )}
+                <FileLinks files={message.files} />
                 {message.status === "Submitted" && message.deliveryLink && (
                   <a
                     href={message.deliveryLink}

@@ -77,6 +77,7 @@ export type FreelancerMessage =
       time: string;
       note?: string;
       deliveryLink?: string;
+      files?: import("../contracts/file-picker").StoredFile[];
       dueDate?: string;
     }
   | {

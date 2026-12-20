@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Icon } from "../ui/icon";
 import type { AgencyContract } from "./types";
+import { FilePicker, readFiles, type NewFile } from "./file-picker";
 
 type SubmitWorkModalProps = {
   contract: AgencyContract;
@@ -10,6 +11,7 @@ type SubmitWorkModalProps = {
   onSubmit: (input: {
     submissionMessage: string;
     submissionDeliveryLink?: string;
+    files?: NewFile[];
   }) => Promise<void>;
 };
 
@@ -22,6 +24,7 @@ export function SubmitWorkModal({
   const [comment, setComment] = useState("");
   const [commentError, setCommentError] = useState("");
   const [deliveryLink, setDeliveryLink] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -40,6 +43,7 @@ export function SubmitWorkModal({
       await onSubmit({
         submissionMessage: normalizedComment,
         submissionDeliveryLink: deliveryLink.trim() || undefined,
+        files: await readFiles(files),
       });
       setSubmitted(true);
     } catch (error) {
@@ -151,6 +155,14 @@ export function SubmitWorkModal({
             className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e77840]"
           />
         </label>
+        <div className="mt-4">
+          <FilePicker
+            label="Upload completed work (optional)"
+            files={files}
+            disabled={submitting}
+            onChange={setFiles}
+          />
+        </div>
         {submitError && (
           <p className="mt-3 text-xs text-[#a65050]">{submitError}</p>
         )}

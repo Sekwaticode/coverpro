@@ -1,5 +1,6 @@
 "use client";
 
+import type { NewFile } from "../_components/contracts/file-picker";
 import type { ContractCancellationInfo } from "../_components/contracts/pro-cancellation-panel";
 import { Icon } from "@iconify/react";
 import { useAuth } from "@clerk/nextjs";
@@ -174,7 +175,7 @@ export function ContractsDashboard() {
 
   const submitWork = async (
     contract: Contract,
-    input: { submissionMessage: string; submissionDeliveryLink?: string },
+    input: { submissionMessage: string; submissionDeliveryLink?: string; files?: NewFile[] },
   ) => {
     if (!contract.currentMilestoneId) {
       throw new Error("Active milestone was not found.");
