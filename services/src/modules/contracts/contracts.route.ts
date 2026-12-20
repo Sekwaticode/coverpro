@@ -3,6 +3,7 @@ import {
   acceptCancellationHandler,
   cancelContractHandler,
   declineCancellationHandler,
+  getCancellationFeeHandler,
   requestCancellationHandler,
   withdrawCancellationHandler,
 } from "./cancellation.controller.js";
@@ -48,6 +49,7 @@ contractsRouter.get("/:contractId/disputes/:disputeId/entries", isAuthenticated,
 contractsRouter.post("/:contractId/disputes/:disputeId/entries", isAuthenticated, addDisputeStatementHandler);
 contractsRouter.post("/:contractId/disputes/:disputeId/withdraw", isAuthenticated, withdrawDisputeHandler);
 // Cancellation: the pro cancels directly; the client requests and the pro responds.
+contractsRouter.get("/:contractId/refund-fee", isAuthenticated, getCancellationFeeHandler);
 contractsRouter.post("/:contractId/cancel", isAuthenticated, cancelContractHandler);
 contractsRouter.post("/:contractId/cancellation-requests", isAuthenticated, requestCancellationHandler);
 contractsRouter.post("/:contractId/cancellation-requests/:requestId/accept", isAuthenticated, acceptCancellationHandler);

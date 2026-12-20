@@ -9,6 +9,7 @@ import {
   type RequestedFrom,
 } from "../contracts/dispute-case.service.js";
 import { getDisputes, resolveDispute } from "../contracts/disputes.service.js";
+import { chargeProRefundFee, waiveProRefundFee } from "../contracts/refund-fees.service.js";
 import { parsePagination } from "./admin.controller.js";
 import { recordAdminAction } from "./admin-auth.service.js";
 
@@ -61,6 +62,36 @@ export const addDisputeEntryHandler: RequestHandler = asyncHandler(async (reques
     message: kind === "NOTE" ? "Note saved." : "Request sent.",
     data: null,
   });
+});
+
+/** POST /admin/disputes/:id/refund-fee { amount }: the pro covers TradeSafe's refund fee. */
+export const chargeRefundFeeHandler: RequestHandler = asyncHandler(async (request, response) => {
+  const id = uuid(request.params.id, "Dispute");
+  const amount = Math.round(Number(request.body?.amount) * 100) / 100;
+  if (typeof request.body?.amount !== "number" || !(amount > 0)) {
+    throw new ApiError(400, "Enter the refund fee TradeSafe charged, in rand.");
+  }
+  await chargeProRefundFee(id, amount);
+  await recordAdminAction({
+    admin: request.admin!,
+    action: "REFUND_FEE_CHARGED",
+    target: `${id}: R${amount.toFixed(2)}`,
+    ip: request.ip,
+  });
+  response.status(201).json({ success: true, message: "Refund fee charged.", data: null });
+});
+
+/** POST /admin/disputes/:id/refund-fee-waiver */
+export const waiveRefundFeeHandler: RequestHandler = asyncHandler(async (request, response) => {
+  const id = uuid(request.params.id, "Dispute");
+  await waiveProRefundFee(id);
+  await recordAdminAction({
+    admin: request.admin!,
+    action: "REFUND_FEE_WAIVED",
+    target: id,
+    ip: request.ip,
+  });
+  response.status(200).json({ success: true, message: "Refund fee waived.", data: null });
 });
 
 /** POST /admin/disputes/:id/resolve { resolution, cancelContract } */

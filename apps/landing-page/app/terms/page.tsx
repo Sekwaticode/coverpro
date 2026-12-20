@@ -57,6 +57,36 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "cancellations",
+    title: "Cancellations and refund fees",
+    content: (
+      <>
+        <p>
+          When a contract is cancelled, money still in escrow is refunded to the
+          client. TradeSafe, our escrow partner, charges a fee for each refund.
+          The amount depends on how the client paid and is shown before anyone
+          cancels or asks to cancel.
+        </p>
+        <ul>
+          <li>
+            If the client asks to cancel and the pro or company agrees, the fee
+            is taken off the client’s refund.
+          </li>
+          <li>
+            If the pro or company cancels, they cover the fee. It is taken off
+            their next bookings, at most 20% of each, and shown before they
+            accept one.
+          </li>
+          <li>
+            If there is a dispute, CoverPro decides who covers the fee based on
+            what happened. CoverPro covers it when neither side is at fault.
+          </li>
+        </ul>
+        <p>Nothing here limits your rights under South African consumer law.</p>
+      </>
+    ),
+  },
+  {
     id: "acceptable-use",
     title: "Acceptable use",
     content: (
@@ -149,7 +179,7 @@ export default function TermsPage() {
       eyebrow="Terms of service"
       title="Clear expectations make better work possible."
       introduction="These Terms explain the rules for using CoverPro and the responsibilities shared by clients, pros, companies, and our platform."
-      updated="July 25, 2026"
+      updated="December 20, 2026"
       sections={sections}
     />
   );

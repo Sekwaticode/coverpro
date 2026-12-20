@@ -5,6 +5,7 @@
  *     or declines. The client can withdraw an open request.
  *   - TradeSafe refunds whatever is still in escrow to the client. Milestones already
  *     released stay with the pro.
+ *   - TradeSafe's refund fee is paid by whoever wanted to cancel (see refund-fees.service).
  *   - A transaction cancelled on TradeSafe's side is mirrored here (see tradesafe.service).
  */
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
@@ -21,11 +22,13 @@ import {
   conversations,
   freelancer_earning,
   messages,
+  refund_fees,
 } from "../../database/schema.js";
 import { sendNotification } from "../../events/publisher.js";
 import { ApiError } from "../../utils/api-error.js";
 import { emitConversationUpdate } from "../messaging/messaging.socket.js";
 import { cancelTradeSafeTransaction } from "../tradesafe/tradesafe.api.js";
+import { assertFeeSeen, quoteRefundFee, rand } from "./refund-fees.service.js";
 
 export type CancelledBy = "PRO" | "CLIENT" | "TRADESAFE";
 export type ProActor = { userId: string; agencyId?: string | null };
@@ -98,9 +101,6 @@ const assertCancellable = (contract: ContractForCancel) => {
     throw new ApiError(409, "Only active contracts can be cancelled.");
   }
 };
-
-const rand = (value: number) =>
-  `R${value.toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /** Posts a system message to the contract chat and bumps unread for the other side. */
 export const postContractMessage = async (
@@ -226,10 +226,20 @@ const openRefundCase = async (
  */
 export const cancelContract = async (
   contractId: string,
-  input: { by: CancelledBy; actorId: string | null; reason: string },
+  input: {
+    by: CancelledBy;
+    actorId: string | null;
+    reason: string;
+    /** TradeSafe's refund fee, when the client or the pro pays it. They've seen the amount. */
+    fee?: { payer: "CLIENT" | "PRO"; amount: number };
+  },
 ) => {
   const contract = await loadContract(contractId);
   assertCancellable(contract);
+  const clientFee =
+    input.fee?.payer === "CLIENT" ? Math.min(input.fee.amount, contract.refundable) : 0;
+  const proFee = input.fee?.payer === "PRO" ? input.fee.amount : 0;
+  const refunded = Math.round((contract.refundable - clientFee) * 100) / 100;
 
   if (input.by !== "TRADESAFE") {
     // Sandbox (Nov 2026): transactionCancel on a transaction with an already released
@@ -247,6 +257,7 @@ export const cancelContract = async (
         await cancelTradeSafeTransaction(
           contract.tradesafeTransactionId,
           `Cancelled on CoverPro by the ${input.by === "PRO" ? "pro" : "client (agreed by the pro)"}: ${input.reason}`.slice(0, 500),
+          clientFee,
         );
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
@@ -296,6 +307,14 @@ export const cancelContract = async (
           ne(contract_milestones.status, "COMPLETED"),
         ),
       );
+
+    if (clientFee > 0 || proFee > 0) {
+      await transaction.insert(refund_fees).values({
+        contract_id: contract.id,
+        payer: clientFee > 0 ? "CLIENT" : "PRO",
+        amount: (clientFee || proFee).toFixed(2),
+      });
+    }
 
     // An open client request is resolved by the cancellation.
     await transaction
@@ -348,8 +367,12 @@ export const cancelContract = async (
   });
   if (!cancelled) throw new ApiError(409, "This contract was already cancelled or completed.");
 
+  const inEscrow =
+    clientFee > 0
+      ? `${rand(refunded)} (${rand(contract.refundable)} in escrow, less the ${rand(clientFee)} refund fee)`
+      : `${rand(refunded)} still in escrow`;
   const refund = contract.tradesafeTransactionId && contract.refundable > 0
-    ? ` ${rand(contract.refundable)} still in escrow is being refunded to the client by TradeSafe.`
+    ? ` ${inEscrow} is being refunded to the client by TradeSafe.`
     : "";
   const who =
     input.by === "PRO"
@@ -371,26 +394,70 @@ export const cancelContract = async (
     message: `“${contract.title}” was cancelled.${refund}`,
   };
   await notifyClient(contract, notification);
-  await notifyPro(contract, notification);
+  await notifyPro(contract, {
+    ...notification,
+    message:
+      proFee > 0
+        ? `${notification.message} The ${rand(proFee)} refund fee comes off your next bookings.`
+        : notification.message,
+  });
 
-  return { contractId: contract.id, refunded: contract.tradesafeTransactionId ? contract.refundable : 0 };
+  return { contractId: contract.id, refunded: contract.tradesafeTransactionId ? refunded : 0 };
 };
 
-/** Pro cancels directly. */
-export const cancelContractAsPro = async (contractId: string, actor: ProActor, reason: string) => {
+/** The refund fee to show before someone cancels, or asks to. */
+export const getCancellationFee = async (
+  contractId: string,
+  party: { clientId: string } | { pro: ProActor },
+) => {
+  const contract = await loadContract(contractId);
+  if ("pro" in party) assertPro(contract, party.pro);
+  else if (contract.clientId !== party.clientId) throw new ApiError(404, "Contract not found.");
+  assertCancellable(contract);
+  return { amount: await quoteRefundFee(contract) };
+};
+
+/** Pro cancels directly. `feeSeen` is the refund fee their screen showed. */
+export const cancelContractAsPro = async (
+  contractId: string,
+  actor: ProActor,
+  reason: string,
+  feeSeen: number,
+) => {
   const contract = await loadContract(contractId);
   assertPro(contract, actor);
-  return cancelContract(contractId, { by: "PRO", actorId: actor.userId, reason });
+  assertCancellable(contract);
+  const amount = await quoteRefundFee(contract);
+  assertFeeSeen(amount, feeSeen);
+  return cancelContract(contractId, {
+    by: "PRO",
+    actorId: actor.userId,
+    reason,
+    fee: { payer: "PRO", amount },
+  });
 };
 
-export const requestCancellation = async (contractId: string, clientId: string, reason: string) => {
+/** `feeSeen` is the refund fee the client's screen showed. */
+export const requestCancellation = async (
+  contractId: string,
+  clientId: string,
+  reason: string,
+  feeSeen: number,
+) => {
   const contract = await loadContract(contractId);
   if (contract.clientId !== clientId) throw new ApiError(404, "Contract not found.");
   assertCancellable(contract);
+  const fee = await quoteRefundFee(contract);
+  assertFeeSeen(fee, feeSeen);
 
   const [request] = (await db
     .insert(contract_cancellation_requests)
-    .values({ contract_id: contract.id, requested_by: clientId, reason })
+    .values({
+      contract_id: contract.id,
+      requested_by: clientId,
+      reason,
+      refund_fee: fee.toFixed(2),
+    })
     .onConflictDoNothing()
     .returning({ id: contract_cancellation_requests.id })) as { id: string }[];
   if (!request) throw new ApiError(409, "You already have an open cancellation request.");
@@ -412,7 +479,11 @@ export const requestCancellation = async (contractId: string, clientId: string, 
 
 const findOpenRequest = async (contractId: string, requestId: string) => {
   const [request] = (await db
-    .select({ id: contract_cancellation_requests.id, reason: contract_cancellation_requests.reason })
+    .select({
+      id: contract_cancellation_requests.id,
+      reason: contract_cancellation_requests.reason,
+      refundFee: contract_cancellation_requests.refund_fee,
+    })
     .from(contract_cancellation_requests)
     .where(
       and(
@@ -421,7 +492,7 @@ const findOpenRequest = async (contractId: string, requestId: string) => {
         eq(contract_cancellation_requests.status, "REQUESTED"),
       ),
     )
-    .limit(1)) as { id: string; reason: string }[];
+    .limit(1)) as { id: string; reason: string; refundFee: string | null }[];
   if (!request) throw new ApiError(404, "Open cancellation request not found.");
   return request;
 };
@@ -444,7 +515,13 @@ export const respondToCancellation = async (
         .set({ response_note: note })
         .where(eq(contract_cancellation_requests.id, request.id));
     }
-    return cancelContract(contractId, { by: "CLIENT", actorId: actor.userId, reason: request.reason });
+    return cancelContract(contractId, {
+      by: "CLIENT",
+      actorId: actor.userId,
+      reason: request.reason,
+      // Never more than the client agreed to when they asked.
+      fee: { payer: "CLIENT", amount: Number(request.refundFee ?? 0) },
+    });
   }
 
   await db

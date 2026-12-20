@@ -80,6 +80,8 @@ export type DisputeCase = {
         jobDescription: string;
       }
     | null;
+  /** TradeSafe's refund fee, when someone other than CoverPro pays it. */
+  refundFee: { payer: "CLIENT" | "PRO"; amount: number; waivedAt: string | null } | null;
   cancellationRequests: {
     id: string;
     reason: string;

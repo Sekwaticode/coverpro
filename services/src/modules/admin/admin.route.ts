@@ -18,6 +18,8 @@ import {
   getDisputeMessagesHandler,
   getDisputesHandler,
   resolveDisputeHandler,
+  chargeRefundFeeHandler,
+  waiveRefundFeeHandler,
 } from "./admin-disputes.controller.js";
 import { moderationRouter } from "./moderation.route.js";
 import { createWorkspaceRouter } from "../workspace/workspace.route.js";
@@ -35,6 +37,8 @@ adminRouter.get("/disputes/:id", getDisputeCaseHandler);
 adminRouter.get("/disputes/:id/messages", getDisputeMessagesHandler);
 adminRouter.post("/disputes/:id/entries", addDisputeEntryHandler);
 adminRouter.post("/disputes/:id/resolve", resolveDisputeHandler);
+adminRouter.post("/disputes/:id/refund-fee", chargeRefundFeeHandler);
+adminRouter.post("/disputes/:id/refund-fee-waiver", waiveRefundFeeHandler);
 adminRouter.get("/dashboard", getDashboardHandler);
 adminRouter.get("/profits", getProfitsHandler);
 adminRouter.use("/workspace", createWorkspaceRouter(() => ({ role: "admin" })));

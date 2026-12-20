@@ -22,6 +22,8 @@ type ReceivedBooking = {
   status: BookingStatus;
   conversationId: string | null;
   contractId: string | null;
+  /** Refund fees from contracts they cancelled earlier that come off this booking. */
+  refundFeeRecovery: number;
   createdAt: string;
   client: { name: string; avatarUrl: string | null };
 };
@@ -76,7 +78,9 @@ export function BookingsInbox({ scope }: { scope?: "agency" }) {
         {
           method: "POST",
           headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-          body: JSON.stringify(action === "decline" ? { reason } : {}),
+          body: JSON.stringify(
+            action === "decline" ? { reason } : { refundFee: booking.refundFeeRecovery },
+          ),
         },
       );
       const result = await response.json();
@@ -156,6 +160,14 @@ export function BookingsInbox({ scope }: { scope?: "agency" }) {
                     {booking.milestones.length === 1 ? "milestone" : "milestones"}
                     {booking.preferredStart && ` · Preferred start ${booking.preferredStart}`}
                   </p>
+                  {booking.refundFeeRecovery > 0 &&
+                    (booking.status === "REQUESTED" ||
+                      booking.status === "ACCEPTED" ||
+                      booking.status === "PAID") && (
+                      <p className="mt-2 rounded-xl bg-[#fdf6e6] px-4 py-3 text-xs leading-5 text-[#6f6b66]">
+                        {`${rand(booking.refundFeeRecovery)} ${booking.status === "REQUESTED" ? "will come" : "comes"} off what you earn here, to repay TradeSafe's refund fee on a contract that was cancelled earlier.`}
+                      </p>
+                    )}
                   {booking.note && (
                     <blockquote className="mt-3 rounded-xl bg-[#fcf8f5] px-4 py-3 text-sm leading-6 whitespace-pre-line text-[#4d4a46]">
                       {booking.note}

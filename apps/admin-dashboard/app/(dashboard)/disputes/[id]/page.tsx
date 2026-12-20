@@ -4,7 +4,7 @@ import { PageHeader } from "../../../_components/admin-shell";
 import { fetchAdmin } from "../../../_components/fetch-admin";
 import { formatDate } from "../../../_components/format";
 import { Badge, ErrorBanner } from "../../../_components/ui";
-import { AskForm, ResolveForm } from "./case-actions";
+import { AskForm, ChargeFeeForm, ResolveForm, WaiveFeeButton } from "./case-actions";
 import { CaseChat } from "./case-chat";
 import { Files, Panel, Text } from "./case-ui";
 import { ROLE, type DisputeCase } from "./types";
@@ -57,7 +57,7 @@ export default async function DisputeCasePage({ params }: { params: Promise<{ id
 }
 
 function Case({ data }: { data: DisputeCase }) {
-  const { dispute, contract, client, pro, payments, milestones, agreement } = data;
+  const { dispute, contract, client, pro, payments, milestones, agreement, refundFee } = data;
   const open = dispute.status === "OPEN";
 
   return (
@@ -332,6 +332,26 @@ function Case({ data }: { data: DisputeCase }) {
         {open && (
           <Panel title="Record the outcome">
             <ResolveForm disputeId={dispute.id} inEscrow={rand(payments.inEscrow)} />
+          </Panel>
+        )}
+        {contract.status === "CANCELLED" && (
+          <Panel title="Refund fee">
+            {refundFee ? (
+              <>
+                <p className="text-xs leading-5">
+                  {refundFee.waivedAt
+                    ? `${rand(refundFee.amount)}, waived ${formatDate(refundFee.waivedAt)}. CoverPro covers it.`
+                    : refundFee.payer === "PRO"
+                      ? `The pro covers ${rand(refundFee.amount)}. It comes off their next bookings.`
+                      : `The client covered ${rand(refundFee.amount)}. It was kept back from their refund.`}
+                </p>
+                {refundFee.payer === "PRO" && !refundFee.waivedAt && (
+                  <WaiveFeeButton disputeId={dispute.id} />
+                )}
+              </>
+            ) : (
+              <ChargeFeeForm disputeId={dispute.id} />
+            )}
           </Panel>
         )}
       </aside>

@@ -32,6 +32,13 @@ import {
 } from "../tradesafe/tradesafe.api.js";
 import { getSellerToken, hasPayoutDetails } from "../tradesafe/tradesafe.payouts.js";
 import { MIN_SERVICE_PRICE, PLATFORM_FEE_RATE } from "../../config/constants.js";
+import { agentFeePercent, recoveryFor } from "../contracts/refund-fee-rules.js";
+import {
+  assertFeeSeen,
+  lockRefundFees,
+  outstandingRefundFees,
+  recoveryForBooking,
+} from "../contracts/refund-fees.service.js";
 
 type BookingRow = typeof service_bookings.$inferSelect;
 type ListingRow = typeof service_listings.$inferSelect;
@@ -171,13 +178,19 @@ export const getReceivedBookings = async (owner: ListingOwner) => {
     .from(service_bookings)
     .where(ownerCondition(owner))
     .orderBy(desc(service_bookings.created_at));
-  const [names, contractIds] = await Promise.all([
+  const [names, contractIds, owed] = await Promise.all([
     clerkNames([...new Set(rows.map((row) => row.client_id))]),
     contractsFor(rows),
+    outstandingRefundFees(owner),
   ]);
   return rows.map((row) => ({
     ...fromRow(row),
     contractId: contractIds.get(row.id) ?? null,
+    // Earlier refund fees that come off this booking; for a new request, if accepted now.
+    refundFeeRecovery:
+      row.status === "REQUESTED"
+        ? recoveryFor(Number(row.price), owed)
+        : Number(row.refund_fee_recovery),
     client: {
       name: names.get(row.client_id)?.name ?? "Client",
       avatarUrl: names.get(row.client_id)?.imageUrl ?? null,
@@ -241,9 +254,15 @@ const openBookingConversation = async (booking: BookingRow) =>
 
 /**
  * Pro agrees to consider the request: a chat opens with the client's request as the
- * first message, followed by the pro's acceptance.
+ * first message, followed by the pro's acceptance. `feeSeen` is how much of their earlier
+ * refund fees their screen said this booking repays.
  */
-export const acceptBooking = async (owner: ListingOwner, actorId: string, id: string) => {
+export const acceptBooking = async (
+  owner: ListingOwner,
+  actorId: string,
+  id: string,
+  feeSeen: number,
+) => {
   const booking = await findOwnedBooking(owner, id);
   // The client pays right after acceptance, so the seller must be able to receive funds.
   if (!(await hasPayoutDetails(owner))) {
@@ -256,18 +275,27 @@ export const acceptBooking = async (owner: ListingOwner, actorId: string, id: st
     throw new ApiError(409, "This request has already been answered.");
   }
   assertPayable(booking.price);
+  const price = Number(booking.price);
+  assertFeeSeen(await recoveryForBooking(owner, price), feeSeen);
 
   const conversationId = await openBookingConversation(booking);
-  const [updated] = await db
-    .update(service_bookings)
-    .set({
-      status: "ACCEPTED",
-      conversation_id: conversationId,
-      responded_at: new Date(),
-      updated_at: new Date(),
-    })
-    .where(and(eq(service_bookings.id, id), eq(service_bookings.status, "REQUESTED")))
-    .returning();
+  const [updated] = await db.transaction(async (transaction) => {
+    // One at a time, so two bookings can't both repay the same fee.
+    await lockRefundFees(owner, transaction);
+    const recovery = await recoveryForBooking(owner, price, transaction);
+    assertFeeSeen(recovery, feeSeen);
+    return transaction
+      .update(service_bookings)
+      .set({
+        status: "ACCEPTED",
+        conversation_id: conversationId,
+        refund_fee_recovery: recovery.toFixed(2),
+        responded_at: new Date(),
+        updated_at: new Date(),
+      })
+      .where(and(eq(service_bookings.id, id), eq(service_bookings.status, "REQUESTED")))
+      .returning();
+  });
   if (!updated) throw new ApiError(409, "This request has already been answered.");
 
   const requestLines = [`Booking request: “${booking.title}” (R${Number(booking.price).toLocaleString("en-ZA")})`];
@@ -535,7 +563,14 @@ export const createBookingCheckout = async (clientId: string, bookingId: string)
       reference: attempts.length ? `CPB-${booking.id}-${attempts.length + 1}` : `CPB-${booking.id}`,
       buyerToken,
       sellerToken,
-      agent: { token: agentToken, feePercent: PLATFORM_FEE_RATE * 100 },
+      agent: {
+        token: agentToken,
+        feePercent: agentFeePercent(
+          PLATFORM_FEE_RATE,
+          Number(booking.price),
+          Number(booking.refund_fee_recovery),
+        ),
+      },
       allocations: booking.milestones.map((milestone: ListingMilestone, position: number) => {
         elapsedDays += milestone.days;
         return {

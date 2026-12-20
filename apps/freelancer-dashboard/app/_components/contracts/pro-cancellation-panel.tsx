@@ -14,7 +14,14 @@ export type ContractCancellationInfo = {
   refundable: number;
   escrowEnabled: boolean;
   cancellation: { reason: string | null; at: string | null } | null;
-  cancellationRequest: { id: string; reason: string; createdAt: string } | null;
+  cancellationRequest: {
+    id: string;
+    reason: string;
+    createdAt: string;
+    refundFee: number | null;
+  } | null;
+  /** TradeSafe's fee for the refund, once cancelled, and who pays it. */
+  refundFee: { payer: "CLIENT" | "PRO"; amount: number } | null;
   dispute: ContractDispute | null;
 };
 
@@ -24,6 +31,7 @@ const rand = (value: number) =>
 /**
  * Pro side of cancellation: cancel directly, or accept/decline the client's request.
  * Cancelling refunds whatever is still in escrow to the client; paid milestones stay paid.
+ * Whoever wanted to cancel pays TradeSafe's refund fee, shown before they confirm.
  */
 export function ProCancellationPanel({
   info,
@@ -39,6 +47,26 @@ export function ProCancellationPanel({
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // What cancelling costs the pro. Null until it's known: they can't confirm before that.
+  const [fee, setFee] = useState<number | null>(null);
+
+  const startCancel = async () => {
+    setMode("cancel");
+    setError("");
+    setFee(null);
+    try {
+      const token = await getToken();
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URI}/contracts/${info.contractId}/refund-fee?role=freelancer${scope ? `&scope=${scope}` : ""}`,
+        { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" },
+      );
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message);
+      setFee(result.data.amount);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    }
+  };
 
   const call = async (path: string, body: Record<string, unknown> = {}) => {
     setBusy(true);
@@ -83,6 +111,13 @@ export function ProCancellationPanel({
         <p className="mt-2 text-xs leading-5 text-[#77736f]">
           Milestones you were already paid for stay paid.
         </p>
+        {info.refundFee && (
+          <p className="mt-2 text-xs leading-5 text-[#77736f]">
+            {info.refundFee.payer === "PRO"
+              ? `You cover TradeSafe's ${rand(info.refundFee.amount)} refund fee. It comes off your next bookings.`
+              : `The client covered TradeSafe's ${rand(info.refundFee.amount)} refund fee.`}
+          </p>
+        )}
       </section>
     );
   }
@@ -99,6 +134,9 @@ export function ProCancellationPanel({
           <p className="mt-1 text-xs leading-5 text-[#6f6b66]">Reason: {request.reason}</p>
           <p className="mt-1 text-xs leading-5 text-[#6f6b66]">
             If you accept, the contract ends. {refundText}
+            {request.refundFee
+              ? ` The client pays TradeSafe's ${rand(request.refundFee)} refund fee, not you.`
+              : " This costs you nothing."}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button
@@ -130,7 +168,7 @@ export function ProCancellationPanel({
           </p>
           <button
             type="button"
-            onClick={() => setMode("cancel")}
+            onClick={() => void startCancel()}
             className="h-9 shrink-0 cursor-pointer rounded-lg border border-black/10 px-3 text-xs font-semibold text-[#a65050] hover:bg-[#fff0ee]"
           >
             Cancel contract
@@ -155,6 +193,16 @@ export function ProCancellationPanel({
                 ? `The contract ends now. ${refundText} Milestones you were already paid for stay paid.`
                 : "The contract continues. Let the client know why (optional)."}
             </p>
+            {mode === "cancel" && fee === null && !error && (
+              <p className="mt-3 text-xs text-[#77736f]">Checking TradeSafe&apos;s refund fee…</p>
+            )}
+            {mode === "cancel" && fee !== null && fee > 0 && (
+              <p className="mt-3 rounded-xl bg-[#fdf6e6] px-4 py-3 text-xs leading-5 text-[#6f6b66]">
+                <span className="font-semibold">You pay TradeSafe&apos;s {rand(fee)} refund fee.</span>{" "}
+                It comes off your next bookings, at most 20% of each. Is the client the problem? Go
+                back and open a dispute instead.
+              </p>
+            )}
             <textarea
               autoFocus
               value={text}
@@ -179,10 +227,10 @@ export function ProCancellationPanel({
               </button>
               <button
                 type="button"
-                disabled={busy || (mode === "cancel" && text.trim().length < 10)}
+                disabled={busy || (mode === "cancel" && (fee === null || text.trim().length < 10))}
                 onClick={() =>
                   void (mode === "cancel"
-                    ? call("/cancel", { reason: text.trim() })
+                    ? call("/cancel", { reason: text.trim(), refundFee: fee })
                     : call(`/cancellation-requests/${request!.id}/decline`, { note: text.trim() }))
                 }
                 className={`h-10 cursor-pointer rounded-xl px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 ${mode === "cancel" ? "bg-[#a65050]" : "bg-[#272624]"}`}

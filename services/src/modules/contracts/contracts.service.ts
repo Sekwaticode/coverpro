@@ -340,8 +340,19 @@ export const getAccountContracts = async (
       cancellationReason: contracts.cancellation_reason,
       isBooking: sql<boolean>`${contracts.booking_id} is not null`,
       escrow: sql<boolean>`${contracts.tradesafe_transaction_id} is not null`,
-      cancellationRequest: sql<{ id: string; reason: string; createdAt: string } | null>`(
-        select json_build_object('id', request.id, 'reason', request.reason, 'createdAt', request.created_at)
+      refundFee: sql<{ payer: "CLIENT" | "PRO"; amount: number } | null>`(
+        select json_build_object('payer', fee.payer, 'amount', fee.amount)
+        from refund_fees fee
+        where fee.contract_id = ${contracts.id} and fee.waived_at is null
+      )`,
+      cancellationRequest: sql<{
+        id: string;
+        reason: string;
+        createdAt: string;
+        refundFee: number | null;
+      } | null>`(
+        select json_build_object('id', request.id, 'reason', request.reason,
+          'createdAt', request.created_at, 'refundFee', request.refund_fee)
         from contract_cancellation_requests request
         where request.contract_id = ${contracts.id} and request.status = 'REQUESTED'
         limit 1
@@ -484,6 +495,8 @@ export const getAccountContracts = async (
       cancelledBy: row.cancelledBy,
       cancellationReason: row.cancellationReason,
       cancellationRequest: row.cancellationRequest,
+      // What a pro owes is between them and CoverPro.
+      refundFee: role === "client" && row.refundFee?.payer === "PRO" ? null : row.refundFee,
       dispute: row.dispute,
       isBooking: row.isBooking,
       escrow: row.escrow,
@@ -1213,6 +1226,7 @@ export const createContractFromBooking = async (escrow: {
   ) {
     throw new ApiError(400, "TradeSafe escrow does not match the booking.");
   }
+  const recovery = Number(booking.refund_fee_recovery);
 
   // Due dates run back to back from today, using each milestone's days.
   const now = new Date();
@@ -1265,7 +1279,11 @@ export const createContractFromBooking = async (escrow: {
         status: "ACTIVE",
         started_at: now,
         tradesafe_transaction_id: escrow.transactionId,
-        escrow_fee: escrow.escrowFee?.toFixed(2),
+        // Spread over the milestones like TradeSafe's own fee, so the pro's figures add up.
+        escrow_fee:
+          recovery > 0 || escrow.escrowFee !== null
+            ? ((escrow.escrowFee ?? 0) + recovery).toFixed(2)
+            : undefined,
       })
       .returning({ id: contracts.id })) as { id: string }[];
     if (!contract) throw new ApiError(500, "Contract could not be created.");

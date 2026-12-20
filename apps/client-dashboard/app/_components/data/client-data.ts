@@ -62,7 +62,14 @@ export type ClientContract = {
   /** Not yet released to the pro (what a cancellation refunds). */
   refundable: number;
   cancellation?: { reason: string | null; by: string | null; at: string | null } | null;
-  cancellationRequest?: { id: string; reason: string; createdAt: string } | null;
+  cancellationRequest?: {
+    id: string;
+    reason: string;
+    createdAt: string;
+    refundFee: number | null;
+  } | null;
+  /** TradeSafe's refund fee, when it was kept back from this client's refund. */
+  refundFee?: { amount: number } | null;
   dispute?: ContractDispute | null;
   milestones: {
     id: number | string;

@@ -21,6 +21,7 @@ import {
   job_posts,
   messages,
   proposals,
+  refund_fees,
   service_bookings,
   service_listings,
   type StoredFile,
@@ -318,7 +319,15 @@ export const getDisputeCase = async (disputeId: string) => {
       (typeof earning_history.$inferSelect)[]
     >,
   ]);
-  const [agreement, cancellations, entries, otherDisputes, escrow, workEvents] = await Promise.all([
+  const [
+    agreement,
+    cancellations,
+    entries,
+    otherDisputes,
+    escrow,
+    workEvents,
+    [refundFee],
+  ] = await Promise.all([
     getAgreement(contract),
     db
       .select()
@@ -346,6 +355,9 @@ export const getDisputeCase = async (disputeId: string) => {
     >,
     liveEscrow(contract.tradesafe_transaction_id),
     getWorkEvents(contract.conversation_id),
+    db.select().from(refund_fees).where(eq(refund_fees.contract_id, contract.id)) as Promise<
+      (typeof refund_fees.$inferSelect)[]
+    >,
   ]);
 
   const emails = new Map(people.map(({ id, email }) => [id, email]));
@@ -424,6 +436,13 @@ export const getDisputeCase = async (disputeId: string) => {
       };
     }),
     agreement,
+    refundFee: refundFee
+      ? {
+          payer: refundFee.payer,
+          amount: Number(refundFee.amount),
+          waivedAt: refundFee.waived_at,
+        }
+      : null,
     cancellationRequests: cancellations.map((row) => ({
       id: row.id,
       reason: row.reason,

@@ -1,6 +1,7 @@
 import { RequestHandler } from "express";
 import { ApiError } from "../../utils/api-error.js";
 import { asyncHandler } from "../../utils/async-handler.js";
+import { feeSeenFrom } from "../contracts/cancellation.controller.js";
 import { requireVerifiedOwner } from "../identity/identity.service.js";
 import { requireClientAuth, resolveProOwner } from "../listings/listings.owner.js";
 import {
@@ -67,7 +68,12 @@ export const getReceivedBookingsHandler: RequestHandler = asyncHandler(
 export const acceptBookingHandler: RequestHandler = asyncHandler(async (request, response) => {
   const owner = await resolveProOwner(request, "manager");
   await requireVerifiedOwner(owner);
-  const booking = await acceptBooking(owner, request.auth!.userId, idParam(request.params.id));
+  const booking = await acceptBooking(
+    owner,
+    request.auth!.userId,
+    idParam(request.params.id),
+    feeSeenFrom(request.body),
+  );
   response.status(200).json({ success: true, message: "Request accepted.", data: booking });
 });
 

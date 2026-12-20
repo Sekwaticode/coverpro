@@ -6,6 +6,7 @@ import { requireFreelancer } from "../freelancer/freelancer.controller.js";
 import { requireClientAuth } from "../listings/listings.owner.js";
 import {
   cancelContractAsPro,
+  getCancellationFee,
   requestCancellation,
   respondToCancellation,
   withdrawCancellation,
@@ -39,23 +40,42 @@ export const proActor = async (request: Parameters<RequestHandler>[0]): Promise<
   return { userId: auth.userId, agencyId: await requireAgencyAccess(auth.userId, "manager") };
 };
 
-/** POST /contracts/:contractId/cancel (pro) { reason } */
+/** The refund fee the sender was shown. Missing (an old page) counts as nothing shown. */
+export const feeSeenFrom = (body: unknown) => {
+  const fee = (body as { refundFee?: unknown })?.refundFee;
+  return typeof fee === "number" && Number.isFinite(fee) ? fee : 0;
+};
+
+/** GET /contracts/:contractId/refund-fee: what cancelling now would cost. */
+export const getCancellationFeeHandler: RequestHandler = asyncHandler(async (request, response) => {
+  const data = await getCancellationFee(
+    uuid(request.params.contractId, "Contract"),
+    request.auth?.role === "client"
+      ? { clientId: requireClientAuth(request).userId }
+      : { pro: await proActor(request) },
+  );
+  response.status(200).json({ success: true, message: "Refund fee retrieved.", data });
+});
+
+/** POST /contracts/:contractId/cancel (pro) { reason, refundFee } */
 export const cancelContractHandler: RequestHandler = asyncHandler(async (request, response) => {
   const result = await cancelContractAsPro(
     uuid(request.params.contractId, "Contract"),
     await proActor(request),
     reasonFrom(request.body),
+    feeSeenFrom(request.body),
   );
   response.status(200).json({ success: true, message: "Contract cancelled.", data: result });
 });
 
-/** POST /contracts/:contractId/cancellation-requests (client) { reason } */
+/** POST /contracts/:contractId/cancellation-requests (client) { reason, refundFee } */
 export const requestCancellationHandler: RequestHandler = asyncHandler(async (request, response) => {
   const auth = requireClientAuth(request);
   const result = await requestCancellation(
     uuid(request.params.contractId, "Contract"),
     auth.userId,
     reasonFrom(request.body),
+    feeSeenFrom(request.body),
   );
   response.status(201).json({ success: true, message: "Cancellation requested.", data: result });
 });

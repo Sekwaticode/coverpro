@@ -106,6 +106,66 @@ export function AskForm({ disputeId, open }: { disputeId: string; open: boolean 
   );
 }
 
+/** For when the pro caused the cancellation. Otherwise CoverPro has already paid the fee. */
+export function ChargeFeeForm({ disputeId }: { disputeId: string }) {
+  const { run, busy, error } = useDisputeAction(disputeId);
+  const [amount, setAmount] = useState("");
+  const value = Number(amount);
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (window.confirm(`Charge the pro a R${value.toFixed(2)} refund fee?`)) {
+          void run("refund-fee", { amount: value });
+        }
+      }}
+    >
+      <p className="mb-3 text-[11px] leading-4 text-[#817d79]">
+        CoverPro is covering this. If the pro was at fault, charge them what TradeSafe took from
+        CoverPro&apos;s wallet. It comes off their next bookings.
+      </p>
+      <label className="block text-xs font-semibold">
+        Refund fee (R)
+        <input
+          type="number"
+          inputMode="decimal"
+          min="0.01"
+          step="0.01"
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
+          className={`${fieldClass} mt-1.5`}
+        />
+      </label>
+      <ErrorText message={error} />
+      <button type="submit" disabled={busy || !(value > 0)} className={buttonClass}>
+        {busy ? "Saving…" : "Charge the pro"}
+      </button>
+    </form>
+  );
+}
+
+export function WaiveFeeButton({ disputeId }: { disputeId: string }) {
+  const { run, busy, error } = useDisputeAction(disputeId);
+  return (
+    <>
+      <ErrorText message={error} />
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => {
+          if (window.confirm("Waive this fee? CoverPro covers it instead.")) {
+            void run("refund-fee-waiver", {});
+          }
+        }}
+        className={buttonClass}
+      >
+        {busy ? "Saving…" : "Waive the fee"}
+      </button>
+    </>
+  );
+}
+
 export function ResolveForm({ disputeId, inEscrow }: { disputeId: string; inEscrow: string }) {
   const { run, busy, error } = useDisputeAction(disputeId);
   const [resolution, setResolution] = useState("");

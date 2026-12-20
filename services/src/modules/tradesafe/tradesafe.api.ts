@@ -21,6 +21,8 @@ export type TradeSafeTransaction = {
   allocations: { id: string; state: string; value: number }[];
   /** TradeSafe's own fee incl. VAT. Depends on how the buyer paid, so final once funded. */
   calculation: { processingFeeTotal: number | null } | null;
+  /** How the buyer paid; decides what a refund costs. */
+  deposits?: { method: string | null; processed: boolean | null }[] | null;
 };
 
 const str = (value: string) => JSON.stringify(value);
@@ -36,6 +38,7 @@ export const getTradeSafeTransaction = async (
         state
         allocations { id state value }
         calculation { processingFeeTotal }
+        deposits { method processed }
       }
     }`,
     { id },
@@ -369,11 +372,16 @@ export const disputeAllocation = async (id: string, reason: string) => {
 /**
  * Cancels a transaction. TradeSafe refunds the buyer whatever is still held in escrow;
  * allocations already released to the seller are unaffected.
+ *
+ * `fee` (rand) is kept back from the refund and paid into CoverPro's wallet. TradeSafe
+ * charges that wallet for the refund itself (checked in the sandbox on 2026-12-20).
  */
-export const cancelTradeSafeTransaction = async (id: string, comment: string) => {
+export const cancelTradeSafeTransaction = async (id: string, comment: string, fee = 0) => {
   const data = await tradesafeQuery<{ transactionCancel: { id: string; state: string } }>(
-    `mutation ($id: ID!, $comment: String) { transactionCancel(id: $id, comment: $comment) { id state } }`,
-    { id, comment },
+    `mutation ($id: ID!, $fee: Float, $comment: String) {
+      transactionCancel(id: $id, fee: $fee, comment: $comment) { id state }
+    }`,
+    { id, comment, fee: fee > 0 ? fee : null },
   );
   return data.transactionCancel.state;
 };

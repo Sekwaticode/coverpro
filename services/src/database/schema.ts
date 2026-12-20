@@ -660,7 +660,8 @@ export const contracts = pgTable(
     }).notNull(),
     status: contractStatus().notNull().default("PENDING"),
     tradesafe_transaction_id: text("tradesafe_transaction_id").unique(),
-    // TradeSafe's own processing fee for the whole escrow (incl. VAT), taken from the pro.
+    // TradeSafe's own processing fee for the whole escrow (incl. VAT), taken from the pro,
+    // plus any earlier refund fee this booking repays (service_bookings.refund_fee_recovery).
     // Null when unknown (Stripe contracts, or created before this was recorded).
     escrow_fee: numeric("escrow_fee", { precision: 12, scale: 2 }),
     // Set when cancelled: unreleased escrow is refunded to the client.
@@ -1374,6 +1375,10 @@ export const service_bookings = pgTable(
     milestones: jsonb("milestones").$type<ListingMilestone[]>().notNull(),
     note: text("note"),
     preferred_start: date("preferred_start"),
+    // Part of the pro's unpaid refund fees that this booking repays. Fixed on acceptance.
+    refund_fee_recovery: numeric("refund_fee_recovery", { precision: 12, scale: 2 })
+      .notNull()
+      .default("0"),
     // REQUESTED | ACCEPTED | DECLINED | CANCELLED | PAID (escrow funded, contract created)
     status: text("status").notNull().default("REQUESTED"),
     decline_reason: text("decline_reason"),
@@ -1413,6 +1418,8 @@ export const contract_cancellation_requests = pgTable(
     reason: text("reason").notNull(),
     // REQUESTED | ACCEPTED | DECLINED | WITHDRAWN
     status: text("status").notNull().default("REQUESTED"),
+    // TradeSafe's refund fee the client was shown and agreed to. Null on older requests.
+    refund_fee: numeric("refund_fee", { precision: 12, scale: 2 }),
     response_note: text("response_note"),
     responded_at: timestamp("responded_at", { withTimezone: true }),
     created_at: timestamp("created_at", { withTimezone: true })
@@ -1424,6 +1431,32 @@ export const contract_cancellation_requests = pgTable(
     uniqueIndex("contract_cancellation_requests_open_unique")
       .on(table.contract_id)
       .where(sql`${table.status} = 'REQUESTED'`),
+  ],
+);
+
+/**
+ * TradeSafe's fee for refunding a cancelled contract, when someone other than CoverPro
+ * pays it (see refund-fees.service).
+ */
+export const refund_fees = pgTable(
+  "refund_fees",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    contract_id: uuid("contract_id")
+      .notNull()
+      .unique()
+      .references(() => contracts.id, { onDelete: "cascade" }),
+    // CLIENT (kept back from their refund) | PRO (comes off their next bookings)
+    payer: text("payer").notNull(),
+    amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
+    waived_at: timestamp("waived_at", { withTimezone: true }),
+    created_at: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    check("refund_fees_payer_check", sql`${table.payer} IN ('CLIENT', 'PRO')`),
+    check("refund_fees_amount_check", sql`${table.amount} > 0`),
   ],
 );
 

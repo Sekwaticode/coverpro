@@ -5,7 +5,7 @@ import { SESSION_COOKIE } from "../../../../../lib/admin-session";
 // What the dashboard may call, by method. The backend checks the session again.
 const ALLOWED: Record<string, string[]> = {
   GET: ["messages"],
-  POST: ["entries", "resolve"],
+  POST: ["entries", "resolve", "refund-fee", "refund-fee-waiver"],
 };
 
 async function forward(

@@ -23,7 +23,8 @@ type ApiContract = {
   escrow?: boolean;
   cancelledAt?: string | null;
   cancellationReason?: string | null;
-  cancellationRequest?: { id: string; reason: string; createdAt: string } | null;
+  cancellationRequest?: ContractCancellationInfo["cancellationRequest"];
+  refundFee?: ContractCancellationInfo["refundFee"];
   dispute?: ContractCancellationInfo["dispute"];
   startedAt: string | null;
   createdAt: string;
@@ -130,6 +131,7 @@ const mapContract = (contract: ApiContract): AgencyContract => {
             }
           : null,
       cancellationRequest: contract.cancellationRequest ?? null,
+      refundFee: contract.refundFee ?? null,
       dispute: contract.dispute ?? null,
     },
   };

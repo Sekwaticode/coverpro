@@ -27,7 +27,8 @@ type ApiContract = {
   cancelledAt?: string | null;
   cancelledBy?: string | null;
   cancellationReason?: string | null;
-  cancellationRequest?: { id: string; reason: string; createdAt: string } | null;
+  cancellationRequest?: ClientContract["cancellationRequest"];
+  refundFee?: ClientContract["refundFee"];
   dispute?: ContractDispute | null;
   milestones: Array<{
     id: string;
@@ -110,6 +111,7 @@ const mapContract = (contract: ApiContract): ClientContract => {
           }
         : null,
     cancellationRequest: contract.cancellationRequest ?? null,
+    refundFee: contract.refundFee ?? null,
     dispute: contract.dispute ?? null,
     milestones: contract.milestones.map((milestone) => ({
       id: milestone.id,
