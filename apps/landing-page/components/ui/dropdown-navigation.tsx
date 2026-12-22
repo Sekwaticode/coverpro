@@ -104,7 +104,7 @@ export function DropdownNavigation({
                   aria-haspopup={navItem.subMenus ? "true" : undefined}
                   aria-expanded={navItem.subMenus ? isOpen : undefined}
                   className={cn(
-                    "group relative flex items-center justify-center gap-1 px-4 py-1.5 text-sm font-medium text-muted-foreground transition-colors duration-300 hover:text-foreground",
+                    "group relative flex items-center justify-center gap-1 px-4 py-1.5 text-[15px] font-medium text-muted-foreground transition-colors duration-300 hover:text-foreground",
                     navItem.isActive && "text-foreground",
                   )}
                   onMouseEnter={() => setHovered(navItem.id)}
@@ -122,7 +122,7 @@ export function DropdownNavigation({
                   {(hovered === navItem.id || isOpen) && (
                     <motion.div
                       layoutId="hover-bg"
-                      className="absolute inset-0 size-full bg-primary/10"
+                      className="absolute inset-0 size-full bg-foreground/5"
                       style={{ borderRadius: 99 }}
                     />
                   )}
@@ -135,7 +135,7 @@ export function DropdownNavigation({
                   {isOpen && navItem.subMenus && (
                     <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2">
                       <motion.div
-                        className="w-max border border-border bg-background p-5 shadow-xl shadow-black/5"
+                        className="w-max border border-border bg-popover p-5 shadow-xl shadow-black/5"
                         style={{ borderRadius: 16 }}
                         layoutId="menu"
                       >
@@ -150,7 +150,7 @@ export function DropdownNavigation({
                         >
                           {navItem.subMenus.map((sub) => (
                             <motion.div layout key={sub.title}>
-                              <h3 className="mb-4 text-sm font-medium text-muted-foreground">
+                              <h3 className="mb-4 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
                                 {sub.title}
                               </h3>
                               <ul className="space-y-5">

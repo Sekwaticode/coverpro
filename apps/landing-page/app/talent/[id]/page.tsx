@@ -66,7 +66,7 @@ const AVATAR_BACKGROUNDS = [
   "linear-gradient(135deg, #466b72, #73a2a8)",
   "linear-gradient(135deg, #6f668e, #a095bd)",
   "linear-gradient(135deg, #8b6f48, #bea071)",
-  "linear-gradient(135deg, #bc4e17, #e77840)",
+  "linear-gradient(135deg, #bc4e17, #e8552a)",
   "linear-gradient(135deg, #566f8c, #87a5c4)",
   "linear-gradient(135deg, #8c5366, #bd8094)",
   "linear-gradient(135deg, #5b6d91, #8d9dc0)",
@@ -163,12 +163,12 @@ export default async function TalentProfilePage({
     : null;
 
   return (
-    <div className="min-h-svh bg-[#fbf5f2] font-(family-name:--font-dm-sans) text-[#23211f]">
+    <div className="min-h-svh bg-[#f6f3ee] font-sans text-[#1b1522]">
       <Header />
       <main>
         <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8 lg:px-10">
           <nav
-            className="flex items-center gap-2 text-sm text-[#787470]"
+            className="flex items-center gap-2 text-sm text-[#6f6975]"
             aria-label="Breadcrumb"
           >
             <Link href="/talents" className="hover:text-[#b84c17]">
@@ -180,9 +180,9 @@ export default async function TalentProfilePage({
         </div>
 
         <section className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          <div className="relative overflow-hidden rounded-3xl border border-black/6 bg-[#f6e5dc] p-6 sm:p-9 lg:p-11">
+          <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-9 lg:p-11">
             <div
-              className="absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,rgba(255,255,255,0.8),transparent_30%),radial-gradient(circle_at_82%_100%,rgba(217,164,133,0.48),transparent_36%)]"
+              className="absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,rgba(255,255,255,0.8),transparent_30%),radial-gradient(circle_at_82%_100%,rgba(232,85,42,0.22),transparent_36%)]"
               aria-hidden="true"
             ></div>
             <div className="relative flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
@@ -205,12 +205,12 @@ export default async function TalentProfilePage({
                 )}
                 <div>
                   <div className="flex flex-wrap items-center gap-3">
-                    <h1 className={`${styles.profileTitle} text-[#201b18]`}>
+                    <h1 className={`${styles.profileTitle} text-[#1b1522]`}>
                       {profile.name}
                     </h1>
                     {profile.identityVerified && (
                       <span
-                        className="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-2.5 py-1 text-xs font-semibold text-[#cc5519]"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-2.5 py-1 text-xs font-semibold text-[#cf4a1c]"
                         title="ID verified by CoverPro with VerifyNow"
                       >
                         <svg
@@ -239,7 +239,7 @@ export default async function TalentProfilePage({
                       <span
                         className={`h-2 w-2 rounded-full ${
                           profile.availability_status === "AVAILABLE"
-                            ? "bg-[#e77840]"
+                            ? "bg-[#e8552a]"
                             : "bg-[#b8b5b2]"
                         }`}
                       ></span>
@@ -254,13 +254,13 @@ export default async function TalentProfilePage({
               <div className="flex flex-wrap gap-3">
                 <Link
                   href="/signup?role=client"
-                  className="rounded-xl border border-black/10 cursor-pointer bg-white/70 px-4 py-3 text-sm font-semibold transition hover:bg-white"
+                  className="rounded-full border border-black/10 cursor-pointer bg-white/70 px-4 py-3 text-sm font-semibold transition hover:bg-white"
                 >
                   Save profile
                 </Link>
                 <a
                   href="#services"
-                  className="rounded-xl bg-[#272624] px-5 py-3 text-sm font-semibold text-white! transition hover:bg-[#3e3c39]"
+                  className="rounded-full bg-[#1b1522] px-5 py-3 text-sm font-semibold text-white! transition hover:bg-[#362e40]"
                 >
                   Request a service
                 </a>
@@ -285,7 +285,7 @@ export default async function TalentProfilePage({
                 className={`px-4 py-5 text-center ${index > 0 ? "sm:border-l sm:border-black/7" : ""} ${index > 1 ? "border-t border-black/7 sm:border-t-0" : ""}`}
               >
                 <p className="text-lg font-semibold">{value}</p>
-                <p className="mt-1 text-xs text-[#85827e]">{label}</p>
+                <p className="mt-1 text-xs text-[#6f6975]">{label}</p>
               </div>
             ))}
           </div>
@@ -318,12 +318,12 @@ export default async function TalentProfilePage({
 
             {profile.agency && (
               <section className="rounded-2xl border border-black/7 bg-white p-6 sm:p-8">
-                <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#e66d31]">
+                <p className="text-xs font-mono uppercase tracking-[0.08em] text-[#b8401a]">
                   Associated with
                 </p>
                 <Link
                   href={`/agency/${profile.agency.id}`}
-                  className="mt-4 flex items-center gap-3 rounded-xl p-2 -m-2 transition hover:bg-[#faf3ef]"
+                  className="mt-4 flex items-center gap-3 rounded-xl p-2 -m-2 transition hover:bg-[#faf7f2]"
                 >
                   {profile.agency.avatarUrl ? (
                     <Image
@@ -334,7 +334,7 @@ export default async function TalentProfilePage({
                       className="h-11 w-11 shrink-0 rounded-xl object-cover"
                     />
                   ) : (
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#cc5519] text-sm font-semibold text-white">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#cf4a1c] text-sm font-semibold text-white">
                       {initialsFor(profile.agency.name)}
                     </span>
                   )}
@@ -342,7 +342,7 @@ export default async function TalentProfilePage({
                     <span className="block truncate text-sm font-semibold">
                       {profile.agency.name}
                     </span>
-                    <span className="block text-xs text-[#cc5519]">
+                    <span className="block text-xs text-[#cf4a1c]">
                       View company profile
                     </span>
                   </span>
@@ -354,7 +354,7 @@ export default async function TalentProfilePage({
               <section className="rounded-2xl border border-black/7 bg-white p-6 sm:p-8">
                 <div className="flex items-end justify-between gap-4">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#e66d31]">
+                    <p className="text-xs font-mono uppercase tracking-[0.08em] text-[#b8401a]">
                       Selected work
                     </p>
                     <h2 className={`${styles.sectionTitle} mt-2`}>Portfolio</h2>
@@ -374,7 +374,7 @@ export default async function TalentProfilePage({
                       <h3 className={`${styles.itemTitle} mt-3`}>
                         {project.title}
                       </h3>
-                      <p className="mt-1 text-xs text-[#85827e]">
+                      <p className="mt-1 text-xs text-[#6f6975]">
                         {project.category}
                       </p>
                     </article>
@@ -402,7 +402,7 @@ export default async function TalentProfilePage({
                       <p className="mt-5 text-sm font-semibold">
                         {item.client}
                       </p>
-                      <p className="mt-1 text-xs text-[#87837f]">
+                      <p className="mt-1 text-xs text-[#6f6975]">
                         {item.title}
                       </p>
                     </article>
@@ -428,7 +428,7 @@ export default async function TalentProfilePage({
                     >
                       <div>
                         <h3 className={styles.itemTitle}>{item.title}</h3>
-                        <p className="mt-1 text-sm text-[#77736f]">
+                        <p className="mt-1 text-sm text-[#6f6975]">
                           {item.client}
                         </p>
                       </div>
@@ -443,7 +443,7 @@ export default async function TalentProfilePage({
           </div>
 
           <aside className="sticky top-24 rounded-2xl border border-black/7 bg-white p-6 shadow-lg shadow-black/3">
-            <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#807265]">
+            <p className="text-xs font-mono uppercase tracking-[0.08em] text-[#807265]">
               Work with {profile.name.split(" ")[0]}
             </p>
             {startingPrice !== null ? (
@@ -459,25 +459,25 @@ export default async function TalentProfilePage({
             )}
             <a
               href="#services"
-              className="mt-6 block rounded-xl bg-[#272624] px-4 py-3 text-center text-sm font-semibold text-white! transition hover:bg-[#3e3c39]"
+              className="mt-6 block rounded-full bg-[#1b1522] px-4 py-3 text-center text-sm font-semibold text-white! transition hover:bg-[#362e40]"
             >
               Request a service
             </a>
             <Link
               href="/signup?role=client"
-              className="mt-3 block rounded-xl text-center border border-black/10 px-4 py-3 text-sm font-semibold transition hover:bg-[#faf3ef]"
+              className="mt-3 block rounded-full text-center border border-black/10 px-4 py-3 text-sm font-semibold transition hover:bg-[#faf7f2]"
             >
               Send a message
             </Link>
             <div className="mt-6 space-y-4 border-t border-black/7 pt-6 text-sm">
               <div className="flex items-center justify-between gap-4">
-                <span className="text-[#7e7b77]">Weekly availability</span>
+                <span className="text-[#6f6975]">Weekly availability</span>
                 <span className="font-semibold">
                   {profile.weekly_availability}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-[#7e7b77]">Experience level</span>
+                <span className="text-[#6f6975]">Experience level</span>
                 <span className="font-semibold">
                   {profile.experience_level}
                 </span>
@@ -487,19 +487,19 @@ export default async function TalentProfilePage({
                   key={language}
                   className="flex items-center justify-between gap-4"
                 >
-                  <span className="text-[#7e7b77]">{language}</span>
+                  <span className="text-[#6f6975]">{language}</span>
                   <span className="font-semibold">{proficiency}</span>
                 </div>
               ))}
               {memberSinceYear && (
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-[#7e7b77]">Member since</span>
+                  <span className="text-[#6f6975]">Member since</span>
                   <span className="font-semibold">{memberSinceYear}</span>
                 </div>
               )}
             </div>
-            <div className="mt-6 rounded-xl bg-[#faece4] p-4">
-              <p className="text-xs font-semibold text-[#cc5519]">
+            <div className="mt-6 rounded-xl bg-[#fde9e0] p-4">
+              <p className="text-xs font-semibold text-[#cf4a1c]">
                 CoverPro protected
               </p>
               <p className="mt-1 text-xs leading-5 text-[#777069]">

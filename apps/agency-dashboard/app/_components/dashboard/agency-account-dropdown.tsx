@@ -100,7 +100,7 @@ export function AgencyAccountDropdown() {
         onClick={() => setOpen((current) => !current)}
         className={`flex cursor-pointer items-center gap-2 rounded-full border p-1 pr-2.5 transition ${
           open
-            ? "border-[#d7ad95] bg-[#faece4]"
+            ? "border-[#d7ad95] bg-[#fde9e0]"
             : "border-black/8 hover:bg-black/3"
         }`}
       >
@@ -112,7 +112,7 @@ export function AgencyAccountDropdown() {
             className="h-8 w-8 rounded-full object-cover"
           />
         ) : (
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#cc5519] text-xs font-semibold text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#cf4a1c] text-xs font-semibold text-white">
             ...
           </span>
         )}
@@ -138,7 +138,7 @@ export function AgencyAccountDropdown() {
                 className="h-11 w-11 rounded-full object-cover"
               />
             ) : (
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#cc5519] text-sm font-semibold text-white">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#cf4a1c] text-sm font-semibold text-white">
                 ...
               </span>
             )}
@@ -146,11 +146,11 @@ export function AgencyAccountDropdown() {
               <p className="truncate text-sm font-semibold">
                 {user?.fullName ?? "Loading..."}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-[#807c78]">
+              <p className="mt-0.5 truncate text-[11px] text-[#6f6975]">
                 {roleLabel} · {agency?.name ?? "your company"}
               </p>
             </div>
-            <span className="rounded-full bg-[#fbe6da] px-2 py-1 text-[9px] font-semibold text-[#cc5519]">
+            <span className="rounded-full bg-[#fde9e0] px-2 py-1 text-[9px] font-semibold text-[#cf4a1c]">
               Company
             </span>
           </div>
@@ -162,14 +162,14 @@ export function AgencyAccountDropdown() {
                 href={item.href}
                 role="menuitem"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-[#faf3ee]"
+                className="flex items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-[#f6f3ee]"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f8efe9] text-[#e36221]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f1ede6] text-[#e8552a]">
                   <Icon icon={item.icon} width="19" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <strong className="block text-xs">{item.label}</strong>
-                  <span className="mt-0.5 block truncate text-[10px] text-[#8a8682]">
+                  <span className="mt-0.5 block truncate text-[10px] text-[#6f6975]">
                     {item.description}
                   </span>
                 </span>
@@ -187,14 +187,14 @@ export function AgencyAccountDropdown() {
               href={process.env.NEXT_PUBLIC_FREELANCER_DASHBOARD}
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-[#faf3ee]"
+              className="flex items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-[#f6f3ee]"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f8efe9] text-[#e36221]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f1ede6] text-[#e8552a]">
                 <Icon icon="solar:user-circle-linear" width="19" />
               </span>
               <span className="min-w-0 flex-1">
                 <strong className="block text-xs">Switch to pro</strong>
-                <span className="mt-0.5 block truncate text-[10px] text-[#8a8682]">
+                <span className="mt-0.5 block truncate text-[10px] text-[#6f6975]">
                   Open your individual workspace
                 </span>
               </span>

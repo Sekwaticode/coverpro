@@ -125,7 +125,7 @@ export function AccountDropdown() {
         onClick={() => setOpen((current) => !current)}
         className={`flex cursor-pointer items-center gap-2 rounded-full border p-1 pr-2.5 transition ${
           open
-            ? "border-[#d7ad95] bg-[#faece4]"
+            ? "border-[#d7ad95] bg-[#fde9e0]"
             : "border-black/8 hover:bg-black/3"
         }`}
       >
@@ -138,7 +138,7 @@ export function AccountDropdown() {
             className="h-8 w-8 rounded-full object-cover"
           />
         ) : (
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#cc5519] text-sm font-semibold text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#cf4a1c] text-sm font-semibold text-white">
             ...
           </span>
         )}
@@ -166,13 +166,13 @@ export function AccountDropdown() {
             />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{user?.fullName}</p>
-              <p className="mt-0.5 truncate text-[11px] text-[#807c78]">
+              <p className="mt-0.5 truncate text-[11px] text-[#6f6975]">
                 {profileMetaDataLoading
                   ? "Loading..."
                   : profileMetaData?.professional_title}
               </p>
             </div>
-            <span className="rounded-full bg-[#fbe6da] px-2 py-1 text-[9px] font-semibold text-[#cc5519]">
+            <span className="rounded-full bg-[#fde9e0] px-2 py-1 text-[9px] font-semibold text-[#cf4a1c]">
               Online
             </span>
           </div>
@@ -184,14 +184,14 @@ export function AccountDropdown() {
                 href={item.href}
                 role="menuitem"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-[#faf3ee]"
+                className="flex items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-[#f6f3ee]"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f8efe9] text-[#e36221]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f1ede6] text-[#e8552a]">
                   <Icon icon={item.icon} width="19" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <strong className="block text-xs">{item.label}</strong>
-                  <span className="mt-0.5 block truncate text-[10px] text-[#8a8682]">
+                  <span className="mt-0.5 block truncate text-[10px] text-[#6f6975]">
                     {item.description}
                   </span>
                 </span>
@@ -213,16 +213,16 @@ export function AccountDropdown() {
               }
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-[#faf3ee]"
+              className="flex items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-[#f6f3ee]"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f8efe9] text-[#e36221]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f1ede6] text-[#e8552a]">
                 <Icon icon="solar:buildings-2-linear" width="19" />
               </span>
               <span className="min-w-0 flex-1">
                 <strong className="block text-xs">
                   {hasAgency ? "Switch to company" : "Create a company"}
                 </strong>
-                <span className="mt-0.5 block truncate text-[10px] text-[#8a8682]">
+                <span className="mt-0.5 block truncate text-[10px] text-[#6f6975]">
                   {hasAgency
                     ? "Open your company workspace"
                     : "Build and manage a team"}

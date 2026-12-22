@@ -133,12 +133,12 @@ export default async function AgencyProfilePage({
     : null;
 
   return (
-    <div className="min-h-svh bg-[#fbf5f2] font-(family-name:--font-dm-sans) text-[#23211f]">
+    <div className="min-h-svh bg-[#f6f3ee] font-sans text-[#1b1522]">
       <Header />
       <main>
         <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8 lg:px-10">
           <nav
-            className="flex items-center gap-2 text-sm text-[#787470]"
+            className="flex items-center gap-2 text-sm text-[#6f6975]"
             aria-label="Breadcrumb"
           >
             <Link href="/agencies" className="hover:text-[#b84c17]">
@@ -150,9 +150,9 @@ export default async function AgencyProfilePage({
         </div>
 
         <section className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          <div className="relative overflow-hidden rounded-3xl border border-black/6 bg-[#f6e5dc] p-6 sm:p-9 lg:p-11">
+          <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-9 lg:p-11">
             <div
-              className="absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,rgba(255,255,255,0.8),transparent_30%),radial-gradient(circle_at_82%_100%,rgba(217,164,133,0.48),transparent_36%)]"
+              className="absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,rgba(255,255,255,0.8),transparent_30%),radial-gradient(circle_at_82%_100%,rgba(232,85,42,0.22),transparent_36%)]"
               aria-hidden="true"
             ></div>
             <div className="relative flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
@@ -165,12 +165,12 @@ export default async function AgencyProfilePage({
                     className="h-28 w-28 shrink-0 rounded-3xl object-cover shadow-lg shadow-black/8 sm:h-32 sm:w-32"
                   />
                 ) : (
-                  <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-3xl bg-[#cc5519] text-2xl font-bold text-white shadow-lg shadow-black/8 sm:h-32 sm:w-32">
+                  <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-3xl bg-[#cf4a1c] text-2xl font-bold text-white shadow-lg shadow-black/8 sm:h-32 sm:w-32">
                     {initials}
                   </div>
                 )}
                 <div>
-                  <h1 className={`${styles.profileTitle} text-[#201b18]`}>
+                  <h1 className={`${styles.profileTitle} text-[#1b1522]`}>
                     {agency.name}
                   </h1>
                   <p className="mt-2 text-lg text-[#635e58]">
@@ -185,13 +185,13 @@ export default async function AgencyProfilePage({
               <div className="flex flex-wrap gap-3">
                 <Link
                   href="/signup?role=client"
-                  className="rounded-xl border border-black/10 cursor-pointer bg-white/70 px-4 py-3 text-sm font-semibold transition hover:bg-white"
+                  className="rounded-full border border-black/10 cursor-pointer bg-white/70 px-4 py-3 text-sm font-semibold transition hover:bg-white"
                 >
                   Save profile
                 </Link>
                 <a
                   href="#services"
-                  className="rounded-xl bg-[#272624] px-5 py-3 text-sm font-semibold text-white! transition hover:bg-[#3e3c39]"
+                  className="rounded-full bg-[#1b1522] px-5 py-3 text-sm font-semibold text-white! transition hover:bg-[#362e40]"
                 >
                   Request a service
                 </a>
@@ -214,7 +214,7 @@ export default async function AgencyProfilePage({
                 className={`px-4 py-5 text-center ${index > 0 ? "sm:border-l sm:border-black/7" : ""} ${index > 1 ? "border-t border-black/7 sm:border-t-0" : ""}`}
               >
                 <p className="text-lg font-semibold">{value}</p>
-                <p className="mt-1 text-xs text-[#85827e]">{label}</p>
+                <p className="mt-1 text-xs text-[#6f6975]">{label}</p>
               </div>
             ))}
           </div>
@@ -247,7 +247,7 @@ export default async function AgencyProfilePage({
 
             {agency.members.length > 0 && (
               <section className="rounded-2xl border border-black/7 bg-white p-6 sm:p-8">
-                <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#e66d31]">
+                <p className="text-xs font-mono uppercase tracking-[0.08em] text-[#b8401a]">
                   Our specialists
                 </p>
                 <h2 className={`${styles.sectionTitle} mt-2`}>Company team</h2>
@@ -255,7 +255,7 @@ export default async function AgencyProfilePage({
                   {agency.members.map((member) => {
                     const memberInitials = initialsFor(member.name);
                     const card = (
-                      <div className="flex items-start gap-3 rounded-xl border border-black/7 p-4 transition hover:bg-[#faf3ef]">
+                      <div className="flex items-start gap-3 rounded-xl border border-black/7 p-4 transition hover:bg-[#faf7f2]">
                         {member.avatarUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -264,7 +264,7 @@ export default async function AgencyProfilePage({
                             className="h-11 w-11 shrink-0 rounded-full object-cover"
                           />
                         ) : (
-                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#cc5519] text-sm font-semibold text-white">
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#cf4a1c] text-sm font-semibold text-white">
                             {memberInitials}
                           </span>
                         )}
@@ -272,12 +272,12 @@ export default async function AgencyProfilePage({
                           <p className="truncate text-sm font-semibold">
                             {member.name}
                             {member.isOwner && (
-                              <span className="ml-1.5 text-xs font-normal text-[#8a8682]">
+                              <span className="ml-1.5 text-xs font-normal text-[#6f6975]">
                                 (Owner)
                               </span>
                             )}
                           </p>
-                          <p className="mt-0.5 text-xs text-[#77736f]">
+                          <p className="mt-0.5 text-xs text-[#6f6975]">
                             {member.role}
                           </p>
                         </div>
@@ -297,7 +297,7 @@ export default async function AgencyProfilePage({
 
             {agency.portfolio.length > 0 && (
               <section className="rounded-2xl border border-black/7 bg-white p-6 sm:p-8">
-                <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#e66d31]">
+                <p className="text-xs font-mono uppercase tracking-[0.08em] text-[#b8401a]">
                   Selected work
                 </p>
                 <h2 className={`${styles.sectionTitle} mt-2`}>Portfolio</h2>
@@ -315,7 +315,7 @@ export default async function AgencyProfilePage({
                       <h3 className={`${styles.itemTitle} mt-3`}>
                         {project.title}
                       </h3>
-                      <p className="mt-1 text-xs text-[#85827e]">
+                      <p className="mt-1 text-xs text-[#6f6975]">
                         {project.category}
                       </p>
                     </article>
@@ -343,7 +343,7 @@ export default async function AgencyProfilePage({
                       <p className="mt-5 text-sm font-semibold">
                         {item.client}
                       </p>
-                      <p className="mt-1 text-xs text-[#87837f]">
+                      <p className="mt-1 text-xs text-[#6f6975]">
                         {item.title}
                       </p>
                     </article>
@@ -369,7 +369,7 @@ export default async function AgencyProfilePage({
                     >
                       <div>
                         <h3 className={styles.itemTitle}>{item.title}</h3>
-                        <p className="mt-1 text-sm text-[#77736f]">
+                        <p className="mt-1 text-sm text-[#6f6975]">
                           {item.client}
                         </p>
                       </div>
@@ -384,7 +384,7 @@ export default async function AgencyProfilePage({
           </div>
 
           <aside className="sticky top-24 rounded-2xl border border-black/7 bg-white p-6 shadow-lg shadow-black/3">
-            <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#807265]">
+            <p className="text-xs font-mono uppercase tracking-[0.08em] text-[#807265]">
               Work with {agency.name}
             </p>
             {startingPrice !== null && (
@@ -395,41 +395,41 @@ export default async function AgencyProfilePage({
             )}
             <a
               href="#services"
-              className="mt-6 block rounded-xl bg-[#272624] px-4 py-3 text-center text-sm font-semibold text-white! transition hover:bg-[#3e3c39]"
+              className="mt-6 block rounded-full bg-[#1b1522] px-4 py-3 text-center text-sm font-semibold text-white! transition hover:bg-[#362e40]"
             >
               Request a service
             </a>
             <Link
               href="/signup?role=client"
-              className="mt-3 block rounded-xl text-center border border-black/10 px-4 py-3 text-sm font-semibold transition hover:bg-[#faf3ef]"
+              className="mt-3 block rounded-full text-center border border-black/10 px-4 py-3 text-sm font-semibold transition hover:bg-[#faf7f2]"
             >
               Send a message
             </Link>
             <div className="mt-6 space-y-4 border-t border-black/7 pt-6 text-sm">
               <div className="flex items-center justify-between gap-4">
-                <span className="text-[#7e7b77]">Team size</span>
+                <span className="text-[#6f6975]">Team size</span>
                 <span className="font-semibold">{agency.size}</span>
               </div>
               <div className="flex items-start justify-between gap-4">
-                <span className="shrink-0 text-[#7e7b77]">Specialty</span>
+                <span className="shrink-0 text-[#6f6975]">Specialty</span>
                 <span className="text-right font-semibold">
                   {agency.specialty}
                 </span>
               </div>
               {foundedYear && (
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-[#7e7b77]">Founded</span>
+                  <span className="text-[#6f6975]">Founded</span>
                   <span className="font-semibold">{foundedYear}</span>
                 </div>
               )}
               {agency.website && (
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-[#7e7b77]">Website</span>
+                  <span className="text-[#6f6975]">Website</span>
                   <a
                     href={agency.website}
                     target="_blank"
                     rel="noreferrer"
-                    className="truncate font-semibold text-[#cc5519] hover:underline"
+                    className="truncate font-semibold text-[#cf4a1c] hover:underline"
                   >
                     Visit
                   </a>
@@ -440,13 +440,13 @@ export default async function AgencyProfilePage({
                   key={language}
                   className="flex items-center justify-between gap-4"
                 >
-                  <span className="text-[#7e7b77]">{language}</span>
+                  <span className="text-[#6f6975]">{language}</span>
                   <span className="font-semibold">{proficiency}</span>
                 </div>
               ))}
             </div>
-            <div className="mt-6 rounded-xl bg-[#faece4] p-4">
-              <p className="text-xs font-semibold text-[#cc5519]">
+            <div className="mt-6 rounded-xl bg-[#fde9e0] p-4">
+              <p className="text-xs font-semibold text-[#cf4a1c]">
                 CoverPro protected
               </p>
               <p className="mt-1 text-xs leading-5 text-[#777069]">

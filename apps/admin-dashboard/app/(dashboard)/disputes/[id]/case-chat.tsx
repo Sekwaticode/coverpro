@@ -37,7 +37,7 @@ export function CaseChat({
     if (box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [loaded]);
 
-  if (chat.isPending) return <p className="text-xs text-[#817d79]">Loading the chat…</p>;
+  if (chat.isPending) return <p className="text-xs text-[#6f6975]">Loading the chat…</p>;
   if (!chat.data) {
     return (
       <p className="text-xs text-[#9a5953]" role="alert">
@@ -55,7 +55,7 @@ export function CaseChat({
 
   // Pages come newest first; each page is already oldest to newest.
   const messages = [...chat.data.pages].reverse().flatMap((page) => page.messages);
-  if (!messages.length) return <p className="text-xs text-[#817d79]">No messages.</p>;
+  if (!messages.length) return <p className="text-xs text-[#6f6975]">No messages.</p>;
 
   return (
     <div ref={box} className="max-h-150 overflow-y-auto pr-1">
@@ -64,7 +64,7 @@ export function CaseChat({
           type="button"
           disabled={chat.isFetchingNextPage}
           onClick={() => void chat.fetchNextPage()}
-          className="mb-3 h-9 w-full cursor-pointer rounded-xl border border-black/9 text-xs font-semibold hover:bg-[#faf3ef] disabled:opacity-50"
+          className="mb-3 h-9 w-full cursor-pointer rounded-xl border border-black/9 text-xs font-semibold hover:bg-[#faf7f2] disabled:opacity-50"
         >
           {chat.isFetchingNextPage ? "Loading…" : "Load older messages"}
         </button>
@@ -72,7 +72,7 @@ export function CaseChat({
       <ul className="grid gap-2">
         {messages.map((message) =>
           message.isEvent || message.senderRole === "SYSTEM" ? (
-            <li key={message.id} className="px-6 py-1 text-center text-[11px] text-[#817d79]">
+            <li key={message.id} className="px-6 py-1 text-center text-[11px] text-[#6f6975]">
               {message.body ??
                 (message.eventType ?? "Event").toLowerCase().replaceAll("_", " ")}{" "}
               · {formatDate(message.createdAt)}
@@ -82,12 +82,12 @@ export function CaseChat({
               key={message.id}
               className={`max-w-[85%] rounded-xl p-3 ${
                 message.senderRole === "CLIENT"
-                  ? "justify-self-start bg-[#faf3ee]"
+                  ? "justify-self-start bg-[#f6f3ee]"
                   : "justify-self-end bg-[#e8eef4]"
               }`}
             >
-              <p className="text-[11px] text-[#817d79]">
-                <span className="font-semibold text-[#272624]">
+              <p className="text-[11px] text-[#6f6975]">
+                <span className="font-semibold text-[#1b1522]">
                   {message.senderRole === "CLIENT" ? `${clientName} (client)` : `${proName} (pro)`}
                 </span>{" "}
                 · {formatDate(message.createdAt)}

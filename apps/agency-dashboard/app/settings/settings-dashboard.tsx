@@ -29,13 +29,13 @@ export function AgencySettingsDashboard({
   return (
     <AgencyShell>
       <div>
-        <p className="text-xs font-semibold tracking-[0.14em] text-[#e66d31] uppercase">
+        <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
           Company account
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
           Settings
         </h1>
-        <p className="mt-2 text-sm text-[#77736f]">
+        <p className="mt-2 text-sm text-[#6f6975]">
           Manage your company profile, access, and account preferences.
         </p>
       </div>

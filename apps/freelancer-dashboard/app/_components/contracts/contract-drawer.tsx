@@ -7,10 +7,10 @@ import Link from "next/link";
 import type { Contract, MilestoneStatus } from "./types";
 
 const milestoneStyle: Record<MilestoneStatus, string> = {
-  Paid: "bg-[#fbe6da] text-[#cc5519]",
-  Cancelled: "bg-[#f0eeec] text-[#8a8682] line-through",
+  Paid: "bg-[#fde9e0] text-[#cf4a1c]",
+  Cancelled: "bg-[#f1ede6] text-[#6f6975] line-through",
   "In progress": "bg-[#e8eff4] text-[#496c86]",
-  Upcoming: "bg-[#f1f0ee] text-[#797571]",
+  Upcoming: "bg-[#f1f0ee] text-[#6f6975]",
 };
 
 type ContractDrawerProps = {
@@ -35,11 +35,11 @@ export function ContractDrawer({
     contract.milestones.length > 0 &&
     contract.milestones.every((milestone) => milestone.status === "Paid");
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="contract-title" className="fixed inset-0 z-50 flex justify-end bg-[#201a17]/45 backdrop-blur-[2px]">
+    <div role="dialog" aria-modal="true" aria-labelledby="contract-title" className="fixed inset-0 z-50 flex justify-end bg-[#1b1522]/45 backdrop-blur-[2px]">
       <div className="h-full w-full max-w-2xl overflow-y-auto bg-white shadow-2xl">
         <header className="sticky top-0 z-10 flex items-start justify-between border-b border-black/8 bg-white px-6 py-5 sm:px-8">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-[#e66d31] uppercase">Contract workspace</p>
+            <p className="text-xs tracking-wide text-[#b8401a] font-mono uppercase">Contract workspace</p>
             <h2 id="contract-title" className="mt-2 text-xl font-semibold">{contract.title}</h2>
           </div>
           <button type="button" onClick={onClose} aria-label="Close contract" className="cursor-pointer text-[#73706c]">
@@ -50,16 +50,16 @@ export function ContractDrawer({
         <div className="grid gap-7 p-6 sm:p-8">
           <section className="flex flex-col justify-between gap-4 rounded-2xl bg-[#f9f0eb] p-5 sm:flex-row sm:items-center">
             <div>
-              <p className="text-xs text-[#7d7975]">Client</p>
+              <p className="text-xs text-[#6f6975]">Client</p>
               <p className="mt-1 font-semibold">{contract.client}</p>
               {contract.clientLocation && (
-                <p className="mt-1 text-xs text-[#7d7975]">{contract.clientLocation}</p>
+                <p className="mt-1 text-xs text-[#6f6975]">{contract.clientLocation}</p>
               )}
             </div>
             {contract.conversationId ? (
               <Link
                 href={`/messages?conversationId=${contract.conversationId}`}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-black/9 bg-white px-4 text-xs font-semibold"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-black/9 bg-white px-4 text-xs font-semibold"
               >
                 <Icon icon="solar:chat-round-dots-linear" width="17" />
                 Message client
@@ -68,7 +68,7 @@ export function ContractDrawer({
               <button
                 type="button"
                 disabled
-                className="inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-black/9 bg-white px-4 text-xs font-semibold opacity-45"
+                className="inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 rounded-full border border-black/9 bg-white px-4 text-xs font-semibold opacity-45"
               >
                 <Icon icon="solar:chat-round-dots-linear" width="17" />
                 Message client
@@ -82,7 +82,7 @@ export function ContractDrawer({
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[["Total", contract.totalBudget], ["Earned", contract.earned], ["In escrow", contract.funded], ["Started", contract.started]].map(([label, value]) => (
                 <div key={label} className="rounded-xl border border-black/7 p-3">
-                  <p className="text-[10px] text-[#8a8682]">{label}</p>
+                  <p className="text-[10px] text-[#6f6975]">{label}</p>
                   <p className="mt-1.5 text-sm font-semibold">{value}</p>
                 </div>
               ))}
@@ -92,17 +92,17 @@ export function ContractDrawer({
           <section>
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold">Milestones</h3>
-              <span className="text-xs text-[#807c78]">{contract.milestones.filter((item) => item.status === "Paid").length} of {contract.milestones.length} paid</span>
+              <span className="text-xs text-[#6f6975]">{contract.milestones.filter((item) => item.status === "Paid").length} of {contract.milestones.length} paid</span>
             </div>
             <div className="mt-3 overflow-hidden rounded-2xl border border-black/8">
               {contract.milestones.map((milestone, index) => (
                 <div key={milestone.id} className={`flex items-center gap-4 p-4 ${index ? "border-t border-black/7" : ""}`}>
-                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${milestone.status === "Paid" ? "bg-[#f9e4d8] text-[#d85a1b]" : "bg-[#f8eee9] text-[#807c78]"}`}>
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${milestone.status === "Paid" ? "bg-[#f9e4d8] text-[#cf4a1c]" : "bg-[#f1ede6] text-[#6f6975]"}`}>
                     <Icon icon={milestone.status === "Paid" ? "solar:check-circle-bold" : "solar:clock-circle-linear"} width="18" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{milestone.title}</p>
-                    <p className="mt-1 text-[11px] text-[#8a8682]">Due {milestone.due}</p>
+                    <p className="mt-1 text-[11px] text-[#6f6975]">Due {milestone.due}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-semibold">{milestone.amount}</p>
@@ -113,7 +113,7 @@ export function ContractDrawer({
             </div>
           </section>
 
-          <section className="rounded-2xl bg-[#272624] p-5 text-white">
+          <section className="rounded-2xl bg-[#1b1522] p-5 text-white">
             <p className="text-xs text-white/60">Current milestone</p>
             <p className="mt-2 font-semibold">{contract.currentMilestone}</p>
             <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/15">
@@ -124,15 +124,15 @@ export function ContractDrawer({
               {pending ? null : !awaiting &&
                 contract.status !== "Completed" &&
                 contract.currentMilestoneId ? (
-                <button type="button" onClick={onSubmit} className="cursor-pointer rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#272624]">
+                <button type="button" onClick={onSubmit} className="cursor-pointer rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-[#1b1522]">
                   Submit work
                 </button>
               ) : contract.status === "Active" && allMilestonesCompleted ? (
-                <button type="button" onClick={onFinish} className="cursor-pointer rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#272624]">
+                <button type="button" onClick={onFinish} className="cursor-pointer rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-[#1b1522]">
                   Finish contract
                 </button>
               ) : contract.status === "Completed" && !contract.reviewedByCurrentUser ? (
-                <button type="button" onClick={onFinish} className="cursor-pointer rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#272624]">
+                <button type="button" onClick={onFinish} className="cursor-pointer rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-[#1b1522]">
                   Give review
                 </button>
               ) : null}

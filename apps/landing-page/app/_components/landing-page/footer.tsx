@@ -14,7 +14,7 @@ export function Footer({ className }: { className?: string }) {
           <div className="lg:col-span-2">
             <Link href="/" className="flex items-center gap-2.5">
               <BrandMark />
-              <span className="text-xl font-bold tracking-tight">
+              <span className="font-display text-[22px] font-bold tracking-[-0.03em]">
                 Cover<span className="text-primary">Pro</span>
               </span>
             </Link>
@@ -24,7 +24,7 @@ export function Footer({ className }: { className?: string }) {
             </p>
           </div>
           <div>
-            <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+            <p className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
               For clients
             </p>
             <div className="mt-4 flex flex-col gap-3 text-sm text-foreground/80">
@@ -40,20 +40,20 @@ export function Footer({ className }: { className?: string }) {
             </div>
           </div>
           <div>
-            <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+            <p className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
               For pros
             </p>
             <div className="mt-4 flex flex-col gap-3 text-sm text-foreground/80">
               <Link href="/signup?role=freelancer" className={footerLinkClass}>
                 Join CoverPro
               </Link>
-              <Link href="/#how-it-works" className={footerLinkClass}>
-                Getting paid
+              <Link href="/#pricing" className={footerLinkClass}>
+                Pricing
               </Link>
             </div>
           </div>
           <div>
-            <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+            <p className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
               Company
             </p>
             <div className="mt-4 flex flex-col gap-3 text-sm text-foreground/80">

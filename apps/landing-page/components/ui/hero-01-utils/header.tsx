@@ -11,6 +11,7 @@ import {
   DropdownNavigation,
   type DropdownNavItem,
 } from "@/components/ui/dropdown-navigation";
+import { PillLink } from "@/components/ui/pill-link";
 import {
   Sheet,
   SheetContent,
@@ -20,7 +21,6 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-import ArrowLink from "./arrow-link";
 import { navSubMenus } from "./nav-menus";
 import type { NavigationSection } from "./navigation";
 
@@ -37,7 +37,7 @@ function Logo() {
         priority
         className="h-10 w-10 rounded-full"
       />
-      <span className="text-xl font-bold tracking-tight text-foreground">
+      <span className="font-display text-[22px] font-bold tracking-[-0.03em] text-foreground">
         Cover<span className="text-primary">Pro</span>
       </span>
     </Link>
@@ -90,14 +90,18 @@ function AccountActions({ stacked = false }: { stacked?: boolean }) {
             <LogOut className="mr-1.5 h-4 w-4" />
             {isSigningOut ? "Logging out..." : "Log out"}
           </Button>
-          <ArrowLink href={dashboardUrl}>Go to dashboard</ArrowLink>
+          <PillLink href={dashboardUrl} tone="dark" size="default">
+            Go to dashboard
+          </PillLink>
         </>
       ) : (
         <>
           <Button asChild variant="ghost" className="rounded-full font-semibold">
-            <Link href="/login">Sign in</Link>
+            <Link href="/login">Log in</Link>
           </Button>
-          <ArrowLink href="/signup">Get started</ArrowLink>
+          <PillLink href="/signup" tone="dark" size="default">
+            Get started
+          </PillLink>
         </>
       )}
     </div>
@@ -119,13 +123,13 @@ export default function Header({
   }));
 
   return (
-    <header className="sticky top-0 z-50 px-3 pt-4 sm:px-6">
-      <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 rounded-full border border-border bg-background/80 pr-2 pl-3 shadow-lg shadow-black/5 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-md">
+      <div className="relative mx-auto flex h-17 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
         <Logo />
 
         <DropdownNavigation navItems={navItems} className="hidden lg:block" />
 
-        <div className="hidden sm:block">
+        <div className="hidden lg:block">
           <AccountActions />
         </div>
 
@@ -134,7 +138,7 @@ export default function Header({
             <Button
               variant="outline"
               size="icon"
-              className="rounded-full sm:hidden"
+              className="lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />

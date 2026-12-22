@@ -25,8 +25,8 @@ const Page = () => {
   return (
     <main className="grid min-h-screen place-items-center bg-[#fdfaf9] px-6">
       <div className="text-center">
-        <span className="mx-auto block h-8 w-8 animate-spin rounded-full border-2 border-[#f0ddd2] border-t-[#d7591b]" />
-        <h1 className="mt-5 text-xl font-semibold text-[#23211f]">
+        <span className="mx-auto block h-8 w-8 animate-spin rounded-full border-2 border-[#f0ddd2] border-t-[#cf4a1c]" />
+        <h1 className="mt-5 text-xl font-semibold text-[#1b1522]">
           Finishing your account
         </h1>
         <p className="mt-2 text-sm text-[#7b7773]">

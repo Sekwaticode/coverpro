@@ -60,7 +60,7 @@ export function ReportButton({
 
   if (sent) {
     return (
-      <span role="status" className="text-xs text-[#807c78]">
+      <span role="status" className="text-xs text-[#6f6975]">
         Reported. Thank you.
       </span>
     );
@@ -71,7 +71,7 @@ export function ReportButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="cursor-pointer text-xs font-semibold text-[#8a8682] underline-offset-2 hover:underline"
+        className="cursor-pointer text-xs font-semibold text-[#6f6975] underline-offset-2 hover:underline"
       >
         {label}
       </button>
@@ -87,12 +87,12 @@ export function ReportButton({
               role="dialog"
               aria-modal="true"
               aria-labelledby="report-title"
-              className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 text-left text-[#272624] shadow-2xl"
+              className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 text-left text-[#1b1522] shadow-2xl"
             >
               <h3 id="report-title" className="text-lg font-semibold">
                 {label}
               </h3>
-              <p className="mt-2 text-sm leading-6 text-[#77736f]">
+              <p className="mt-2 text-sm leading-6 text-[#6f6975]">
                 Your report is private: the other person isn&apos;t told who sent it.
               </p>
               <label className="mt-4 block text-xs font-semibold">
@@ -116,7 +116,7 @@ export function ReportButton({
                   value={details}
                   onChange={(event) => setDetails(event.target.value)}
                   maxLength={2000}
-                  className="mt-2 min-h-28 w-full resize-none rounded-xl border border-black/10 p-3 text-sm font-normal outline-none focus:border-[#e7773f]"
+                  className="mt-2 min-h-28 w-full resize-none rounded-xl border border-black/10 p-3 text-sm font-normal outline-none focus:border-[#e8552a]"
                 />
               </label>
               {error && (
@@ -129,7 +129,7 @@ export function ReportButton({
                   type="button"
                   disabled={busy}
                   onClick={() => setOpen(false)}
-                  className="h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold disabled:opacity-50"
+                  className="h-10 cursor-pointer rounded-full border border-black/10 px-4 text-xs font-semibold disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -137,7 +137,7 @@ export function ReportButton({
                   type="button"
                   disabled={busy || !reason || details.trim().length < 10}
                   onClick={() => void send()}
-                  className="h-10 cursor-pointer rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-10 cursor-pointer rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {busy ? "Sending…" : "Send report"}
                 </button>

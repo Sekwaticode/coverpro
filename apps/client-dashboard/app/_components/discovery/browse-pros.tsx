@@ -75,19 +75,19 @@ export function BrowsePros() {
   return (
     <div>
       <div>
-        <p className="text-xs font-semibold tracking-[.14em] text-[#e66d31] uppercase">
+        <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
           Marketplace
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-[-.045em] sm:text-4xl">
           Find trusted pros
         </h1>
-        <p className="mt-2 text-sm text-[#77736f]">
+        <p className="mt-2 text-sm text-[#6f6975]">
           Browse pros and agencies advertising their services, then message or hire them directly.
         </p>
       </div>
 
       <section className="mt-6 rounded-2xl border border-black/8 bg-white p-4 sm:p-5">
-        <label className="flex h-12 items-center gap-3 rounded-xl border border-black/10 bg-[#fcf8f5] px-4 focus-within:border-[#e77840] focus-within:ring-3 focus-within:ring-[#f3ded2]">
+        <label className="flex h-12 items-center gap-3 rounded-xl border border-black/10 bg-[#faf7f2] px-4 focus-within:border-[#e8552a] focus-within:ring-3 focus-within:ring-[#f3ded2]">
           <Icon icon="solar:magnifer-linear" width="20" className="shrink-0 text-[#706a64]" />
           <span className="sr-only">Search pros</span>
           <input
@@ -101,7 +101,7 @@ export function BrowsePros() {
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="cursor-pointer text-xs font-semibold text-[#dd5c1b]"
+              className="cursor-pointer text-xs font-semibold text-[#cf4a1c]"
             >
               Clear
             </button>
@@ -115,10 +115,10 @@ export function BrowsePros() {
               type="button"
               aria-pressed={query === term}
               onClick={() => setQuery(query === term ? "" : term)}
-              className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs transition-colors ${
+              className={`cursor-pointer rounded-full px-3 py-1.5 text-xs transition-colors ${
                 query === term
-                  ? "bg-[#faece4] font-semibold text-[#dd5c1b]"
-                  : "bg-[#f8f0eb] text-[#625d57] hover:bg-[#f4e3da] hover:text-[#dd5c1b]"
+                  ? "bg-[#fde9e0] font-semibold text-[#cf4a1c]"
+                  : "bg-[#f1ede6] text-[#625d57] hover:bg-[#f4e3da] hover:text-[#cf4a1c]"
               }`}
             >
               {term}
@@ -128,7 +128,7 @@ export function BrowsePros() {
 
         <div className="mt-4 flex flex-col justify-between gap-3 border-t border-black/6 pt-4 sm:flex-row sm:items-center">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-1 rounded-lg bg-[#f8eee9] p-1">
+            <div className="flex items-center gap-1 rounded-lg bg-[#f1ede6] p-1">
               {(["All", "Freelancer", "Agency"] as AccountFilter[]).map((option) => (
                 <button
                   key={option}
@@ -137,8 +137,8 @@ export function BrowsePros() {
                   onClick={() => setAccountFilter(option)}
                   className={`h-8 cursor-pointer rounded-md px-3 text-xs font-semibold ${
                     accountFilter === option
-                      ? "bg-white text-[#dd5c1b] shadow-sm"
-                      : "text-[#787470]"
+                      ? "bg-white text-[#cf4a1c] shadow-sm"
+                      : "text-[#6f6975]"
                   }`}
                 >
                   {option === "Freelancer" ? "Pros" : option === "Agency" ? "Agencies" : "All"}
@@ -155,7 +155,7 @@ export function BrowsePros() {
               ID-verified only
             </label>
           </div>
-          <p className="text-xs text-[#8b8783]">
+          <p className="text-xs text-[#6f6975]">
             {isLoading
               ? "Loading..."
               : `${results.length}${hasNextPage ? "+" : ""} ${results.length === 1 ? "result" : "results"}`}
@@ -169,10 +169,10 @@ export function BrowsePros() {
             {[0, 1, 2, 3].map((item) => (
               <div key={item} className="animate-pulse border-b border-black/6 p-5 odd:sm:border-r">
                 <div className="flex items-start gap-3">
-                  <div className="h-11 w-11 shrink-0 rounded-full bg-[#f0eeec]" />
+                  <div className="h-11 w-11 shrink-0 rounded-full bg-[#f1ede6]" />
                   <div className="min-w-0 flex-1">
-                    <div className="h-3 w-28 rounded bg-[#f0eeec]" />
-                    <div className="mt-2 h-2.5 w-20 rounded bg-[#f8efea]" />
+                    <div className="h-3 w-28 rounded bg-[#f1ede6]" />
+                    <div className="mt-2 h-2.5 w-20 rounded bg-[#f1ede6]" />
                   </div>
                 </div>
               </div>
@@ -196,7 +196,7 @@ export function BrowsePros() {
               ))}
             </div>
             {isFetchingNextPage && (
-              <p className="py-4 text-center text-xs text-[#8b8783]">Loading more...</p>
+              <p className="py-4 text-center text-xs text-[#6f6975]">Loading more...</p>
             )}
           </>
         ) : (
@@ -219,11 +219,11 @@ export function BrowsePros() {
 function EmptyState({ icon, title, body }: { icon: string; title: string; body: string }) {
   return (
     <div className="flex min-h-72 flex-col items-center justify-center px-6 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#faece4] text-[#dd5c1b]">
+      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#fde9e0] text-[#cf4a1c]">
         <Icon icon={icon} width="25" />
       </span>
       <h3 className="mt-4 text-sm font-semibold">{title}</h3>
-      <p className="mt-2 max-w-sm text-xs leading-5 text-[#807c78]">{body}</p>
+      <p className="mt-2 max-w-sm text-xs leading-5 text-[#6f6975]">{body}</p>
     </div>
   );
 }

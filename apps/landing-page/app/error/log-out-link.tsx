@@ -11,7 +11,7 @@ export function LogOutLink() {
     <button
       type="button"
       onClick={() => void signOut({ redirectUrl: "/login" })}
-      className="mt-4 cursor-pointer text-sm font-semibold text-[#ce5619] hover:underline"
+      className="mt-4 cursor-pointer text-sm font-semibold text-[#cf4a1c] hover:underline"
     >
       Log out and use another account
     </button>

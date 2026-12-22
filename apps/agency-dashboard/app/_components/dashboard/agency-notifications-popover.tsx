@@ -45,12 +45,12 @@ export function AgencyNotificationsPopover() {
         aria-haspopup="dialog"
         onClick={() => setOpen((current) => !current)}
         className={`relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#65625e] transition ${
-          open ? "bg-[#faece4] text-[#d85a1b]" : "hover:bg-black/5"
+          open ? "bg-[#fde9e0] text-[#cf4a1c]" : "hover:bg-black/5"
         }`}
       >
         <Icon icon={open ? "solar:bell-bold" : "solar:bell-linear"} width="22" />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-[#e7753c] px-1 text-[8px] font-bold text-white">
+          <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-[#e8552a] px-1 text-[8px] font-bold text-white">
             {unreadCount}
           </span>
         )}
@@ -72,7 +72,7 @@ export function AgencyNotificationsPopover() {
             <header className="flex items-center justify-between border-b border-black/7 px-5 py-4">
               <div>
                 <h2 className="font-semibold">Notifications</h2>
-                <p className="mt-0.5 text-[11px] text-[#86827e]">
+                <p className="mt-0.5 text-[11px] text-[#6f6975]">
                   {unreadCount
                     ? `${unreadCount} unread company updates`
                     : "You’re all caught up"}
@@ -82,7 +82,7 @@ export function AgencyNotificationsPopover() {
                 <button
                   type="button"
                   onClick={() => markAllRead()}
-                  className="cursor-pointer text-xs font-semibold text-[#dd5c1b] hover:underline"
+                  className="cursor-pointer text-xs font-semibold text-[#cf4a1c] hover:underline"
                 >
                   Mark all as read
                 </button>
@@ -103,18 +103,18 @@ export function AgencyNotificationsPopover() {
                     if (notification.unread) markRead(notification.id);
                     setOpen(false);
                   }}
-                  className={`relative flex gap-3.5 px-5 py-4 transition hover:bg-[#fbf5f2] ${
+                  className={`relative flex gap-3.5 px-5 py-4 transition hover:bg-[#f6f3ee] ${
                     index ? "border-t border-black/6" : ""
                   } ${notification.unread ? "bg-[#fbf2ed]" : "bg-white"}`}
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#dd5c1b] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#cf4a1c] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
                     <Icon icon={notification.icon} width="20" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold">
                       {notification.title}
                     </span>
-                    <span className="mt-1 block text-xs leading-5 text-[#787470]">
+                    <span className="mt-1 block text-xs leading-5 text-[#6f6975]">
                       {notification.description}
                     </span>
                     <span className="mt-1.5 block text-[11px] text-[#97938f]">
@@ -122,17 +122,17 @@ export function AgencyNotificationsPopover() {
                     </span>
                   </span>
                   {notification.unread && (
-                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#e7753c]" />
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#e8552a]" />
                   )}
                 </Link>
               ))}
             </div>
 
-            <footer className="border-t border-black/7 bg-[#fdf9f7] p-3">
+            <footer className="border-t border-black/7 bg-[#faf7f2] p-3">
               <Link
                 href="/settings?section=notifications"
                 onClick={() => setOpen(false)}
-                className="flex h-10 w-full items-center justify-center rounded-xl text-xs font-semibold text-[#d85a1b] hover:bg-[#faece4]"
+                className="flex h-10 w-full items-center justify-center rounded-xl text-xs font-semibold text-[#cf4a1c] hover:bg-[#fde9e0]"
               >
                 Manage notification preferences
               </Link>

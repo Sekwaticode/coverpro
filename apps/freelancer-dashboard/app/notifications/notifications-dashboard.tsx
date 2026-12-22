@@ -58,7 +58,7 @@ export function NotificationsDashboard() {
   }, {});
 
   return (
-    <div className="min-h-svh bg-[#faf3ee] font-(family-name:--font-dm-sans) text-[#272624]">
+    <div className="min-h-svh bg-[#f6f3ee] font-sans text-[#1b1522]">
       <DashboardHeader />
       <main className="mx-auto max-w-360 px-5 py-8 sm:px-8 lg:py-10">
         <div className="grid items-start gap-6 xl:grid-cols-[240px_minmax(0,1fr)]">
@@ -66,13 +66,13 @@ export function NotificationsDashboard() {
           <div className="min-w-0">
             <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
               <div>
-                <p className="text-xs font-semibold tracking-[0.14em] text-[#e66d31] uppercase">
+                <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
                   Activity center
                 </p>
                 <h1 className="mt-2 text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
                   Notifications
                 </h1>
-                <p className="mt-2 text-sm text-[#77736f]">
+                <p className="mt-2 text-sm text-[#6f6975]">
                   Stay on top of bookings, contracts, payments, and client
                   messages.
                 </p>
@@ -81,7 +81,7 @@ export function NotificationsDashboard() {
                 <button
                   type="button"
                   onClick={() => markAllRead()}
-                  className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-black/10 bg-white px-5 text-sm font-semibold hover:bg-black/3"
+                  className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-black/10 bg-white px-5 text-sm font-semibold hover:bg-black/3"
                 >
                   <Icon icon="solar:check-read-linear" width="19" />
                   Mark all as read
@@ -97,10 +97,10 @@ export function NotificationsDashboard() {
                       key={item}
                       type="button"
                       onClick={() => setFilter(item)}
-                      className={`shrink-0 cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold ${
+                      className={`shrink-0 cursor-pointer rounded-full px-3 py-2 text-xs font-semibold ${
                         filter === item
-                          ? "bg-[#faece4] text-[#d85a1b]"
-                          : "text-[#797571] hover:bg-black/3"
+                          ? "bg-[#fde9e0] text-[#cf4a1c]"
+                          : "text-[#6f6975] hover:bg-black/3"
                       }`}
                     >
                       {item}
@@ -112,9 +112,9 @@ export function NotificationsDashboard() {
                     type="button"
                     aria-pressed={unreadOnly}
                     onClick={() => setUnreadOnly((current) => !current)}
-                    className={`h-10 cursor-pointer rounded-xl px-3 text-xs font-semibold ${
+                    className={`h-10 cursor-pointer rounded-full px-3 text-xs font-semibold ${
                       unreadOnly
-                        ? "bg-[#272624] text-white"
+                        ? "bg-[#1b1522] text-white"
                         : "border border-black/9 text-[#73706c]"
                     }`}
                   >
@@ -124,7 +124,7 @@ export function NotificationsDashboard() {
                     <Icon
                       icon="solar:magnifer-linear"
                       width="18"
-                      className="text-[#807c78]"
+                      className="text-[#6f6975]"
                     />
                     <input
                       value={search}
@@ -143,9 +143,9 @@ export function NotificationsDashboard() {
                       key={index}
                       className="flex animate-pulse gap-4 border-b border-black/6 px-6 py-5"
                     >
-                      <span className="h-11 w-11 rounded-xl bg-[#f4e6de]" />
+                      <span className="h-11 w-11 rounded-xl bg-[#e6e1d9]" />
                       <span className="flex-1">
-                        <span className="block h-3.5 w-48 rounded bg-[#e7e4e1]" />
+                        <span className="block h-3.5 w-48 rounded bg-[#e6e1d9]" />
                         <span className="mt-3 block h-3 w-3/4 rounded bg-[#f6ebe5]" />
                       </span>
                     </div>
@@ -156,7 +156,7 @@ export function NotificationsDashboard() {
               {!isLoading &&
                 Object.entries(grouped).map(([date, items]) => (
                   <section key={date}>
-                    <h2 className="border-b border-black/6 bg-[#fdf9f7] px-5 py-3 text-[11px] font-semibold tracking-[0.12em] text-[#817d79] uppercase">
+                    <h2 className="border-b border-black/6 bg-[#faf7f2] px-5 py-3 text-[11px] font-semibold tracking-[0.12em] text-[#6f6975] uppercase">
                       {date}
                     </h2>
                     {items.map((notification) => (
@@ -166,7 +166,7 @@ export function NotificationsDashboard() {
                           notification.unread ? "bg-[#fcf3ee]" : "bg-white"
                         }`}
                       >
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-black/6 bg-white text-[#dd5c1b]">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-black/6 bg-white text-[#cf4a1c]">
                           <Icon icon={notification.icon} width="21" />
                         </span>
                         <div className="min-w-0 flex-1">
@@ -175,17 +175,17 @@ export function NotificationsDashboard() {
                               {notification.title}
                             </h3>
                             {notification.unread && (
-                              <span className="h-2 w-2 rounded-full bg-[#e7753c]" />
+                              <span className="h-2 w-2 rounded-full bg-[#e8552a]" />
                             )}
                           </div>
-                          <p className="mt-1 text-sm leading-6 text-[#76726e]">
+                          <p className="mt-1 text-sm leading-6 text-[#6f6975]">
                             {notification.description}
                           </p>
                           <div className="mt-3 flex flex-wrap items-center gap-3">
                             <Link
                               href={notification.href}
                               onClick={() => markRead(notification.id)}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#d85a1b] hover:underline"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#cf4a1c] hover:underline"
                             >
                               View {notification.category.toLowerCase()}
                               <Icon
@@ -203,7 +203,7 @@ export function NotificationsDashboard() {
                             type="button"
                             onClick={() => markRead(notification.id)}
                             aria-label={`Mark ${notification.title} as read`}
-                            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#76726e] hover:bg-white hover:text-[#d85a1b]"
+                            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#6f6975] hover:bg-white hover:text-[#cf4a1c]"
                           >
                             <Icon icon="solar:check-read-linear" width="19" />
                           </button>
@@ -215,11 +215,11 @@ export function NotificationsDashboard() {
 
               {!isLoading && !visible.length && (
                 <div className="px-6 py-20 text-center">
-                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#faece4] text-[#dd5c1b]">
+                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fde9e0] text-[#cf4a1c]">
                     <Icon icon="solar:bell-off-linear" width="27" />
                   </span>
                   <h2 className="mt-4 font-semibold">No notifications found</h2>
-                  <p className="mt-2 text-sm text-[#817d79]">
+                  <p className="mt-2 text-sm text-[#6f6975]">
                     Try another filter or search term.
                   </p>
                 </div>

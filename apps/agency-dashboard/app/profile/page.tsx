@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function AgencyProfilePage() {
   return (
     <Suspense>
-      <div className="min-h-svh bg-[#faf3ee] text-[#272624]">
+      <div className="min-h-svh bg-[#f6f3ee] text-[#1b1522]">
         <AgencyHeader />
         <main className="mx-auto max-w-360 px-5 py-8 sm:px-8 lg:py-10">
           <AgencyProfileView />

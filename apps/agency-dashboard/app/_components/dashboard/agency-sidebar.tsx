@@ -96,13 +96,13 @@ export function AgencySidebar() {
         >
           <div className="animate-pulse">
             <div className="flex items-center gap-3">
-              <div className="h-12 w-12 shrink-0 rounded-xl bg-[#efdace]" />
+              <div className="h-12 w-12 shrink-0 rounded-xl bg-[#e6e1d9]" />
               <div className="flex-1">
-                <div className="h-4 w-3/4 rounded-full bg-[#e5e2de]" />
-                <div className="mt-2 h-3 w-1/2 rounded-full bg-[#f4e6de]" />
+                <div className="h-4 w-3/4 rounded-full bg-[#e6e1d9]" />
+                <div className="mt-2 h-3 w-1/2 rounded-full bg-[#e6e1d9]" />
               </div>
             </div>
-            <div className="mt-5 h-1.5 rounded-full bg-[#e5e2de]" />
+            <div className="mt-5 h-1.5 rounded-full bg-[#e6e1d9]" />
           </div>
         </section>
       ) : (
@@ -116,7 +116,7 @@ export function AgencySidebar() {
                 className="h-12 w-12 shrink-0 rounded-xl object-cover"
               />
             ) : (
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#cc5519] text-sm font-semibold text-white">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#cf4a1c] text-sm font-semibold text-white">
                 {getInitials(agency?.name ?? "?")}
               </span>
             )}
@@ -124,24 +124,24 @@ export function AgencySidebar() {
               <h2 className="truncate font-semibold">
                 {agency?.name ?? "Your company"}
               </h2>
-              <p className="truncate text-xs text-[#807c78]">
+              <p className="truncate text-xs text-[#6f6975]">
                 {members.length} team member{members.length === 1 ? "" : "s"}
               </p>
             </div>
           </div>
           <div className="mt-5 flex items-center justify-between text-xs">
             <span className="font-medium">Company profile</span>
-            <strong className="text-[#dd5c1b]">{strength}%</strong>
+            <strong className="text-[#cf4a1c]">{strength}%</strong>
             {!isLoading && strength < 100 && (
               <span className="group relative">
                 <button
                   type="button"
                   aria-label="How to complete your company profile"
-                  className="flex h-4 w-4 cursor-help items-center justify-center rounded-full border border-[#908375] text-[10px] font-bold text-[#dd5c1b]"
+                  className="flex h-4 w-4 cursor-help items-center justify-center rounded-full border border-[#908375] text-[10px] font-bold text-[#cf4a1c]"
                 >
                   ?
                 </button>
-                <span className="pointer-events-none absolute right-0 bottom-6 z-20 hidden w-56 rounded-xl bg-[#272624] p-3 text-left text-[11px] leading-5 font-normal text-white shadow-xl group-hover:block group-focus-within:block">
+                <span className="pointer-events-none absolute right-0 bottom-6 z-20 hidden w-56 rounded-xl bg-[#1b1522] p-3 text-left text-[11px] leading-5 font-normal text-white shadow-xl group-hover:block group-focus-within:block">
                   <strong className="mb-1 block font-semibold">
                     Reach 100%
                   </strong>
@@ -156,13 +156,13 @@ export function AgencySidebar() {
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#f3e3d9]">
             <div
-              className="h-full rounded-full bg-[#e77840]"
+              className="h-full rounded-full bg-[#e8552a]"
               style={{ width: `${strength}%` }}
             />
           </div>
           <Link
             href={"/profile"}
-            className="mt-4 inline-block text-xs font-semibold text-[#d85a1b] hover:underline"
+            className="mt-4 inline-block text-xs font-semibold text-[#cf4a1c] hover:underline"
           >
             Preview company profile
           </Link>
@@ -177,7 +177,7 @@ export function AgencySidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3 rounded-xl px-3 py-3 font-medium transition ${active ? "bg-[#faece4] text-[#d85a1b]" : "text-[#6d6965] hover:bg-black/3"}`}
+              className={`flex items-center gap-3 rounded-full px-4 py-2.5 font-medium transition ${active ? "bg-[#1b1522] text-white" : "text-[#6d6965] hover:bg-black/3"}`}
             >
               <Icon name={item.icon} size={19} active={active} />
               {item.label}

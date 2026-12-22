@@ -79,10 +79,10 @@ export function CancellationPanel({
           Contract cancelled{contract.cancellation?.at ? ` on ${contract.cancellation.at}` : ""}
         </p>
         {contract.cancellation?.reason && (
-          <p className="mt-2 text-xs leading-5 text-[#77736f]">Reason: {contract.cancellation.reason}</p>
+          <p className="mt-2 text-xs leading-5 text-[#6f6975]">Reason: {contract.cancellation.reason}</p>
         )}
         {contract.escrowEnabled && contract.refundable > 0 && (
-          <p className="mt-2 text-xs leading-5 text-[#77736f]">
+          <p className="mt-2 text-xs leading-5 text-[#6f6975]">
             {contract.refundFee
               ? `TradeSafe refunds you ${rand(contract.refundable - contract.refundFee.amount)}: the ${rand(contract.refundable)} still in escrow, less its ${rand(contract.refundFee.amount)} refund fee.`
               : `${rand(contract.refundable)} that was still in escrow is refunded to you by TradeSafe.`}{" "}
@@ -102,11 +102,11 @@ export function CancellationPanel({
       {request ? (
         <div className="rounded-xl border border-[#ebd9b0] bg-[#fdf6e6] p-4">
           <p className="text-xs font-semibold text-[#7d6420]">Cancellation requested</p>
-          <p className="mt-1 text-xs leading-5 text-[#77736f]">
+          <p className="mt-1 text-xs leading-5 text-[#6f6975]">
             Waiting for the pro to accept or decline. Reason: {request.reason}
           </p>
           {Boolean(request.refundFee) && (
-            <p className="mt-1 text-xs leading-5 text-[#77736f]">
+            <p className="mt-1 text-xs leading-5 text-[#6f6975]">
               If they accept, TradeSafe&apos;s {rand(request.refundFee ?? 0)} refund fee comes off
               your refund.
             </p>
@@ -115,14 +115,14 @@ export function CancellationPanel({
             type="button"
             disabled={busy}
             onClick={() => void call(`/cancellation-requests/${request.id}/withdraw`)}
-            className="mt-3 h-9 cursor-pointer rounded-lg border border-black/10 bg-white px-3 text-xs font-semibold disabled:opacity-50"
+            className="mt-3 h-9 cursor-pointer rounded-full border border-black/10 bg-white px-3 text-xs font-semibold disabled:opacity-50"
           >
             {busy ? "Withdrawing…" : "Withdraw request"}
           </button>
         </div>
       ) : (
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <p className="text-[11px] leading-5 text-[#7b7772]">
+          <p className="text-[11px] leading-5 text-[#6f6975]">
             Need to stop this contract? Ask the pro to cancel. If they agree, whatever is still in
             escrow{contract.refundable > 0 ? ` (${rand(contract.refundable)})` : ""} is refunded to
             you.
@@ -130,7 +130,7 @@ export function CancellationPanel({
           <button
             type="button"
             onClick={() => void start()}
-            className="h-9 shrink-0 cursor-pointer rounded-lg border border-black/10 px-3 text-xs font-semibold text-[#a65050] hover:bg-[#fff0ee]"
+            className="h-9 shrink-0 cursor-pointer rounded-full border border-black/10 px-3 text-xs font-semibold text-[#a65050] hover:bg-[#fff0ee]"
           >
             Request cancellation
           </button>
@@ -147,13 +147,13 @@ export function CancellationPanel({
         >
           <div className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl">
             <h3 className="text-lg font-semibold">Request cancellation</h3>
-            <p className="mt-2 text-sm leading-6 text-[#77736f]">
+            <p className="mt-2 text-sm leading-6 text-[#6f6975]">
               The pro will be asked to accept. If they do, the contract ends and TradeSafe refunds
               {contract.refundable > 0 ? ` ${rand(contract.refundable)}` : " whatever is"}
               {" still in escrow. Milestones you've already approved stay paid."}
             </p>
             {fee === null && !error && (
-              <p className="mt-3 text-xs text-[#77736f]">Checking TradeSafe&apos;s refund fee…</p>
+              <p className="mt-3 text-xs text-[#6f6975]">Checking TradeSafe&apos;s refund fee…</p>
             )}
             {fee !== null && fee > 0 && (
               <p className="mt-3 rounded-xl bg-[#fdf6e6] px-4 py-3 text-xs leading-5 text-[#6f6b66]">
@@ -170,7 +170,7 @@ export function CancellationPanel({
               onChange={(event) => setReason(event.target.value)}
               maxLength={1000}
               placeholder="Why do you want to cancel?"
-              className="mt-4 min-h-28 w-full resize-none rounded-xl border border-black/10 p-3 text-sm outline-none focus:border-[#e7773f]"
+              className="mt-4 min-h-28 w-full resize-none rounded-xl border border-black/10 p-3 text-sm outline-none focus:border-[#e8552a]"
             />
             {error && (
               <p className="mt-3 rounded-xl bg-[#fff0ee] px-4 py-3 text-xs font-medium text-[#9a4d45]" role="alert">
@@ -182,7 +182,7 @@ export function CancellationPanel({
                 type="button"
                 disabled={busy}
                 onClick={() => setOpen(false)}
-                className="h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold disabled:opacity-50"
+                className="h-10 cursor-pointer rounded-full border border-black/10 px-4 text-xs font-semibold disabled:opacity-50"
               >
                 Keep contract
               </button>
@@ -197,7 +197,7 @@ export function CancellationPanel({
                     }
                   })
                 }
-                className="h-10 cursor-pointer rounded-xl bg-[#a65050] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="h-10 cursor-pointer rounded-full bg-[#a65050] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {busy ? "Sending…" : "Send request"}
               </button>

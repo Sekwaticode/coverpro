@@ -40,7 +40,7 @@ export default async function DisputeCasePage({ params }: { params: Promise<{ id
 
   return (
     <>
-      <Link href="/disputes" className="text-xs font-semibold text-[#dd5c1b] hover:underline">
+      <Link href="/disputes" className="text-xs font-semibold text-[#cf4a1c] hover:underline">
         ← All disputes
       </Link>
       <div className="mt-4">
@@ -64,14 +64,14 @@ function Case({ data }: { data: DisputeCase }) {
     <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="grid min-w-0 gap-5">
         <Panel title="What it's about">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#817d79]">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#6f6975]">
             <Badge label={readable(dispute.status)} tone={STATUS_TONE[dispute.status]} />
             Opened by the {ROLE[dispute.openedByRole].toLowerCase()} · {formatDate(dispute.createdAt)}
           </div>
           <Text>{dispute.reason}</Text>
           {dispute.resolution && (
-            <div className="mt-4 rounded-xl bg-[#faf3ee] p-3">
-              <p className="text-[11px] font-semibold text-[#817d79]">
+            <div className="mt-4 rounded-xl bg-[#f6f3ee] p-3">
+              <p className="text-[11px] font-semibold text-[#6f6975]">
                 Outcome{dispute.resolvedAt && ` · ${formatDate(dispute.resolvedAt)}`}
               </p>
               <Text>{dispute.resolution}</Text>
@@ -86,15 +86,15 @@ function Case({ data }: { data: DisputeCase }) {
               ["Approved for the pro", payments.released],
               ["Not yet approved", payments.inEscrow],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-xl bg-[#f9f1ed] p-3">
-                <dt className="text-[11px] text-[#817d79]">{label}</dt>
+              <div key={label} className="rounded-xl bg-[#faf7f2] p-3">
+                <dt className="text-[11px] text-[#6f6975]">{label}</dt>
                 <dd className="mt-1 text-lg font-semibold">{rand(value as number)}</dd>
               </div>
             ))}
           </dl>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-130 text-left text-xs">
-              <thead className="text-[10px] tracking-[.06em] text-[#817d79] uppercase">
+              <thead className="text-[10px] tracking-[.06em] text-[#6f6975] uppercase">
                 <tr>
                   <th className="py-2 pr-3">Milestone</th>
                   <th className="py-2 pr-3 text-right">Amount</th>
@@ -123,7 +123,7 @@ function Case({ data }: { data: DisputeCase }) {
             </table>
           </div>
           {contract.tradesafeTransactionId && (
-            <p className="mt-3 text-[11px] break-all text-[#817d79]">
+            <p className="mt-3 text-[11px] break-all text-[#6f6975]">
               TradeSafe transaction {contract.tradesafeTransactionId}:{" "}
               {contract.tradesafeState
                 ? readable(contract.tradesafeState)
@@ -135,7 +135,7 @@ function Case({ data }: { data: DisputeCase }) {
 
         <Panel title="Agreement">
           {!agreement && (
-            <p className="text-xs text-[#817d79]">No booking or proposal is linked to this contract.</p>
+            <p className="text-xs text-[#6f6975]">No booking or proposal is linked to this contract.</p>
           )}
           {agreement?.type === "BOOKING" && (
             <div className="grid gap-4 text-xs">
@@ -198,16 +198,16 @@ function Case({ data }: { data: DisputeCase }) {
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="font-semibold">{item.title}</span>
                   <Badge {...MILESTONE[item.status]} />
-                  <span className="text-[#817d79]">due {day(item.dueDate)}</span>
+                  <span className="text-[#6f6975]">due {day(item.dueDate)}</span>
                 </div>
                 {!item.work.length && (
-                  <p className="mt-1 text-xs text-[#817d79]">No work submitted.</p>
+                  <p className="mt-1 text-xs text-[#6f6975]">No work submitted.</p>
                 )}
                 <ul className="mt-2 grid gap-2">
                   {item.work.map((event) => (
-                    <li key={event.id} className="rounded-xl bg-[#faf3ee] p-3 text-xs">
-                      <p className="text-[11px] text-[#817d79]">
-                        <span className="font-semibold text-[#272624]">
+                    <li key={event.id} className="rounded-xl bg-[#f6f3ee] p-3 text-xs">
+                      <p className="text-[11px] text-[#6f6975]">
+                        <span className="font-semibold text-[#1b1522]">
                           {event.type === "SUBMITTED" ? "Work submitted" : "Client asked for changes"}
                         </span>{" "}
                         · {formatDate(event.createdAt)}
@@ -218,7 +218,7 @@ function Case({ data }: { data: DisputeCase }) {
                           href={event.deliveryLink}
                           target="_blank"
                           rel="noreferrer"
-                          className="mt-1 inline-block font-semibold break-all text-[#dd5c1b] hover:underline"
+                          className="mt-1 inline-block font-semibold break-all text-[#cf4a1c] hover:underline"
                         >
                           {event.deliveryLink}
                         </a>
@@ -234,7 +234,7 @@ function Case({ data }: { data: DisputeCase }) {
 
         <Panel title="Statements, evidence and notes">
           {!data.entries.length && (
-            <p className="text-xs text-[#817d79]">
+            <p className="text-xs text-[#6f6975]">
               Nothing yet. Use “Ask for more” to request the finished work, photos or an explanation.
             </p>
           )}
@@ -247,11 +247,11 @@ function Case({ data }: { data: DisputeCase }) {
                     ? "border border-dashed border-black/15"
                     : entry.authorRole === "ADMIN"
                       ? "bg-[#e8eef4]"
-                      : "bg-[#faf3ee]"
+                      : "bg-[#f6f3ee]"
                 }`}
               >
-                <p className="text-[11px] text-[#817d79]">
-                  <span className="font-semibold text-[#272624]">
+                <p className="text-[11px] text-[#6f6975]">
+                  <span className="font-semibold text-[#1b1522]">
                     {entry.kind === "STATEMENT"
                       ? ROLE[entry.authorRole]
                       : entry.kind === "NOTE"
@@ -280,7 +280,7 @@ function Case({ data }: { data: DisputeCase }) {
             <ul className="grid gap-3 text-xs">
               {data.cancellationRequests.map((item) => (
                 <li key={item.id}>
-                  <p className="text-[11px] text-[#817d79]">
+                  <p className="text-[11px] text-[#6f6975]">
                     Cancellation request · {readable(item.status)} · {formatDate(item.createdAt)}
                   </p>
                   <Text>{item.reason}</Text>
@@ -291,7 +291,7 @@ function Case({ data }: { data: DisputeCase }) {
                 <li key={item.id}>
                   <Link
                     href={`/disputes/${item.id}`}
-                    className="text-[11px] font-semibold text-[#dd5c1b] hover:underline"
+                    className="text-[11px] font-semibold text-[#cf4a1c] hover:underline"
                   >
                     {item.kind === "REFUND" ? "Refund case" : "Dispute"} · {readable(item.status)} ·{" "}
                     {formatDate(item.createdAt)}
@@ -312,13 +312,13 @@ function Case({ data }: { data: DisputeCase }) {
               { term: pro.type === "Agency" ? "Agency" : "Pro", person: pro },
             ].map(({ term, person }) => (
               <div key={term}>
-                <dt className="text-[11px] text-[#817d79]">{term}</dt>
+                <dt className="text-[11px] text-[#6f6975]">{term}</dt>
                 <dd className="font-semibold">{person.name}</dd>
                 {person.email && <dd className="break-all">{person.email}</dd>}
               </div>
             ))}
             <div>
-              <dt className="text-[11px] text-[#817d79]">Contract</dt>
+              <dt className="text-[11px] text-[#6f6975]">Contract</dt>
               <dd>
                 {readable(contract.status)} · {rand(contract.totalAmount)} · started{" "}
                 {formatDate(contract.startedAt ?? contract.createdAt)}

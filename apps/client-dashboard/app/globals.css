@@ -2,8 +2,8 @@
 @import "tw-animate-css";
 
 :root {
-  --background: #faf3ee;
-  --foreground: #272624;
+  --background: #f6f3ee;
+  --foreground: #1b1522;
 }
 
 * {
@@ -19,7 +19,7 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-dm-sans), Arial, sans-serif;
+  font-family: var(--font-body), Arial, sans-serif;
 }
 
 button,
@@ -34,11 +34,11 @@ button {
 }
 
 .rdp-root {
-  --rdp-accent-color: #dd5c1b;
-  --rdp-accent-background-color: #faece4;
+  --rdp-accent-color: #cf4a1c;
+  --rdp-accent-background-color: #fde9e0;
   --rdp-day_button-border-radius: 0.65rem;
   --rdp-selected-border: 0;
-  --rdp-today-color: #dd5c1b;
+  --rdp-today-color: #cf4a1c;
   margin: 0;
   font-size: 0.75rem;
 }
@@ -51,28 +51,28 @@ button {
 .rdp-button_previous:hover,
 .rdp-button_next:hover,
 .rdp-day_button:hover {
-  background: #f8f0eb;
+  background: #f1ede6;
 }
 
-/* shadcn/ui tokens (chat components) (shadcn zinc palette) */
+/* shadcn/ui tokens (chat components) */
 :root {
   --card: #ffffff;
-  --card-foreground: #09090b;
+  --card-foreground: #1b1522;
   --popover: #ffffff;
-  --popover-foreground: #09090b;
-  --primary: #18181b;
-  --primary-foreground: #fafafa;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --accent: #f4f4f5;
-  --accent-foreground: #18181b;
+  --popover-foreground: #1b1522;
+  --primary: #1b1522;
+  --primary-foreground: #ffffff;
+  --secondary: #f1ede6;
+  --secondary-foreground: #1b1522;
+  --muted: #f1ede6;
+  --muted-foreground: #6f6975;
+  --accent: #f1ede6;
+  --accent-foreground: #1b1522;
   --destructive: #ef4444;
   --destructive-foreground: #fafafa;
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #a1a1aa;
+  --border: #e6e1d9;
+  --input: #e6e1d9;
+  --ring: #e8552a;
 }
 
 @theme inline {
@@ -93,4 +93,20 @@ button {
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+}
+
+/* Type and shape shared with the landing page. */
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display-face);
+  --font-mono: var(--font-mono-face);
+  --radius-2xl: 1.25rem;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display-face), var(--font-body), Arial, sans-serif;
+  }
 }

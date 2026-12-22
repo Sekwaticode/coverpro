@@ -121,7 +121,7 @@ export function IdentityVerification({ scope }: { scope?: "agency" }) {
 
   if (data.verified) {
     return (
-      <p className="flex items-center gap-2 rounded-2xl border border-[#ebd2c3] bg-[#faece4] p-5 text-sm font-semibold text-[#c75319]">
+      <p className="flex items-center gap-2 rounded-2xl border border-[#ebd2c3] bg-[#fde9e0] p-5 text-sm font-semibold text-[#cf4a1c]">
         <Icon icon="solar:verified-check-bold" width="20" />
         Your identity is verified.
       </p>
@@ -131,7 +131,7 @@ export function IdentityVerification({ scope }: { scope?: "agency" }) {
     return (
       <div className="rounded-2xl border border-[#ebd9b0] bg-[#fdf6e6] p-5">
         <p className="text-sm font-semibold text-[#7d6420]">Your documents are being reviewed</p>
-        <p className="mt-1 text-xs leading-5 text-[#77736f]">
+        <p className="mt-1 text-xs leading-5 text-[#6f6975]">
           We&apos;ll email you, usually within 2 working days.
         </p>
       </div>
@@ -141,14 +141,14 @@ export function IdentityVerification({ scope }: { scope?: "agency" }) {
     return (
       <div className="rounded-2xl border border-black/8 p-5">
         <p className="text-sm font-semibold">Waiting for your selfie check</p>
-        <p className="mt-1 text-xs leading-5 text-[#77736f]">
+        <p className="mt-1 text-xs leading-5 text-[#6f6975]">
           This updates by itself once you&apos;ve finished it. The link works once and expires after
           10 minutes.
         </p>
         <button
           type="button"
           onClick={() => setRetry(true)}
-          className="mt-3 h-9 cursor-pointer rounded-lg border border-black/10 px-3 text-xs font-semibold hover:bg-black/3"
+          className="mt-3 h-9 cursor-pointer rounded-full border border-black/10 px-3 text-xs font-semibold hover:bg-black/3"
         >
           Start again
         </button>
@@ -157,7 +157,7 @@ export function IdentityVerification({ scope }: { scope?: "agency" }) {
   }
 
   const input =
-    "h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e67137] focus:ring-3 focus:ring-[#f6ddce]";
+    "h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]";
 
   return (
     <form onSubmit={start} className="grid gap-4">
@@ -173,7 +173,7 @@ export function IdentityVerification({ scope }: { scope?: "agency" }) {
             <label
               key={document.id}
               className={`flex cursor-pointer items-center gap-2 rounded-xl border p-3 text-sm ${
-                documentType === document.id ? "border-[#e67137] bg-[#faece4]" : "border-black/10"
+                documentType === document.id ? "border-[#e8552a] bg-[#fde9e0]" : "border-black/10"
               }`}
             >
               <input
@@ -181,7 +181,7 @@ export function IdentityVerification({ scope }: { scope?: "agency" }) {
                 name="identity-document"
                 checked={documentType === document.id}
                 onChange={() => setDocumentType(document.id)}
-                className="accent-[#e66e32]"
+                className="accent-[#e8552a]"
               />
               {document.label}
             </label>
@@ -238,7 +238,7 @@ export function IdentityVerification({ scope }: { scope?: "agency" }) {
           type="checkbox"
           checked={consent}
           onChange={(event) => setConsent(event.target.checked)}
-          className="mt-1 accent-[#e66e32]"
+          className="mt-1 accent-[#e8552a]"
         />
         I agree that CoverPro sends my document details and a selfie to VerifyNow, which checks them
         {documentType === "SA_ID" ? " with Home Affairs" : ""}. CoverPro keeps the result, not the
@@ -253,7 +253,7 @@ export function IdentityVerification({ scope }: { scope?: "agency" }) {
       <button
         type="submit"
         disabled={busy || !consent}
-        className="h-11 cursor-pointer justify-self-start rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+        className="h-11 cursor-pointer justify-self-start rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
       >
         {busy ? "Starting…" : "Continue to selfie check"}
       </button>

@@ -33,7 +33,7 @@ import { useWorkspaceApi } from "@/lib/workspace-api";
 
 const COLUMNS: { id: TaskStatus; label: string; dot: string }[] = [
   { id: "TODO", label: "To do", dot: "#b9a79b" },
-  { id: "IN_PROGRESS", label: "In progress", dot: "#dd5c1b" },
+  { id: "IN_PROGRESS", label: "In progress", dot: "#cf4a1c" },
   { id: "REVIEW", label: "In review", dot: "#f0a67c" },
   { id: "DONE", label: "Done", dot: "#8a3610" },
 ];
@@ -135,7 +135,7 @@ function MilestoneCard({ milestone, role }: { milestone: BoardMilestone; role: D
   return (
     <Link
       href={contractHref(role, milestone.contractId)}
-      className="cpd-focus block rounded-2xl border border-dashed border-[#e3c9b9] bg-[#fffaf7] p-3.5 transition-colors hover:border-[var(--cpd-accent)]"
+      className="cpd-focus block rounded-2xl border border-dashed border-[#e3c9b9] bg-[#faf7f2] p-3.5 transition-colors hover:border-[var(--cpd-accent)]"
     >
       <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--cpd-text)]">
         <Lock aria-hidden="true" className="h-3 w-3" />
@@ -258,7 +258,7 @@ function TaskDialog({
     }
   };
   const field =
-    "h-11 w-full rounded-xl border-[1.5px] border-[var(--cpd-border)] bg-[#fdf9f7] px-3 text-sm text-[var(--cpd-fg)] outline-none focus-visible:border-[var(--cpd-accent)]";
+    "h-11 w-full rounded-xl border-[1.5px] border-[var(--cpd-border)] bg-[#faf7f2] px-3 text-sm text-[var(--cpd-fg)] outline-none focus-visible:border-[var(--cpd-accent)]";
   const label = "grid min-w-0 gap-1.5 text-[13px] font-medium text-[var(--cpd-muted)]";
   return (
     <Modal title={task ? "Edit task" : "New task"} onClose={onClose}>

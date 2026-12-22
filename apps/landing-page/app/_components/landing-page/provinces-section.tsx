@@ -6,7 +6,7 @@ export function ProvincesSection() {
   return (
     <section className="border-y border-border bg-background py-8">
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-5 px-5 text-center sm:px-8 lg:flex-row lg:justify-between lg:px-10 lg:text-left">
-        <p className="shrink-0 text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+        <p className="shrink-0 text-xs tracking-[0.08em] text-muted-foreground font-mono uppercase">
           Pros in all nine provinces
         </p>
         <ul className="flex flex-wrap justify-center gap-2 lg:justify-end">

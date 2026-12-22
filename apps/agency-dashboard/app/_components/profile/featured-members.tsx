@@ -38,7 +38,7 @@ export function FeaturedMembers({ members }: { members: FeaturedMember[] }) {
 
   if (members.length === 0) {
     return (
-      <p className="py-8 text-center text-sm text-[#8a8682]">
+      <p className="py-8 text-center text-sm text-[#6f6975]">
         No company members yet.
       </p>
     );
@@ -76,20 +76,20 @@ export function FeaturedMembers({ members }: { members: FeaturedMember[] }) {
                     className="h-12 w-12 shrink-0 rounded-full object-cover"
                   />
                 ) : (
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e35e1c] text-xs font-semibold text-white">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e8552a] text-xs font-semibold text-white">
                     {getInitials(member.name)}
                   </span>
                 )}
                 <div className="min-w-0 flex-1">
                   <h3 className="text-sm font-semibold">{member.name}</h3>
-                  <p className="mt-1 truncate text-xs text-[#76726e]">
+                  <p className="mt-1 truncate text-xs text-[#6f6975]">
                     {member.role || "—"}
                   </p>
                 </div>
                 <Icon
                   icon="solar:arrow-right-up-linear"
                   width="18"
-                  className="shrink-0 text-[#84807b] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#dd5c1b]"
+                  className="shrink-0 text-[#84807b] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#cf4a1c]"
                 />
               </div>
 
@@ -98,20 +98,20 @@ export function FeaturedMembers({ members }: { members: FeaturedMember[] }) {
                   {visibleSkills.map((skill) => (
                     <span
                       key={skill}
-                      className="rounded-full bg-[#f8ece5] px-2.5 py-1 text-[10px] font-medium text-[#d85a1b]"
+                      className="rounded-full bg-[#f8ece5] px-2.5 py-1 text-[10px] font-medium text-[#cf4a1c]"
                     >
                       {skill}
                     </span>
                   ))}
                   {hiddenSkillCount > 0 && (
-                    <span className="rounded-full bg-[#f9f1ed] px-2.5 py-1 text-[10px] font-medium text-[#76726e]">
+                    <span className="rounded-full bg-[#faf7f2] px-2.5 py-1 text-[10px] font-medium text-[#6f6975]">
                       +{hiddenSkillCount}
                     </span>
                   )}
                 </div>
               )}
 
-              <div className="flex items-center gap-4 border-t border-black/6 pt-3 text-[10px] text-[#76726e]">
+              <div className="flex items-center gap-4 border-t border-black/6 pt-3 text-[10px] text-[#6f6975]">
                 <span className="inline-flex items-center gap-1">
                   <Icon
                     icon="solar:star-bold"
@@ -136,7 +136,7 @@ export function FeaturedMembers({ members }: { members: FeaturedMember[] }) {
           <button
             type="button"
             onClick={() => setExpanded((current) => !current)}
-            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-black/10 px-4 text-xs font-semibold transition hover:bg-[#fbf5f2]"
+            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-black/10 px-4 text-xs font-semibold transition hover:bg-[#f6f3ee]"
           >
             <Icon
               icon={
@@ -155,7 +155,7 @@ export function FeaturedMembers({ members }: { members: FeaturedMember[] }) {
         )}
         <Link
           href="/team"
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white"
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white"
         >
           Manage full team
           <Icon icon="solar:arrow-right-up-linear" width="15" />

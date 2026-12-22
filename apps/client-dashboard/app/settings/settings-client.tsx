@@ -34,7 +34,7 @@ const extractClerkError = (error: unknown): string => {
 };
 
 const inputClass =
-  "mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e77840]";
+  "mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e8552a]";
 
 const Panel = ({
   title,
@@ -48,7 +48,7 @@ const Panel = ({
   <section className="overflow-hidden rounded-2xl border border-black/8 bg-white">
     <header className="border-b border-black/7 px-5 py-5 sm:px-6">
       <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="mt-1 text-xs text-[#807c78]">{description}</p>
+      <p className="mt-1 text-xs text-[#6f6975]">{description}</p>
     </header>
     {children}
   </section>
@@ -104,20 +104,20 @@ export function ClientSettings({
   return (
     <>
       <div>
-        <p className="text-xs font-semibold tracking-[.14em] text-[#e66d31] uppercase">Client account</p>
+        <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">Client account</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-[-.045em] sm:text-4xl">Settings</h1>
-        <p className="mt-2 text-sm text-[#77736f]">Manage how your company hires, pays, and works on CoverPro.</p>
+        <p className="mt-2 text-sm text-[#6f6975]">Manage how your company hires, pays, and works on CoverPro.</p>
       </div>
 
-      {notice && <div role="status" className="mt-5 rounded-xl border border-[#f0cfbc] bg-[#fcece3] px-4 py-3 text-xs font-semibold text-[#dd5c1b]">{notice}</div>}
+      {notice && <div role="status" className="mt-5 rounded-xl border border-[#f0cfbc] bg-[#fcece3] px-4 py-3 text-xs font-semibold text-[#cf4a1c]">{notice}</div>}
 
       <div className="mt-8 grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         <nav className="rounded-2xl border border-black/8 bg-white p-2 lg:sticky lg:top-24">
           {navigation.map((item) => {
             const active = item.id === initialSection;
             return (
-              <Link key={item.id} href={`/settings?section=${item.id}`} className={`flex items-center gap-3 rounded-xl px-3 py-3 ${active ? "bg-[#faece4] text-[#d85a1b]" : "hover:bg-[#fbf5f2]"}`}>
-                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${active ? "bg-white" : "bg-[#f9f1ed]"}`}><Icon icon={item.icon} width="19" /></span>
+              <Link key={item.id} href={`/settings?section=${item.id}`} className={`flex items-center gap-3 rounded-full px-4 py-2.5 ${active ? "bg-[#1b1522] text-white" : "hover:bg-[#f6f3ee]"}`}>
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${active ? "bg-white" : "bg-[#faf7f2]"}`}><Icon icon={item.icon} width="19" /></span>
                 <span className="min-w-0 flex-1"><strong className="block text-sm">{item.label}</strong><span className="mt-0.5 block truncate text-[10px] font-normal opacity-65">{item.description}</span></span>
                 <Icon icon="solar:alt-arrow-right-linear" width="14" />
               </Link>
@@ -151,7 +151,7 @@ export function ClientSettings({
 }
 
 function SectionCard({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
-  return <section className="rounded-2xl border border-black/8 bg-white p-5 sm:p-6"><h2 className="text-lg font-semibold">{title}</h2>{description && <p className="mt-1.5 text-sm text-[#7d7975]">{description}</p>}<div className="mt-5">{children}</div></section>;
+  return <section className="rounded-2xl border border-black/8 bg-white p-5 sm:p-6"><h2 className="text-lg font-semibold">{title}</h2>{description && <p className="mt-1.5 text-sm text-[#6f6975]">{description}</p>}<div className="mt-5">{children}</div></section>;
 }
 
 function Overview({ hiringAs }: { hiringAs?: string }) {
@@ -159,7 +159,7 @@ function Overview({ hiringAs }: { hiringAs?: string }) {
     { label: "Hiring profile", value: hiringAs || "Not set yet", href: "company", icon: "solar:buildings-2-linear" },
     { label: "Password & security", value: "Password, 2FA, and devices", href: "account", icon: "solar:shield-keyhole-linear" },
   ];
-  return <div className="grid gap-4 sm:grid-cols-2">{items.map((item) => <Link key={item.label} href={`/settings?section=${item.href}`} className="rounded-2xl border border-black/8 bg-white p-5 hover:bg-[#fdf9f7]"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#faece4] text-[#dd5c1b]"><Icon icon={item.icon} width="20" /></span><h2 className="mt-5 font-semibold">{item.label}</h2><p className="mt-1 text-xs text-[#7d7975]">{item.value}</p><span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-[#dd5c1b]">Manage <Icon icon="solar:arrow-right-linear" width="13" /></span></Link>)}</div>;
+  return <div className="grid gap-4 sm:grid-cols-2">{items.map((item) => <Link key={item.label} href={`/settings?section=${item.href}`} className="rounded-2xl border border-black/8 bg-white p-5 hover:bg-[#faf7f2]"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fde9e0] text-[#cf4a1c]"><Icon icon={item.icon} width="20" /></span><h2 className="mt-5 font-semibold">{item.label}</h2><p className="mt-1 text-xs text-[#6f6975]">{item.value}</p><span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-[#cf4a1c]">Manage <Icon icon="solar:arrow-right-linear" width="13" /></span></Link>)}</div>;
 }
 
 function Field({
@@ -180,7 +180,7 @@ function Field({
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-11 w-full rounded-xl border border-black/10 px-3 text-sm outline-none focus:border-[#e77840]"
+        className="h-11 w-full rounded-xl border border-black/10 px-3 text-sm outline-none focus:border-[#e8552a]"
       />
     </label>
   );
@@ -334,7 +334,7 @@ function CompanySettings({
         <div
           role="radiogroup"
           aria-label="Who are you hiring for?"
-          className="grid gap-2 rounded-xl bg-[#f9f1ed] p-1 sm:grid-cols-2"
+          className="grid gap-2 rounded-xl bg-[#faf7f2] p-1 sm:grid-cols-2"
         >
           {(
             [
@@ -350,8 +350,8 @@ function CompanySettings({
               onClick={() => setClientType(option.value)}
               className={`flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition ${
                 clientType === option.value
-                  ? "bg-white text-[#d85a1b] shadow-sm"
-                  : "text-[#6e6a66] hover:text-[#272624]"
+                  ? "bg-white text-[#cf4a1c] shadow-sm"
+                  : "text-[#6e6a66] hover:text-[#1b1522]"
               }`}
             >
               <Icon icon={option.icon} width="17" />
@@ -378,7 +378,7 @@ function CompanySettings({
             <select
               value={industry}
               onChange={(event) => setIndustry(event.target.value)}
-              className="h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none focus:border-[#e77840]"
+              className="h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none focus:border-[#e8552a]"
             >
               {[...industryOptions, "Other"].map((option) => (
                 <option key={option}>{option}</option>
@@ -390,7 +390,7 @@ function CompanySettings({
             <select
               value={companySize}
               onChange={(event) => setCompanySize(event.target.value)}
-              className="h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none focus:border-[#e77840]"
+              className="h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none focus:border-[#e8552a]"
             >
               {companySizeOptions.map((option) => (
                 <option key={option}>{option}</option>
@@ -411,7 +411,7 @@ function CompanySettings({
             value={companyDescription}
             onChange={(event) => setCompanyDescription(event.target.value)}
             rows={5}
-            className="w-full resize-none rounded-xl border border-black/10 p-3 text-sm outline-none focus:border-[#e77840]"
+            className="w-full resize-none rounded-xl border border-black/10 p-3 text-sm outline-none focus:border-[#e8552a]"
           />
         </label>
         </>
@@ -420,7 +420,7 @@ function CompanySettings({
         <button
           type="submit"
           disabled={saving || !isDirty}
-          className="mt-5 h-10 rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-5 h-10 rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save hiring profile"}
         </button>
@@ -432,7 +432,7 @@ function CompanySettings({
 function NotificationSettings() {
   return (
     <SectionCard title="Notifications" description="What CoverPro emails you about.">
-      <p className="text-sm leading-6 text-[#77736f]">
+      <p className="text-sm leading-6 text-[#6f6975]">
         We email you about bookings, contracts, payments, disputes, your account and unread
         messages, as these often need a reply in time. Everything also appears in your notification
         bell.
@@ -555,13 +555,13 @@ function PasswordSection() {
             type="checkbox"
             checked={signOutOthers}
             onChange={(event) => setSignOutOthers(event.target.checked)}
-            className="h-4 w-4 accent-[#e67036]"
+            className="h-4 w-4 accent-[#e8552a]"
           />
           Sign out of all other devices
         </label>
         {error && <p className="text-xs text-red-600">{error}</p>}
         {success && (
-          <p className="text-xs font-semibold text-[#d85a1b]">
+          <p className="text-xs font-semibold text-[#cf4a1c]">
             Your password has been updated.
           </p>
         )}
@@ -569,7 +569,7 @@ function PasswordSection() {
           <button
             type="submit"
             disabled={saving}
-            className="h-11 cursor-pointer rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-11 cursor-pointer rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving
               ? "Saving..."
@@ -648,10 +648,10 @@ function TwoFactorSection() {
       description="Add an extra layer of security using an authenticator app."
     >
       <div className="grid gap-4 p-5 sm:p-6">
-        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-black/8 bg-[#fbf7f4] p-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-black/8 bg-[#f6f3ee] p-5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">
             <span
-              className={`flex h-11 w-11 items-center justify-center rounded-xl bg-white ${enabled ? "text-[#dd5c1b]" : "text-[#9f9b96]"}`}
+              className={`flex h-11 w-11 items-center justify-center rounded-xl bg-white ${enabled ? "text-[#cf4a1c]" : "text-[#9f9b96]"}`}
             >
               <Icon icon="solar:shield-keyhole-linear" width="22" />
             </span>
@@ -661,7 +661,7 @@ function TwoFactorSection() {
                   ? "Two-factor authentication is on"
                   : "Authenticator app"}
               </h3>
-              <p className="mt-1 text-xs text-[#807c78]">
+              <p className="mt-1 text-xs text-[#6f6975]">
                 {enabled
                   ? "Codes from your authenticator app are required at sign-in."
                   : "Use an app like Google Authenticator or 1Password."}
@@ -673,7 +673,7 @@ function TwoFactorSection() {
               type="button"
               onClick={() => void disable()}
               disabled={busy}
-              className="h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-10 cursor-pointer rounded-full border border-black/10 px-4 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
             >
               Disable
             </button>
@@ -683,7 +683,7 @@ function TwoFactorSection() {
                 type="button"
                 onClick={() => void startSetup()}
                 disabled={busy}
-                className="h-10 cursor-pointer rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="h-10 cursor-pointer rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {busy ? "Starting..." : "Enable 2FA"}
               </button>
@@ -696,7 +696,7 @@ function TwoFactorSection() {
             onSubmit={(event) => void verify(event)}
             className="grid gap-4 rounded-2xl border border-black/8 p-5"
           >
-            <p className="text-xs leading-5 text-[#807c78]">
+            <p className="text-xs leading-5 text-[#6f6975]">
               Scan this into your authenticator app, or enter the setup key
               manually, then confirm with the 6-digit code it generates.
             </p>
@@ -710,7 +710,7 @@ function TwoFactorSection() {
               />
             )}
             {totp.secret && (
-              <p className="rounded-xl bg-[#f9f1ed] px-3 py-2 font-mono text-xs break-all">
+              <p className="rounded-xl bg-[#faf7f2] px-3 py-2 font-mono text-xs break-all">
                 {totp.secret}
               </p>
             )}
@@ -731,14 +731,14 @@ function TwoFactorSection() {
               <button
                 type="button"
                 onClick={cancelSetup}
-                className="h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold"
+                className="h-10 cursor-pointer rounded-full border border-black/10 px-4 text-xs font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="h-10 cursor-pointer rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="h-10 cursor-pointer rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {busy ? "Verifying..." : "Verify & enable"}
               </button>
@@ -796,10 +796,10 @@ function ActiveSessionsSection() {
     >
       {sessions === null ? (
         <div className="p-5 sm:p-6">
-          <div className="h-14 animate-pulse rounded-xl bg-[#f0eeec]" />
+          <div className="h-14 animate-pulse rounded-xl bg-[#f1ede6]" />
         </div>
       ) : sessions.length === 0 ? (
-        <p className="px-5 py-8 text-center text-sm text-[#8a8682] sm:px-6">
+        <p className="px-5 py-8 text-center text-sm text-[#6f6975] sm:px-6">
           No active sessions found.
         </p>
       ) : (
@@ -812,7 +812,7 @@ function ActiveSessionsSection() {
                 key={item.id}
                 className={`flex items-center gap-4 px-5 py-4 sm:px-6 ${index ? "border-t border-black/6" : ""}`}
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f9f1ed] text-[#dd5c1b]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#faf7f2] text-[#cf4a1c]">
                   <Icon
                     icon={
                       device === "Mobile"
@@ -826,12 +826,12 @@ function ActiveSessionsSection() {
                   <p className="truncate text-sm font-semibold">
                     {browser} · {device}
                     {isCurrent && (
-                      <span className="ml-2 rounded-full bg-[#fae7dc] px-2 py-0.5 text-[10px] font-semibold text-[#d85a1b]">
+                      <span className="ml-2 rounded-full bg-[#fde9e0] px-2 py-0.5 text-[10px] font-semibold text-[#cf4a1c]">
                         This device
                       </span>
                     )}
                   </p>
-                  <p className="mt-1 truncate text-xs text-[#8a8682]">
+                  <p className="mt-1 truncate text-xs text-[#6f6975]">
                     {place || "Unknown location"} · Active{" "}
                     {format(item.lastActiveAt)}
                   </p>

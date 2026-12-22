@@ -42,7 +42,7 @@ export default function ListingsPage({
           cell: (row) => (
             <>
               <strong className="block">{row.title}</strong>
-              <span className="line-clamp-2 text-[#76726e]">{row.description}</span>
+              <span className="line-clamp-2 text-[#6f6975]">{row.description}</span>
               {row.removedReason && <em className="block">Removed: {row.removedReason}</em>}
             </>
           ),

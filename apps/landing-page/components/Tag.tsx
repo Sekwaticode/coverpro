@@ -1,19 +1,19 @@
-import { twMerge } from "tailwind-merge";
-import { HTMLAttributes } from "react";
+import type { HTMLAttributes } from "react";
 
-/** The label above every section heading. */
-export default function Tag(props: HTMLAttributes<HTMLDivElement>) {
-    const { className, children, ...otherProps } = props;
-    return (
-        <div
-            className={twMerge(
-                "inline-flex border border-primary gap-2 font-['DM_Sans'] text-accent-foreground px-3 py-1 rounded-full uppercase items-center",
-                className
-            )}
-            {...otherProps}
-        >
-            <span aria-hidden="true">&#10038;</span>
-            <span>{children}</span>
-        </div>
-    );
+import { cn } from "@/lib/utils";
+
+/** Small pill label with a dot. */
+export default function Tag({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={cn(
+        "inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-[13px] font-medium text-foreground",
+        className,
+      )}
+      {...props}
+    >
+      <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[#3fae74]" />
+      <span>{children}</span>
+    </div>
+  );
 }

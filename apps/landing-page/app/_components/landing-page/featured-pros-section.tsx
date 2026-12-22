@@ -92,8 +92,8 @@ export async function FeaturedProsSection() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <SectionHeading
           eyebrow="New on CoverPro"
-          title="Services you can book now."
-          description="Fixed prices, clear milestones, paid through escrow."
+          title="Services you can book now"
+          description="Fixed prices and clear milestones, paid through escrow."
           action={
             <Button asChild variant="outline" className="self-start rounded-full font-semibold sm:self-auto">
               <Link href="/talents">

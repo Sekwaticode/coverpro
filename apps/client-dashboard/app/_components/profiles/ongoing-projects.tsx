@@ -15,7 +15,7 @@ export function OngoingProjects({ projects }: { projects: OngoingProject[] }) {
     <section className="rounded-2xl border border-black/8 bg-white p-5 sm:p-6">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-semibold tracking-[.13em] text-[#e66d31] uppercase">
+          <p className="text-[10px] tracking-[0.08em] text-[#b8401a] font-mono uppercase">
             In progress
           </p>
           <h2 className="mt-2 text-xl font-semibold">Ongoing projects</h2>
@@ -35,12 +35,12 @@ export function OngoingProjects({ projects }: { projects: OngoingProject[] }) {
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-semibold">{project.title}</h3>
-                  <span className="inline-flex items-center gap-1 rounded-md bg-[#faece4] px-2 py-0.5 text-[10px] font-semibold text-[#dd5c1b]">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-[#fde9e0] px-2 py-0.5 text-[10px] font-semibold text-[#cf4a1c]">
                     <Icon icon="solar:clock-circle-linear" width="12" />
                     In progress
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-[#807c78]">
+                <p className="mt-1 text-xs text-[#6f6975]">
                   {project.client} · Started{" "}
                   {project.created_at
                     ? new Date(project.created_at).toLocaleDateString(

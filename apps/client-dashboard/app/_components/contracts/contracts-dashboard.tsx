@@ -262,18 +262,18 @@ export function ContractsDashboard() {
     <>
       <PaymentReturnBanner />
       <div>
-        <p className="text-xs font-semibold tracking-[.14em] text-[#e66d31] uppercase">
+        <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
           Delivery
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-[-.045em] sm:text-4xl">
           Contracts
         </h1>
-        <p className="mt-2 text-sm text-[#77736f]">
+        <p className="mt-2 text-sm text-[#6f6975]">
           Track fixed-price work, funding, and milestone approvals.
         </p>
       </div>
       {notice && (
-        <p className="mt-5 rounded-xl bg-[#fae7dc] p-3 text-xs font-semibold text-[#d85a1b]">
+        <p className="mt-5 rounded-xl bg-[#fde9e0] p-3 text-xs font-semibold text-[#cf4a1c]">
           {notice}
         </p>
       )}
@@ -304,7 +304,7 @@ export function ContractsDashboard() {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${contract.status === "Awaiting approval" ? "bg-[#f5eed4] text-[#806d31]" : contract.status === "Cancelled" ? "bg-[#f0eeec] text-[#7c7874]" : "bg-[#fae7dc] text-[#d85a1b]"}`}
+                    className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${contract.status === "Awaiting approval" ? "bg-[#f5eed4] text-[#806d31]" : contract.status === "Cancelled" ? "bg-[#f1ede6] text-[#6f6975]" : "bg-[#fde9e0] text-[#cf4a1c]"}`}
                   >
                     {contract.status}
                   </span>
@@ -313,14 +313,14 @@ export function ContractsDashboard() {
                   </span>
                 </div>
                 <h2 className="mt-3 text-lg font-semibold">{contract.title}</h2>
-                <p className="mt-2 text-xs text-[#7a7672]">
+                <p className="mt-2 text-xs text-[#6f6975]">
                   {contract.talent} · {contract.accountType}
                 </p>
               </div>
               <div className="flex gap-2">
                 <Link
                   href={`/messages?conversationId=${data?.find(({ id }) => id === contract.id)?.conversationId ?? ""}`}
-                  className="h-10 rounded-xl border border-black/10 px-4 py-3 text-xs font-semibold"
+                  className="h-10 rounded-full border border-black/10 px-4 py-3 text-xs font-semibold"
                 >
                   Message
                 </Link>
@@ -329,7 +329,7 @@ export function ContractsDashboard() {
                   onClick={() => {
                     router.push(`/contracts?contractId=${contract.id}`);
                   }}
-                  className="h-10 cursor-pointer rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white"
+                  className="h-10 cursor-pointer rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white"
                 >
                   View contract
                 </button>
@@ -338,7 +338,7 @@ export function ContractsDashboard() {
                     <button
                       type="button"
                       onClick={() => setReviewTarget(contract)}
-                      className="h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold"
+                      className="h-10 cursor-pointer rounded-full border border-black/10 px-4 text-xs font-semibold"
                     >
                       Give review
                     </button>
@@ -364,13 +364,13 @@ export function ContractsDashboard() {
               />
             </div>
             <div className="mt-5">
-              <div className="flex justify-between text-[10px] text-[#807c78]">
+              <div className="flex justify-between text-[10px] text-[#6f6975]">
                 <span>Contract progress</span>
                 <span>{contract.progress}%</span>
               </div>
               <div className="mt-2 h-1.5 rounded-full bg-[#f2e1d7]">
                 <div
-                  className="h-full rounded-full bg-[#e77840]"
+                  className="h-full rounded-full bg-[#e8552a]"
                   style={{ width: `${contract.progress}%` }}
                 />
               </div>
@@ -378,7 +378,7 @@ export function ContractsDashboard() {
           </article>
         ))}
         {!isLoading && !contracts.length && (
-          <div className="rounded-2xl border border-dashed border-black/10 bg-white p-10 text-center text-sm text-[#77736f]">
+          <div className="rounded-2xl border border-dashed border-black/10 bg-white p-10 text-center text-sm text-[#6f6975]">
             No contracts yet.
           </div>
         )}
@@ -409,7 +409,7 @@ export function ContractsDashboard() {
 function Summary({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-black/8 bg-white p-5">
-      <p className="text-xs text-[#807c78]">{label}</p>
+      <p className="text-xs text-[#6f6975]">{label}</p>
       <p className="mt-2 text-2xl font-semibold">{value}</p>
     </div>
   );
@@ -418,11 +418,11 @@ function Summary({ label, value }: { label: string; value: string }) {
 function ContractsSkeleton() {
   return (
     <div className="animate-pulse rounded-2xl border border-black/8 bg-white p-6">
-      <div className="h-5 w-28 rounded bg-[#ebe9e6]" />
-      <div className="mt-4 h-6 w-64 rounded bg-[#ebe9e6]" />
+      <div className="h-5 w-28 rounded bg-[#e6e1d9]" />
+      <div className="mt-4 h-6 w-64 rounded bg-[#e6e1d9]" />
       <div className="mt-6 grid gap-4 sm:grid-cols-4">
         {[0, 1, 2, 3].map((item) => (
-          <div key={item} className="h-16 rounded-xl bg-[#f8eee9]" />
+          <div key={item} className="h-16 rounded-xl bg-[#f1ede6]" />
         ))}
       </div>
     </div>
@@ -431,8 +431,8 @@ function ContractsSkeleton() {
 
 function ContractMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-[#f9f1ed] p-3">
-      <p className="text-[9px] text-[#8a8682]">{label}</p>
+    <div className="rounded-xl bg-[#faf7f2] p-3">
+      <p className="text-[9px] text-[#6f6975]">{label}</p>
       <p className="mt-1 text-xs font-semibold">{value}</p>
     </div>
   );
@@ -481,11 +481,11 @@ function ContractDrawer({
       <aside className="absolute top-0 right-0 h-full w-full max-w-2xl overflow-y-auto bg-white p-5 sm:p-7">
         <div className="flex justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-[#e66d31]">
+            <p className="text-xs font-semibold text-[#e8552a]">
               {contract.accountType} contract
             </p>
             <h2 className="mt-2 text-2xl font-semibold">{contract.title}</h2>
-            <p className="mt-1 text-sm text-[#7a7672]">{contract.talent}</p>
+            <p className="mt-1 text-sm text-[#6f6975]">{contract.talent}</p>
           </div>
           <button type="button" onClick={onClose} className="cursor-pointer">
             <Icon icon="solar:close-circle-linear" width="24" />
@@ -495,11 +495,11 @@ function ContractDrawer({
           {contract.description}
         </p>
         <MilestoneProgress contract={contract} />
-        <div className="mt-4 flex gap-3 rounded-xl border border-[#ecd3c4] bg-[#faece4] p-4">
+        <div className="mt-4 flex gap-3 rounded-xl border border-[#ecd3c4] bg-[#fde9e0] p-4">
           <Icon
             icon="solar:shield-check-linear"
             width="20"
-            className="shrink-0 text-[#dd5c1b]"
+            className="shrink-0 text-[#cf4a1c]"
           />
           <div>
             <p className="text-xs font-semibold text-[#c65218]">
@@ -544,7 +544,7 @@ function ContractDrawer({
                     </span>
                     <div>
                       <p className="text-xs font-semibold">{milestone.title}</p>
-                      <p className="mt-1 text-[10px] text-[#8a8682]">
+                      <p className="mt-1 text-[10px] text-[#6f6975]">
                         Due {milestone.due}
                       </p>
                     </div>
@@ -553,7 +553,7 @@ function ContractDrawer({
                     <p className="text-xs font-semibold">
                       R{milestone.amount.toLocaleString()}
                     </p>
-                    <p className="mt-1 text-[10px] text-[#8a8682]">
+                    <p className="mt-1 text-[10px] text-[#6f6975]">
                       <span
                         className={`inline-flex rounded-full px-2 py-1 font-semibold ${tone.badge}`}
                       >
@@ -565,7 +565,7 @@ function ContractDrawer({
                 {milestone.status === "Submitted" &&
                   milestone.submissionComment && (
                     <div className="mt-4 rounded-xl bg-white/80 p-3">
-                      <p className="flex items-center gap-1.5 text-[9px] font-semibold tracking-wide text-[#80766d] uppercase">
+                      <p className="flex items-center gap-1.5 text-[9px] tracking-wide text-[#80766d] font-mono uppercase">
                         <Icon icon="solar:letter-linear" width="14" />
                         Pro submission comment
                       </p>
@@ -581,7 +581,7 @@ function ContractDrawer({
                       onClick={() =>
                         setDecision({ type: "changes", milestone })
                       }
-                      className="h-9 cursor-pointer rounded-lg border border-black/10 px-3 text-xs font-semibold"
+                      className="h-9 cursor-pointer rounded-full border border-black/10 px-3 text-xs font-semibold"
                     >
                       Request changes
                     </button>
@@ -590,7 +590,7 @@ function ContractDrawer({
                       onClick={() =>
                         setDecision({ type: "approve", milestone })
                       }
-                      className="h-9 cursor-pointer rounded-lg bg-[#272624] px-3 text-xs font-semibold text-white"
+                      className="h-9 cursor-pointer rounded-full bg-[#1b1522] px-3 text-xs font-semibold text-white"
                     >
                       Approve & release
                     </button>
@@ -598,7 +598,7 @@ function ContractDrawer({
                 )}
                 {canActivate && (
                   <div className="mt-4 flex flex-col justify-between gap-3 border-t border-black/7 pt-4 sm:flex-row sm:items-center">
-                    <p className="text-[10px] leading-5 text-[#7b7772]">
+                    <p className="text-[10px] leading-5 text-[#6f6975]">
                       Previous work is complete. Fund this milestone to begin
                       the next phase.
                     </p>
@@ -607,7 +607,7 @@ function ContractDrawer({
                       onClick={() =>
                         setDecision({ type: "activate", milestone })
                       }
-                      className="h-9 shrink-0 cursor-pointer rounded-lg bg-[#dd5c1b] px-3 text-xs font-semibold text-white"
+                      className="h-9 shrink-0 cursor-pointer rounded-full bg-[#cf4a1c] px-3 text-xs font-semibold text-white"
                     >
                       Start milestone
                     </button>
@@ -622,7 +622,7 @@ function ContractDrawer({
             <button
               type="button"
               onClick={onFinish}
-              className="h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold"
+              className="h-10 cursor-pointer rounded-full border border-black/10 px-4 text-xs font-semibold"
             >
               Finish contract
             </button>
@@ -644,7 +644,7 @@ function ContractDrawer({
             <button
               type="button"
               onClick={onFinish}
-              className="h-10 cursor-pointer rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white"
+              className="h-10 cursor-pointer rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white"
             >
               Give review
             </button>
@@ -688,7 +688,7 @@ function ContractReviewModal({
   const [error, setError] = useState("");
 
   return (
-    <div className="fixed inset-0 z-80 grid place-items-center bg-[#201a17]/50 p-5 backdrop-blur-sm">
+    <div className="fixed inset-0 z-80 grid place-items-center bg-[#1b1522]/50 p-5 backdrop-blur-sm">
       <form
         className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-2xl"
         onSubmit={(event) => {
@@ -708,7 +708,7 @@ function ContractReviewModal({
         }}
       >
         <div className="flex items-start justify-between gap-4">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#faece4] text-[#dd5c1b]">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#fde9e0] text-[#cf4a1c]">
             <Icon icon="solar:star-bold" width="22" />
           </span>
           <button
@@ -721,7 +721,7 @@ function ContractReviewModal({
           </button>
         </div>
         <h2 className="mt-4 text-xl font-semibold">Review {contract.talent}</h2>
-        <p className="mt-2 text-sm text-[#797570]">
+        <p className="mt-2 text-sm text-[#6f6975]">
           Share your experience from “{contract.title}”. A review is required to
           finish the contract.
         </p>
@@ -746,7 +746,7 @@ function ContractReviewModal({
           value={comment}
           onChange={(event) => setComment(event.target.value)}
           placeholder="Write your review..."
-          className="mt-5 w-full resize-none rounded-xl border border-black/10 p-3 text-sm outline-none focus:border-[#e77840]"
+          className="mt-5 w-full resize-none rounded-xl border border-black/10 p-3 text-sm outline-none focus:border-[#e8552a]"
         />
         {error && <p className="mt-3 text-xs text-red-600">{error}</p>}
         <div className="mt-6 flex justify-end gap-2">
@@ -754,14 +754,14 @@ function ContractReviewModal({
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="h-10 rounded-xl border border-black/10 px-4 text-xs font-semibold"
+            className="h-10 rounded-full border border-black/10 px-4 text-xs font-semibold"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving || rating === 0 || comment.trim().length < 10}
-            className="h-10 rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:opacity-40"
+            className="h-10 rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white disabled:opacity-40"
           >
             {saving
               ? "Submitting…"
@@ -814,7 +814,7 @@ function MilestoneDecisionModal({
 
   return (
     <div
-      className="fixed inset-0 z-60 grid place-items-center bg-[#201a17]/50 p-5 backdrop-blur-[3px]"
+      className="fixed inset-0 z-60 grid place-items-center bg-[#1b1522]/50 p-5 backdrop-blur-[3px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -847,7 +847,7 @@ function MilestoneDecisionModal({
               className={`mt-2 w-full resize-none rounded-xl border p-3 text-sm font-normal outline-none ${
                 error
                   ? "border-[#c56b6b] focus:border-[#c56b6b]"
-                  : "border-black/10 focus:border-[#e77840]"
+                  : "border-black/10 focus:border-[#e8552a]"
               }`}
             />
           </label>
@@ -856,7 +856,7 @@ function MilestoneDecisionModal({
               {error}
             </p>
           )}
-          <p className="mt-3 text-[10px] leading-5 text-[#817d79]">
+          <p className="mt-3 text-[10px] leading-5 text-[#6f6975]">
             This feedback will be sent to {contract.talent}, and the milestone
             will return to In progress.
           </p>
@@ -864,14 +864,14 @@ function MilestoneDecisionModal({
             <button
               type="button"
               onClick={onClose}
-              className="h-11 cursor-pointer rounded-xl border border-black/10 px-5 text-xs font-semibold"
+              className="h-11 cursor-pointer rounded-full border border-black/10 px-5 text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!feedback.trim()}
-              className="h-11 cursor-pointer rounded-xl bg-[#272624] px-5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-11 cursor-pointer rounded-full bg-[#1b1522] px-5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
             >
               Send revision request
             </button>
@@ -891,7 +891,7 @@ function MilestoneDecisionModal({
             label="Milestone"
             description={decision.milestone.title}
           />
-          <p className="mt-3 text-center text-xs text-[#87837f]">
+          <p className="mt-3 text-center text-xs text-[#6f6975]">
             Already paid into TradeSafe escrow. There&apos;s nothing more to
             pay.
           </p>
@@ -904,15 +904,15 @@ function MilestoneDecisionModal({
               onChange={(event) => setRequirements(event.target.value)}
               rows={4}
               placeholder="Add any updated instructions, priorities, links, or acceptance requirements for this milestone…"
-              className="mt-2 w-full resize-none rounded-xl border border-black/10 p-3 text-sm font-normal outline-none focus:border-[#e77840]"
+              className="mt-2 w-full resize-none rounded-xl border border-black/10 p-3 text-sm font-normal outline-none focus:border-[#e8552a]"
             />
           </label>
 
-          <div className="mt-4 flex gap-3 rounded-xl border border-[#ecd3c4] bg-[#faece4] p-4">
+          <div className="mt-4 flex gap-3 rounded-xl border border-[#ecd3c4] bg-[#fde9e0] p-4">
             <Icon
               icon="solar:shield-check-linear"
               width="21"
-              className="shrink-0 text-[#dd5c1b]"
+              className="shrink-0 text-[#cf4a1c]"
             />
             <p className="text-[10px] leading-5 text-[#6b6259]">
               Your payment stays protected until it's released. It will not be
@@ -925,7 +925,7 @@ function MilestoneDecisionModal({
             <button
               type="button"
               onClick={onClose}
-              className="h-11 cursor-pointer rounded-xl border border-black/10 px-5 text-xs font-semibold"
+              className="h-11 cursor-pointer rounded-full border border-black/10 px-5 text-xs font-semibold"
             >
               Cancel
             </button>
@@ -944,7 +944,7 @@ function MilestoneDecisionModal({
                   setFunding(false);
                 });
               }}
-              className="h-11 cursor-pointer rounded-xl bg-[#272624] px-5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-11 cursor-pointer rounded-full bg-[#1b1522] px-5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               {funding ? "Starting…" : "Start milestone"}
             </button>
@@ -962,12 +962,12 @@ function MilestoneDecisionModal({
             title={decision.milestone.title}
             amount={decision.milestone.amount}
           />
-          <div className="mt-5 rounded-xl border border-[#edd6c8] bg-[#faece4] p-4">
+          <div className="mt-5 rounded-xl border border-[#edd6c8] bg-[#fde9e0] p-4">
             <div className="flex gap-3">
               <Icon
                 icon="solar:wallet-money-linear"
                 width="21"
-                className="shrink-0 text-[#dd5c1b]"
+                className="shrink-0 text-[#cf4a1c]"
               />
               <p className="text-xs leading-5 text-[#625950]">
                 Approving will release{" "}
@@ -977,7 +977,7 @@ function MilestoneDecisionModal({
               </p>
             </div>
           </div>
-          <p className="mt-4 text-xs leading-5 text-[#797570]">
+          <p className="mt-4 text-xs leading-5 text-[#6f6975]">
             Confirm only after you have reviewed the submitted work and are
             satisfied that it meets the milestone requirements.
           </p>
@@ -985,14 +985,14 @@ function MilestoneDecisionModal({
             <button
               type="button"
               onClick={onClose}
-              className="h-11 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold"
+              className="h-11 cursor-pointer rounded-full border border-black/10 px-4 text-xs font-semibold"
             >
               Keep reviewing
             </button>
             <button
               type="button"
               onClick={onApprove}
-              className="h-11 cursor-pointer rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white"
+              className="h-11 cursor-pointer rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white"
             >
               Yes, approve & release
             </button>
@@ -1015,7 +1015,7 @@ function ModalHeading({
   return (
     <div className="flex items-start justify-between gap-4">
       <div>
-        <p className="text-[10px] font-semibold tracking-[.12em] text-[#e66d31] uppercase">
+        <p className="text-[10px] tracking-[0.08em] text-[#b8401a] font-mono uppercase">
           {eyebrow}
         </p>
         <h2 className="mt-2 text-xl font-semibold">{title}</h2>
@@ -1042,7 +1042,7 @@ function MilestoneSummary({
   return (
     <div className="mt-5 flex items-center justify-between gap-4 rounded-xl bg-[#f9f1ec] p-4">
       <div>
-        <p className="text-[9px] text-[#817d79]">Milestone</p>
+        <p className="text-[9px] text-[#6f6975]">Milestone</p>
         <p className="mt-1 text-xs font-semibold">{title}</p>
       </div>
       <strong className="text-sm">R{amount.toLocaleString()}</strong>
@@ -1065,12 +1065,12 @@ function MilestoneProgress({ contract }: { contract: ClientContract }) {
       <div className="flex items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold">Contract completion</p>
-          <p className="mt-1 text-[10px] text-[#817d79]">
+          <p className="mt-1 text-[10px] text-[#6f6975]">
             {paidMilestones.length} of {contract.milestones.length} milestones
             completed
           </p>
         </div>
-        <strong className="text-xl text-[#dd5c1b]">{completion}%</strong>
+        <strong className="text-xl text-[#cf4a1c]">{completion}%</strong>
       </div>
 
       <div className="mt-4 flex h-2 gap-1 overflow-hidden rounded-full bg-[#f2e1d7]">
@@ -1114,10 +1114,10 @@ function milestoneTone(status: ClientContract["milestones"][number]["status"]) {
       return {
         bar: "bg-[#e67238]",
         dot: "bg-[#e67238]",
-        text: "text-[#dd5c1b]",
-        marker: "bg-[#fae3d5] text-[#dd5c1b]",
-        badge: "bg-[#fae3d5] text-[#dd5c1b]",
-        card: "border-[#e7cbbb] bg-[#fffaf7]",
+        text: "text-[#cf4a1c]",
+        marker: "bg-[#fae3d5] text-[#cf4a1c]",
+        badge: "bg-[#fae3d5] text-[#cf4a1c]",
+        card: "border-[#e7cbbb] bg-[#faf7f2]",
       };
     case "Submitted":
       return {
@@ -1142,8 +1142,8 @@ function milestoneTone(status: ClientContract["milestones"][number]["status"]) {
         bar: "bg-[#dddad6]",
         dot: "bg-[#cdc9c5]",
         text: "text-[#908c88]",
-        marker: "bg-[#f0eeec] text-[#7e7a75]",
-        badge: "bg-[#f0eeec] text-[#7e7a75]",
+        marker: "bg-[#f1ede6] text-[#7e7a75]",
+        badge: "bg-[#f1ede6] text-[#7e7a75]",
         card: "border-black/7 bg-white",
       };
   }

@@ -29,7 +29,7 @@ function StepCard({ step, number }: { step: HowItWorksStep; number: number }) {
       onViewportEnter={playIcon}
       viewport={{ amount: 0.3 }}
       onMouseEnter={playIcon}
-      className="relative rounded-2xl border border-border p-6 text-foreground transition-all duration-300 ease-in-out hover:border-primary/50 motion-safe:hover:scale-[1.02]"
+      className="relative rounded-3xl border border-border bg-card p-6 sm:p-7 text-foreground transition-all duration-300 ease-in-out hover:border-foreground/25"
     >
       <div className="mb-4 flex items-center justify-between">
         <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-accent text-primary">
@@ -43,7 +43,7 @@ function StepCard({ step, number }: { step: HowItWorksStep; number: number }) {
           {number}
         </span>
       </div>
-      <h3 className="mb-2 text-xl font-semibold tracking-tight">{step.title}</h3>
+      <h3 className="mb-2 font-sans text-lg font-bold tracking-tight">{step.title}</h3>
       <p className="mb-6 text-base leading-7 text-muted-foreground">{step.description}</p>
       <ul className="space-y-3 text-sm leading-6">
         {step.benefits.map((benefit) => (

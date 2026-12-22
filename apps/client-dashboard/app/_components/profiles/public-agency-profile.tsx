@@ -74,12 +74,12 @@ export function PublicAgencyProfile({
         <div>
           <Link
             href="/talent"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#dd5c1b]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#cf4a1c]"
           >
             <Icon icon="solar:arrow-left-linear" width="15" />
             Back to pros
           </Link>
-          <p className="mt-5 text-xs font-semibold tracking-[.14em] text-[#e66d31] uppercase">
+          <p className="mt-5 text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
             Public company profile
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-.045em] sm:text-4xl">
@@ -88,7 +88,7 @@ export function PublicAgencyProfile({
         </div>
         <a
           href="#services"
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white transition hover:bg-[#3e3c39]"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white transition hover:bg-[#362e40]"
         >
           <Icon icon="solar:shop-2-linear" width="18" />
           Request a service
@@ -106,7 +106,7 @@ export function PublicAgencyProfile({
                 className="mx-auto h-28 w-28 rounded-3xl object-cover"
               />
             ) : (
-              <span className="mx-auto flex h-28 w-28 items-center justify-center rounded-3xl bg-[#cc5519] text-3xl font-semibold text-white">
+              <span className="mx-auto flex h-28 w-28 items-center justify-center rounded-3xl bg-[#cf4a1c] text-3xl font-semibold text-white">
                 {getInitials(agency.name)}
               </span>
             )}
@@ -114,7 +114,7 @@ export function PublicAgencyProfile({
             <p className="mt-2 text-sm leading-6 text-[#6b6763]">
               {agency.specialty}
             </p>
-            <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#7c7874]">
+            <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#6f6975]">
               <Icon icon="solar:map-point-linear" width="16" />
               {agency.ownerLocation ?? NOT_AVAILABLE}
             </p>
@@ -147,7 +147,7 @@ export function PublicAgencyProfile({
                 />
               </div>
               <div className="mt-4">
-                <p className="text-xs font-semibold tracking-wide text-[#8a8682] uppercase">
+                <p className="text-xs tracking-wide text-[#6f6975] font-mono uppercase">
                   Languages
                 </p>
                 <div className="mt-3 grid gap-2 text-sm text-[#6b6763]">
@@ -172,8 +172,8 @@ export function PublicAgencyProfile({
           <ProfileServices owner={{ agencyId: agency.id }} name={agency.name} />
           <ReportButton targetType="AGENCY" targetId={agency.id} label="Report this company" role="client" />
           <section className="overflow-hidden rounded-3xl border border-black/8 bg-white">
-            <div className="bg-[radial-gradient(circle_at_82%_18%,rgba(220,157,120,.32),transparent_34%),linear-gradient(135deg,#f7e5da,#fcf7f4)] p-6 sm:p-8">
-              <p className="text-xs font-semibold tracking-[.14em] text-[#e5692c] uppercase">
+            <div className="bg-[radial-gradient(circle_at_82%_18%,rgba(220,157,120,.32),transparent_34%),linear-gradient(135deg,#f7e5da,#faf7f2)] p-6 sm:p-8">
+              <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
                 Available for selected projects
               </p>
               <h2 className="mt-3 max-w-2xl text-3xl leading-tight font-semibold tracking-[-.04em]">
@@ -207,7 +207,7 @@ export function PublicAgencyProfile({
             detail={`${agency.portfolio.length} featured project${agency.portfolio.length === 1 ? "" : "s"}`}
           >
             {agency.portfolio.length === 0 ? (
-              <p className="py-8 text-center text-sm text-[#8a8682]">
+              <p className="py-8 text-center text-sm text-[#6f6975]">
                 No portfolio projects added yet.
               </p>
             ) : (
@@ -224,13 +224,13 @@ export function PublicAgencyProfile({
                       }}
                     />
                     <div className="p-4 sm:p-5">
-                      <p className="text-xs font-semibold tracking-[.14em] text-[#e66d31] uppercase">
+                      <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
                         {project.category}
                       </p>
                       <h3 className="mt-3 text-xl font-semibold tracking-[-.03em]">
                         {project.title}
                       </h3>
-                      <p className="mt-3 line-clamp-3 text-sm leading-6 text-[#7d7975]">
+                      <p className="mt-3 line-clamp-3 text-sm leading-6 text-[#6f6975]">
                         {project.description}
                       </p>
                       {project.liveUrl && (
@@ -239,7 +239,7 @@ export function PublicAgencyProfile({
                             href={project.liveUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-2 text-sm font-semibold text-[#dd5c1b]"
+                            className="inline-flex items-center gap-2 text-sm font-semibold text-[#cf4a1c]"
                           >
                             View live project
                             <Icon icon="solar:arrow-right-up-linear" width="18" />
@@ -286,7 +286,7 @@ function ProfileSection({
     <section className="rounded-2xl border border-black/8 bg-white p-5 sm:p-6">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-semibold tracking-[.13em] text-[#e66d31] uppercase">
+          <p className="text-[10px] tracking-[0.08em] text-[#b8401a] font-mono uppercase">
             {eyebrow}
           </p>
           <h2 className="mt-2 text-xl font-semibold">{title}</h2>
@@ -310,7 +310,7 @@ function Stat({
   return (
     <div className={bordered ? "border-x border-black/7" : ""}>
       <strong className="block">{value}</strong>
-      <span className="mt-1 block text-[10px] text-[#8a8682]">{label}</span>
+      <span className="mt-1 block text-[10px] text-[#6f6975]">{label}</span>
     </div>
   );
 }
@@ -318,7 +318,7 @@ function Stat({
 function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-3 text-xs">
-      <span className="text-[#8a8682]">{label}</span>
+      <span className="text-[#6f6975]">{label}</span>
       <span className="text-right font-semibold">{value}</span>
     </div>
   );

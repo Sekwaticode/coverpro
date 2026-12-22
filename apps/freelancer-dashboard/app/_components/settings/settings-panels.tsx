@@ -34,7 +34,7 @@ const extractClerkError = (error: unknown): string => {
 };
 
 const inputClass =
-  "mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e77840]";
+  "mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e8552a]";
 
 const Panel = ({
   title,
@@ -48,7 +48,7 @@ const Panel = ({
   <section className="overflow-hidden rounded-2xl border border-black/8 bg-white">
     <header className="border-b border-black/7 px-5 py-5 sm:px-6">
       <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="mt-1 text-xs text-[#807c78]">{description}</p>
+      <p className="mt-1 text-xs text-[#6f6975]">{description}</p>
     </header>
     {children}
   </section>
@@ -62,12 +62,12 @@ const EarningsHistorySkeleton = () => (
         className={`flex animate-pulse items-center gap-4 px-5 py-4 sm:px-6 ${index ? "border-t border-black/6" : ""}`}
       >
         <div className="min-w-0 flex-1">
-          <div className="h-3.5 w-40 rounded-full bg-[#e7e4e1]" />
-          <div className="mt-2 h-3 w-56 max-w-full rounded-full bg-[#f0eeec]" />
+          <div className="h-3.5 w-40 rounded-full bg-[#e6e1d9]" />
+          <div className="mt-2 h-3 w-56 max-w-full rounded-full bg-[#f1ede6]" />
         </div>
         <div className="text-right">
-          <div className="ml-auto h-3.5 w-14 rounded-full bg-[#e7e4e1]" />
-          <div className="mt-2 ml-auto h-3 w-10 rounded-full bg-[#f0eeec]" />
+          <div className="ml-auto h-3.5 w-14 rounded-full bg-[#e6e1d9]" />
+          <div className="mt-2 ml-auto h-3 w-10 rounded-full bg-[#f1ede6]" />
         </div>
       </div>
     ))}
@@ -90,19 +90,19 @@ function StatTile({
   tooltip?: string;
 }) {
   return (
-    <div className="rounded-xl bg-[#f9f1ed] p-4">
-      <p className="flex items-center gap-1.5 text-[11px] text-[#807c78]">
+    <div className="rounded-xl bg-[#faf7f2] p-4">
+      <p className="flex items-center gap-1.5 text-[11px] text-[#6f6975]">
         {label}
         {tooltip && (
           <span className="group relative inline-flex">
             <button
               type="button"
               aria-label={`${label} info`}
-              className="flex h-4 w-4 cursor-help items-center justify-center rounded-full border border-[#908375] text-[10px] font-bold text-[#dd5c1b]"
+              className="flex h-4 w-4 cursor-help items-center justify-center rounded-full border border-[#908375] text-[10px] font-bold text-[#cf4a1c]"
             >
               ?
             </button>
-            <span className="pointer-events-none absolute left-0 bottom-6 z-20 hidden w-56 rounded-xl bg-[#272624] p-3 text-left text-[11px] leading-5 font-normal text-white shadow-xl group-hover:block group-focus-within:block">
+            <span className="pointer-events-none absolute left-0 bottom-6 z-20 hidden w-56 rounded-xl bg-[#1b1522] p-3 text-left text-[11px] leading-5 font-normal text-white shadow-xl group-hover:block group-focus-within:block">
               {tooltip}
             </span>
           </span>
@@ -183,7 +183,7 @@ export function EarningsPanel({
               <button
                 type="button"
                 onClick={onDownloadStatement}
-                className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#dd5c1b] hover:underline"
+                className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#cf4a1c] hover:underline"
               >
                 <Icon icon="solar:download-minimalistic-linear" width="15" />{" "}
                 Download earnings statement
@@ -202,7 +202,7 @@ export function EarningsPanel({
           >
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{item.title}</p>
-              <p className="mt-1 truncate text-xs text-[#8a8682]">
+              <p className="mt-1 truncate text-xs text-[#6f6975]">
                 {item.client} ·{" "}
                 {new Date(item.date).toLocaleDateString("en-US", {
                   month: "long",
@@ -229,7 +229,7 @@ export function EarningsPanel({
           </div>
         ))
       ) : (
-        <p className="px-5 py-8 text-center text-sm text-[#8a8682] sm:px-6">
+        <p className="px-5 py-8 text-center text-sm text-[#6f6975] sm:px-6">
           No earnings yet.
         </p>
       )}
@@ -295,7 +295,7 @@ export function AgencyPanel() {
     return (
       <Panel title="Agency" description="Loading your company workspace...">
         <div className="p-5 sm:p-6">
-          <div className="h-32 animate-pulse rounded-xl bg-[#f0eeec]" />
+          <div className="h-32 animate-pulse rounded-xl bg-[#f1ede6]" />
         </div>
       </Panel>
     );
@@ -308,11 +308,11 @@ export function AgencyPanel() {
         description="Your company profile as clients will see it."
       >
         <div className="p-6 text-center sm:p-10">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#fbe6da] text-[#d85a1b]">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#fde9e0] text-[#cf4a1c]">
             <Icon icon="solar:buildings-2-bold" width="31" />
           </span>
           <h3 className="mt-5 text-xl font-semibold">{agency.name} is ready</h3>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#787470]">
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#6f6975]">
             Complete the company profile, invite specialists, and choose which
             members can work on bookings for the company.
           </p>
@@ -323,13 +323,13 @@ export function AgencyPanel() {
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <a
               href={process.env.NEXT_PUBLIC_AGENCY_DASHBOARD}
-              className="h-11 inline-flex items-center rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white!"
+              className="h-11 inline-flex items-center rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white!"
             >
               Open company workspace
             </a>
             <a
               href={`${process.env.NEXT_PUBLIC_AGENCY_DASHBOARD}/team`}
-              className="h-11 inline-flex items-center rounded-xl border border-black/10 px-5 text-sm font-semibold"
+              className="h-11 inline-flex items-center rounded-full border border-black/10 px-5 text-sm font-semibold"
             >
               Invite team members
             </a>
@@ -356,7 +356,7 @@ export function AgencyPanel() {
       description="Build a team workspace while keeping your individual pro profile."
     >
       <div className="grid gap-6 p-5 sm:p-6">
-        <section className="overflow-hidden rounded-2xl bg-[#272624] p-6 text-white sm:p-7">
+        <section className="overflow-hidden rounded-2xl bg-[#1b1522] p-6 text-white sm:p-7">
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-[#d7a98f]">
             <Icon icon="solar:buildings-2-linear" width="23" />
           </span>
@@ -370,7 +370,7 @@ export function AgencyPanel() {
           <button
             type="button"
             onClick={() => setSetupStarted(true)}
-            className="mt-6 h-11 cursor-pointer rounded-xl bg-white px-5 text-sm font-semibold text-[#272624]"
+            className="mt-6 h-11 cursor-pointer rounded-full bg-white px-5 text-sm font-semibold text-[#1b1522]"
           >
             Start company setup
           </button>
@@ -398,17 +398,17 @@ export function AgencyPanel() {
               key={title}
               className="rounded-xl border border-black/7 p-4"
             >
-              <Icon icon={icon} width="21" className="text-[#dd5c1b]" />
+              <Icon icon={icon} width="21" className="text-[#cf4a1c]" />
               <h4 className="mt-3 text-sm font-semibold">{title}</h4>
-              <p className="mt-1.5 text-xs leading-5 text-[#807c78]">
+              <p className="mt-1.5 text-xs leading-5 text-[#6f6975]">
                 {detail}
               </p>
             </article>
           ))}
         </div>
 
-        <div className="rounded-xl bg-[#f8efea] p-4 text-xs leading-6 text-[#76726e]">
-          <strong className="text-[#383633]">Before you begin:</strong> Creating
+        <div className="rounded-xl bg-[#f1ede6] p-4 text-xs leading-6 text-[#6f6975]">
+          <strong className="text-[#362e40]">Before you begin:</strong> Creating
           a company does not replace or hide your individual pro account.
         </div>
       </div>
@@ -520,7 +520,7 @@ function AgencySetupForm({
               required
               value={size}
               onChange={(event) => setSize(event.target.value)}
-              className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e77840]"
+              className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e8552a]"
             >
               <option value="" disabled>
                 Select team size
@@ -538,7 +538,7 @@ function AgencySetupForm({
               required
               value={specialty}
               onChange={(event) => setSpecialty(event.target.value)}
-              className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e77840]"
+              className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e8552a]"
             >
               <option value="" disabled>
                 Select a specialty
@@ -568,16 +568,16 @@ function AgencySetupForm({
             value={overview}
             onChange={(event) => setOverview(event.target.value)}
             placeholder="Describe your team, expertise, and the outcomes you deliver…"
-            className="mt-2 w-full resize-none rounded-xl border border-black/10 p-3 text-sm font-normal outline-none focus:border-[#e77840]"
+            className="mt-2 w-full resize-none rounded-xl border border-black/10 p-3 text-sm font-normal outline-none focus:border-[#e8552a]"
           />
         </label>
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-[#f9f1ed] p-4 text-xs leading-5 text-[#6e6a66]">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-[#faf7f2] p-4 text-xs leading-5 text-[#6e6a66]">
           <input
             required
             type="checkbox"
             checked={confirmed}
             onChange={(event) => setConfirmed(event.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-[#e67036]"
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[#e8552a]"
           />
           I confirm that I am authorized to create and administer this company
           workspace.
@@ -588,14 +588,14 @@ function AgencySetupForm({
             type="button"
             onClick={onBack}
             disabled={saving}
-            className="h-11 cursor-pointer rounded-xl border border-black/10 px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-11 cursor-pointer rounded-full border border-black/10 px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             Back
           </button>
           <button
             type="submit"
             disabled={!isComplete || saving}
-            className="h-11 cursor-pointer rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="h-11 cursor-pointer rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             {saving ? "Creating..." : "Create company"}
           </button>
@@ -708,13 +708,13 @@ function PasswordSection() {
             type="checkbox"
             checked={signOutOthers}
             onChange={(event) => setSignOutOthers(event.target.checked)}
-            className="h-4 w-4 accent-[#e67036]"
+            className="h-4 w-4 accent-[#e8552a]"
           />
           Sign out of all other devices
         </label>
         {error && <p className="text-xs text-red-600">{error}</p>}
         {success && (
-          <p className="text-xs font-semibold text-[#d85a1b]">
+          <p className="text-xs font-semibold text-[#cf4a1c]">
             Your password has been updated.
           </p>
         )}
@@ -722,7 +722,7 @@ function PasswordSection() {
           <button
             type="submit"
             disabled={saving}
-            className="h-11 cursor-pointer rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-11 cursor-pointer rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving
               ? "Saving..."
@@ -801,10 +801,10 @@ function TwoFactorSection() {
       description="Add an extra layer of security using an authenticator app."
     >
       <div className="grid gap-4 p-5 sm:p-6">
-        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-black/8 bg-[#fbf7f4] p-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-black/8 bg-[#f6f3ee] p-5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">
             <span
-              className={`flex h-11 w-11 items-center justify-center rounded-xl bg-white ${enabled ? "text-[#dd5c1b]" : "text-[#9f9b96]"}`}
+              className={`flex h-11 w-11 items-center justify-center rounded-xl bg-white ${enabled ? "text-[#cf4a1c]" : "text-[#9f9b96]"}`}
             >
               <Icon icon="solar:shield-keyhole-linear" width="22" />
             </span>
@@ -814,7 +814,7 @@ function TwoFactorSection() {
                   ? "Two-factor authentication is on"
                   : "Authenticator app"}
               </h3>
-              <p className="mt-1 text-xs text-[#807c78]">
+              <p className="mt-1 text-xs text-[#6f6975]">
                 {enabled
                   ? "Codes from your authenticator app are required at sign-in."
                   : "Use an app like Google Authenticator or 1Password."}
@@ -826,7 +826,7 @@ function TwoFactorSection() {
               type="button"
               onClick={() => void disable()}
               disabled={busy}
-              className="h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-10 cursor-pointer rounded-full border border-black/10 px-4 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
             >
               Disable
             </button>
@@ -836,7 +836,7 @@ function TwoFactorSection() {
                 type="button"
                 onClick={() => void startSetup()}
                 disabled={busy}
-                className="h-10 cursor-pointer rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="h-10 cursor-pointer rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {busy ? "Starting..." : "Enable 2FA"}
               </button>
@@ -849,7 +849,7 @@ function TwoFactorSection() {
             onSubmit={(event) => void verify(event)}
             className="grid gap-4 rounded-2xl border border-black/8 p-5"
           >
-            <p className="text-xs leading-5 text-[#807c78]">
+            <p className="text-xs leading-5 text-[#6f6975]">
               Scan this into your authenticator app, or enter the setup key
               manually, then confirm with the 6-digit code it generates.
             </p>
@@ -863,7 +863,7 @@ function TwoFactorSection() {
               />
             )}
             {totp.secret && (
-              <p className="rounded-xl bg-[#f9f1ed] px-3 py-2 font-mono text-xs break-all">
+              <p className="rounded-xl bg-[#faf7f2] px-3 py-2 font-mono text-xs break-all">
                 {totp.secret}
               </p>
             )}
@@ -884,14 +884,14 @@ function TwoFactorSection() {
               <button
                 type="button"
                 onClick={cancelSetup}
-                className="h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold"
+                className="h-10 cursor-pointer rounded-full border border-black/10 px-4 text-xs font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="h-10 cursor-pointer rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="h-10 cursor-pointer rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {busy ? "Verifying..." : "Verify & enable"}
               </button>
@@ -949,10 +949,10 @@ function ActiveSessionsSection() {
     >
       {sessions === null ? (
         <div className="p-5 sm:p-6">
-          <div className="h-14 animate-pulse rounded-xl bg-[#f0eeec]" />
+          <div className="h-14 animate-pulse rounded-xl bg-[#f1ede6]" />
         </div>
       ) : sessions.length === 0 ? (
-        <p className="px-5 py-8 text-center text-sm text-[#8a8682] sm:px-6">
+        <p className="px-5 py-8 text-center text-sm text-[#6f6975] sm:px-6">
           No active sessions found.
         </p>
       ) : (
@@ -965,7 +965,7 @@ function ActiveSessionsSection() {
                 key={item.id}
                 className={`flex items-center gap-4 px-5 py-4 sm:px-6 ${index ? "border-t border-black/6" : ""}`}
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f9f1ed] text-[#dd5c1b]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#faf7f2] text-[#cf4a1c]">
                   <Icon
                     icon={
                       device === "Mobile"
@@ -979,12 +979,12 @@ function ActiveSessionsSection() {
                   <p className="truncate text-sm font-semibold">
                     {browser} · {device}
                     {isCurrent && (
-                      <span className="ml-2 rounded-full bg-[#fae7dc] px-2 py-0.5 text-[10px] font-semibold text-[#d85a1b]">
+                      <span className="ml-2 rounded-full bg-[#fde9e0] px-2 py-0.5 text-[10px] font-semibold text-[#cf4a1c]">
                         This device
                       </span>
                     )}
                   </p>
-                  <p className="mt-1 truncate text-xs text-[#8a8682]">
+                  <p className="mt-1 truncate text-xs text-[#6f6975]">
                     {place || "Unknown location"} · Active{" "}
                     {format(item.lastActiveAt)}
                   </p>
@@ -1024,7 +1024,7 @@ export function AccountPanel({ kind }: { kind: "security" | "notifications" }) {
       title="Notifications"
       description="What CoverPro emails you about."
     >
-      <p className="p-5 text-sm leading-6 text-[#77736f] sm:p-6">
+      <p className="p-5 text-sm leading-6 text-[#6f6975] sm:p-6">
         We email you about bookings, contracts, payments, disputes, your account and unread
         messages, as these often need a reply in time. Everything also appears in your notification
         bell.

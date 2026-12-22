@@ -47,7 +47,7 @@ export function Files({ files }: { files: CaseFile[] }) {
             ) : (
               <span className="block truncate px-3 py-2">
                 {file.fileName}{" "}
-                <span className="font-normal text-[#817d79]">{size(file.fileSize)}</span>
+                <span className="font-normal text-[#6f6975]">{size(file.fileSize)}</span>
               </span>
             )}
           </a>

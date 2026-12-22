@@ -65,23 +65,20 @@ export const formatDay = (value: string) => {
 
 const STYLE = `
 .cpd{
-  --cpd-accent:#dd5c1b;--cpd-accent-deep:#8a3610;--cpd-text:#b84a12;--cpd-soft:#faece4;
-  --cpd-card:#fff;--cpd-fg:#272624;--cpd-muted:#76726e;--cpd-track:#f6ebe4;--cpd-border:#efe4dc;--cpd-hatch:#b9a79b;
-  --cpd-shadow:0 1px 2px rgb(60 30 15/.04),0 10px 26px -14px rgb(60 30 15/.14);
+  --cpd-accent:#e8552a;--cpd-accent-deep:#9a3010;--cpd-text:#cf4a1c;--cpd-soft:#fde9e0;
+  --cpd-card:#fff;--cpd-fg:#1b1522;--cpd-muted:#6f6975;--cpd-track:#f1ede6;--cpd-border:#e6e1d9;--cpd-hatch:#b3aabb;
+  --cpd-shadow:0 0 0 1px rgb(27 21 34/.09);
   color:var(--cpd-fg);font-variant-numeric:tabular-nums;
 }
 .cpd-focus:focus-visible{outline:none;box-shadow:0 0 0 3px var(--cpd-card),0 0 0 5px var(--cpd-accent)}
-.cpd-primary{color:#fff;background:linear-gradient(180deg,#d0551a,#a9410f)}
-.cpd-primary:hover{background:linear-gradient(180deg,#c14d14,#93380d)}
-.cpd-ghost{color:var(--cpd-fg);background:var(--cpd-card);box-shadow:inset 0 0 0 1.5px var(--cpd-accent-deep)}
-.cpd-ghost:hover{background:var(--cpd-soft)}
-.cpd-hero{color:#fff;background:linear-gradient(135deg,#c54f14 0%,#82320d 100%);box-shadow:0 16px 32px -18px rgb(130 50 13/.8)}
-.cpd-hero::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(90% 80% at 100% 100%,rgb(240 166 124/.28),transparent 60%)}
-.cpd-swirl{position:relative;isolation:isolate;overflow:hidden;color:#fdf3ed;background:#1d1411}
-.cpd-swirl::before{content:"";position:absolute;inset:-40%;z-index:-1;background:
-  repeating-radial-gradient(circle at 78% 70%,transparent 0 14px,rgb(231 120 64/.13) 15px 16px),
-  radial-gradient(60% 55% at 88% 88%,rgb(160 62 15/.75),transparent 70%),
-  radial-gradient(60% 50% at 10% 0%,#3a2015,transparent 70%)}
+.cpd-primary{color:#fff;background:#1b1522}
+.cpd-primary:hover{background:#362e40}
+.cpd-ghost{color:var(--cpd-fg);background:var(--cpd-card);box-shadow:inset 0 0 0 1px rgb(27 21 34/.14)}
+.cpd-ghost:hover{background:var(--cpd-track)}
+.cpd-hero{color:#fff;background:#cf4a1c}
+.cpd-swirl{position:relative;isolation:isolate;overflow:hidden;color:#f6f3ee;background:#1b1522}
+.cpd-swirl::before{content:"";position:absolute;inset:0;z-index:-1;background:
+  radial-gradient(60% 70% at 100% 100%,rgb(232 85 42/.45),transparent 70%)}
 .cpd-hatch{background:repeating-linear-gradient(-45deg,var(--cpd-hatch) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px rgb(185 167 155/.55)}
 .cpd-hatch-dark{background:repeating-linear-gradient(-45deg,rgb(253 243 237/.55) 0 2px,transparent 2px 6px);box-shadow:inset 0 0 0 1px rgb(253 243 237/.35)}
 @media (prefers-reduced-motion:reduce){.cpd *,.cpd *::before,.cpd *::after{transition-duration:.01ms!important;animation:none!important}}
@@ -416,8 +413,8 @@ export function Modal({
 export function DashboardSkeleton() {
   return (
     <div aria-label="Loading dashboard" aria-busy="true" className="animate-pulse">
-      <div className="h-10 w-64 rounded-full bg-[#f0dcd1]" />
-      <div className="mt-3 h-4 w-80 max-w-full rounded-full bg-[#f4e6de]" />
+      <div className="h-10 w-64 rounded-full bg-[#e6e1d9]" />
+      <div className="mt-3 h-4 w-80 max-w-full rounded-full bg-[#e6e1d9]" />
       <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {Array.from({ length: 8 }, (_, index) => (
           <div key={index} className="h-[138px] rounded-[20px] bg-white" />
@@ -439,7 +436,7 @@ export function DashboardError({ message, onRetry }: { message: string; onRetry?
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 h-10 cursor-pointer rounded-full bg-[#272624] px-5 text-sm font-semibold text-white"
+          className="mt-4 h-10 cursor-pointer rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white"
         >
           Try again
         </button>

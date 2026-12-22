@@ -355,13 +355,13 @@ export function ClientProfile({ editing = false }: { editing?: boolean }) {
     <>
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold tracking-[.14em] text-[#e66d31] uppercase">
+          <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
             Client account
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-.045em] sm:text-4xl">
             {editing ? "Edit profile" : "My profile"}
           </h1>
-          <p className="mt-2 text-sm text-[#77736f]">
+          <p className="mt-2 text-sm text-[#6f6975]">
             {editing
               ? "Update the information pros see on your bookings and contracts."
               : "Preview the client identity pros and companies see."}
@@ -369,10 +369,10 @@ export function ClientProfile({ editing = false }: { editing?: boolean }) {
         </div>
         <Link
           href={editing ? "/profile" : "/profile/edit"}
-          className={`inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold ${
+          className={`inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold ${
             editing
               ? "border border-black/10 bg-white"
-              : "bg-[#272624] text-white"
+              : "bg-[#1b1522] text-white"
           }`}
         >
           <Icon
@@ -386,7 +386,7 @@ export function ClientProfile({ editing = false }: { editing?: boolean }) {
       {saved && (
         <p
           role="status"
-          className="mt-5 rounded-xl bg-[#fae7dc] p-3 text-xs font-semibold text-[#d85a1b]"
+          className="mt-5 rounded-xl bg-[#fde9e0] p-3 text-xs font-semibold text-[#cf4a1c]"
         >
           Client profile changes saved.
         </p>
@@ -405,11 +405,11 @@ export function ClientProfile({ editing = false }: { editing?: boolean }) {
         >
           <section className="rounded-2xl border border-black/8 bg-white p-5 sm:p-6">
             <h2 className="font-semibold">Profile identity</h2>
-            <p className="mt-1 text-xs text-[#807c78]">
+            <p className="mt-1 text-xs text-[#6f6975]">
               Your photo and personal details identify the owner of the client
               account.
             </p>
-            <div className="mt-5 flex flex-col gap-4 rounded-xl bg-[#faf3ee] p-4 sm:flex-row sm:items-center">
+            <div className="mt-5 flex flex-col gap-4 rounded-xl bg-[#f6f3ee] p-4 sm:flex-row sm:items-center">
               <Image
                 src={avatarUrl || user.imageUrl}
                 width={90}
@@ -419,7 +419,7 @@ export function ClientProfile({ editing = false }: { editing?: boolean }) {
               />
               <div>
                 <h3 className="text-sm font-semibold">Profile photo</h3>
-                <p className="mt-1 text-xs text-[#807c78]">
+                <p className="mt-1 text-xs text-[#6f6975]">
                   Upload a square JPG, PNG, or WebP image.
                 </p>
                 <label className="mt-3 inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-black/10 bg-white px-3 text-xs font-semibold">
@@ -438,7 +438,7 @@ export function ClientProfile({ editing = false }: { editing?: boolean }) {
                   <Icon
                     icon="solar:shield-check-linear"
                     width="15"
-                    className="shrink-0 text-[#e56d30]"
+                    className="shrink-0 text-[#e8552a]"
                   />
                   Please use your real photo to avoid unnecessary account
                   restrictions.
@@ -451,7 +451,7 @@ export function ClientProfile({ editing = false }: { editing?: boolean }) {
               )}
             </div>
             {isIdentityVerified && (
-              <div className="mt-5 flex items-center gap-2 rounded-xl border border-[#ebd2c3] bg-[#faece4] px-4 py-3 text-xs text-[#c75319]">
+              <div className="mt-5 flex items-center gap-2 rounded-xl border border-[#ebd2c3] bg-[#fde9e0] px-4 py-3 text-xs text-[#cf4a1c]">
                 <Icon icon="solar:lock-keyhole-bold" width="16" />
                 Your name and location are locked because your identity is
                 verified.
@@ -488,7 +488,7 @@ export function ClientProfile({ editing = false }: { editing?: boolean }) {
                   className={`mt-2 h-11 w-full rounded-xl border bg-white px-3 text-sm font-normal outline-none disabled:cursor-not-allowed disabled:bg-black/3 disabled:text-[#8f8b87] ${
                     hasAttemptedSubmit && fieldErrors.location
                       ? "border-[#cf827c] focus:border-[#cf827c]"
-                      : "border-black/10 focus:border-[#e77840]"
+                      : "border-black/10 focus:border-[#e8552a]"
                   }`}
                 >
                   <option value="" disabled>
@@ -514,7 +514,7 @@ export function ClientProfile({ editing = false }: { editing?: boolean }) {
 
           <section className="rounded-2xl border border-black/8 bg-white p-5 sm:p-6">
             <h2 className="font-semibold">Who are you hiring for?</h2>
-            <p className="mt-1 text-xs text-[#807c78]">
+            <p className="mt-1 text-xs text-[#6f6975]">
               Hire for your own home or project, or on behalf of a business.
               You can change this later.
             </p>
@@ -543,7 +543,7 @@ export function ClientProfile({ editing = false }: { editing?: boolean }) {
           {isBusiness && (
           <section className="rounded-2xl border border-black/8 bg-white p-5 sm:p-6">
             <h2 className="font-semibold">Company information</h2>
-            <p className="mt-1 text-xs text-[#807c78]">
+            <p className="mt-1 text-xs text-[#6f6975]">
               Pros see this when you book them.
             </p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -593,7 +593,7 @@ export function ClientProfile({ editing = false }: { editing?: boolean }) {
                   required
                   value={industry}
                   onChange={(event) => setSelectedIndustry(event.target.value)}
-                  className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e77840]"
+                  className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e8552a]"
                 >
                   {[...industryOptions, "Other"].map((option) => (
                     <option key={option}>{option}</option>
@@ -633,7 +633,7 @@ export function ClientProfile({ editing = false }: { editing?: boolean }) {
                 className={`mt-2 w-full resize-none rounded-xl border p-3 text-sm font-normal outline-none ${
                   hasAttemptedSubmit && fieldErrors.companyDescription
                     ? "border-[#cf827c] focus:border-[#cf827c]"
-                    : "border-black/10 focus:border-[#e77840]"
+                    : "border-black/10 focus:border-[#e8552a]"
                 }`}
               />
               {hasAttemptedSubmit && fieldErrors.companyDescription && (
@@ -658,14 +658,14 @@ export function ClientProfile({ editing = false }: { editing?: boolean }) {
             <button
               type="button"
               onClick={() => router.push("/profile")}
-              className="h-11 rounded-xl border border-black/10 bg-white px-5 text-sm font-semibold"
+              className="h-11 rounded-full border border-black/10 bg-white px-5 text-sm font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting || saveClientProfileMutation.isPending}
-              className="h-11 rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white disabled:opacity-40"
+              className="h-11 rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white disabled:opacity-40"
             >
               {isSubmitting ? "Saving..." : "Save profile"}
             </button>
@@ -775,16 +775,16 @@ function ProfilePreview({
               <Icon
                 icon="solar:verified-check-bold"
                 width="19"
-                className="text-[#e56d30]"
+                className="text-[#e8552a]"
               />
             )}
           </h2>
-          <p className="mt-1 text-sm text-[#7a7672]">
+          <p className="mt-1 text-sm text-[#6f6975]">
             {isBusiness
               ? `${profileMetadata?.professionalRole} · ${profileMetadata?.companyName}`
               : "Hiring as an individual"}
           </p>
-          <div className="mt-3 flex justify-center text-xs text-[#8a8682]">
+          <div className="mt-3 flex justify-center text-xs text-[#6f6975]">
             <span className="inline-flex max-w-56 items-start gap-1.5 text-center">
               <Icon
                 icon="solar:map-point-linear"
@@ -843,7 +843,7 @@ function ProfilePreview({
                 href={profileMetadata.companyWebsite}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#dd5c1b] hover:underline"
+                className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#cf4a1c] hover:underline"
               >
                 {profileMetadata.companyWebsite}
                 <Icon icon="solar:arrow-right-up-linear" width="14" />
@@ -856,7 +856,7 @@ function ProfilePreview({
       <div className="grid gap-6">
         {isBusiness ? (
           <section className="rounded-2xl border border-black/8 bg-white p-6 sm:p-8">
-            <p className="text-xs font-semibold tracking-[.13em] text-[#e66d31] uppercase">
+            <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
               About the company
             </p>
             <h2 className="mt-3 text-2xl font-semibold">
@@ -876,7 +876,7 @@ function ProfilePreview({
           </section>
         ) : (
           <section className="rounded-2xl border border-black/8 bg-white p-6 sm:p-8">
-            <p className="text-xs font-semibold tracking-[.13em] text-[#e66d31] uppercase">
+            <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
               Individual client
             </p>
             <h2 className="mt-3 text-2xl font-semibold">{user?.fullName}</h2>
@@ -917,13 +917,13 @@ function ProfilePreview({
         </section>
         <section className="overflow-hidden rounded-2xl border border-black/8 bg-white">
           <header className="border-b border-black/7 p-5 sm:p-6">
-            <p className="text-[10px] font-semibold tracking-[.13em] text-[#e66d31] uppercase">
+            <p className="text-[10px] tracking-[0.08em] text-[#b8401a] font-mono uppercase">
               Work history
             </p>
             <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 className="text-xl font-semibold">Completed contracts</h2>
-                <p className="mt-1 text-xs text-[#807c78]">
+                <p className="mt-1 text-xs text-[#6f6975]">
                   Contract outcomes and feedback shared by both sides.
                 </p>
               </div>
@@ -936,17 +936,17 @@ function ProfilePreview({
             <div className="divide-y divide-black/7">
               {[0, 1].map((item) => (
                 <div key={item} className="animate-pulse p-5 sm:p-6">
-                  <div className="h-4 w-52 rounded-full bg-[#e7e4e1]" />
-                  <div className="mt-2 h-3 w-32 rounded-full bg-[#f0eeec]" />
+                  <div className="h-4 w-52 rounded-full bg-[#e6e1d9]" />
+                  <div className="mt-2 h-3 w-32 rounded-full bg-[#f1ede6]" />
                   <div className="mt-5 grid gap-3 lg:grid-cols-2">
-                    <div className="h-20 rounded-xl bg-[#faf3ee]" />
-                    <div className="h-20 rounded-xl bg-[#faf3ee]" />
+                    <div className="h-20 rounded-xl bg-[#f6f3ee]" />
+                    <div className="h-20 rounded-xl bg-[#f6f3ee]" />
                   </div>
                 </div>
               ))}
             </div>
           ) : contracts.length === 0 ? (
-            <p className="px-5 py-10 text-center text-sm text-[#8a8682] sm:px-6">
+            <p className="px-5 py-10 text-center text-sm text-[#6f6975] sm:px-6">
               No completed contracts yet.
             </p>
           ) : (
@@ -958,7 +958,7 @@ function ProfilePreview({
                       <h3 className="text-base font-semibold">
                         {contract.title}
                       </h3>
-                      <p className="mt-1 text-xs text-[#797570]">
+                      <p className="mt-1 text-xs text-[#6f6975]">
                         {contract.talent}
                       </p>
                     </div>
@@ -995,8 +995,8 @@ function ProfilePreview({
             </div>
           )}
           {contracts.length > 0 && (
-            <footer className="flex flex-col gap-3 border-t border-black/7 bg-[#fdf9f7] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-              <p className="text-xs text-[#8a8682]">
+            <footer className="flex flex-col gap-3 border-t border-black/7 bg-[#faf7f2] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+              <p className="text-xs text-[#6f6975]">
                 Showing {contractStart + 1}–
                 {Math.min(contractStart + contractsPerPage, contracts.length)}{" "}
                 of {contracts.length} contracts
@@ -1006,7 +1006,7 @@ function ProfilePreview({
                   <button
                     type="button"
                     onClick={() => openContractPage(contractPage - 1)}
-                    className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-black/10 bg-white px-3 text-xs font-semibold hover:bg-[#fbf5f2]"
+                    className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 text-xs font-semibold hover:bg-[#f6f3ee]"
                   >
                     <Icon icon="solar:alt-arrow-left-linear" width="15" />
                     Previous
@@ -1027,7 +1027,7 @@ function ProfilePreview({
                       onClick={() => openContractPage(pageNumber)}
                       className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-xs font-semibold ${
                         contractPage === pageNumber
-                          ? "bg-[#faece4] text-[#d85a1b]"
+                          ? "bg-[#fde9e0] text-[#cf4a1c]"
                           : "hover:bg-black/4"
                       }`}
                     >
@@ -1039,7 +1039,7 @@ function ProfilePreview({
                   <button
                     type="button"
                     onClick={() => openContractPage(contractPage + 1)}
-                    className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white"
+                    className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white"
                   >
                     See more contracts
                     <Icon icon="solar:alt-arrow-right-linear" width="15" />
@@ -1085,7 +1085,7 @@ function Field({
         className={`mt-2 h-11 w-full rounded-xl border px-3 text-sm font-normal outline-none disabled:cursor-not-allowed disabled:bg-black/3 disabled:text-[#8f8b87] ${
           error
             ? "border-[#cf827c] focus:border-[#cf827c]"
-            : "border-black/10 focus:border-[#e77840]"
+            : "border-black/10 focus:border-[#e8552a]"
         }`}
       />
       {error && (
@@ -1110,9 +1110,9 @@ function ProfileSkeleton({ editing }: { editing: boolean }) {
     >
       <header className="flex items-end justify-between gap-4">
         <div>
-          <div className="h-3 w-28 rounded-full bg-[#f0dcd1]" />
+          <div className="h-3 w-28 rounded-full bg-[#e6e1d9]" />
           <div className="mt-3 h-9 w-48 rounded-lg bg-[#f2e0d6]" />
-          <div className="mt-3 h-4 w-72 max-w-[70vw] rounded-full bg-[#f5e7e0]" />
+          <div className="mt-3 h-4 w-72 max-w-[70vw] rounded-full bg-[#f1ede6]" />
         </div>
         <div className="hidden h-11 w-36 rounded-xl bg-[#f2e0d6] sm:block" />
       </header>
@@ -1126,21 +1126,21 @@ function ProfileSkeleton({ editing }: { editing: boolean }) {
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
           <aside className="grid gap-4">
             <section className="rounded-2xl border border-black/6 bg-white p-6">
-              <div className="mx-auto h-28 w-28 rounded-full bg-[#efdace]" />
-              <div className="mx-auto mt-5 h-6 w-40 rounded-md bg-[#f0dcd1]" />
-              <div className="mx-auto mt-3 h-3 w-48 rounded-full bg-[#f5e7e0]" />
-              <div className="mx-auto mt-3 h-3 w-32 rounded-full bg-[#f5e7e0]" />
+              <div className="mx-auto h-28 w-28 rounded-full bg-[#e6e1d9]" />
+              <div className="mx-auto mt-5 h-6 w-40 rounded-md bg-[#e6e1d9]" />
+              <div className="mx-auto mt-3 h-3 w-48 rounded-full bg-[#f1ede6]" />
+              <div className="mx-auto mt-3 h-3 w-32 rounded-full bg-[#f1ede6]" />
               <div className="mt-5 border-t border-black/6 pt-5">
                 <div className="mx-auto h-8 w-44 rounded-full bg-[#f3e3d9]" />
               </div>
             </section>
             <section className="rounded-2xl border border-black/6 bg-white p-5">
-              <div className="h-4 w-28 rounded bg-[#f0dcd1]" />
+              <div className="h-4 w-28 rounded bg-[#e6e1d9]" />
               <div className="mt-5 grid gap-4">
                 {[0, 1, 2, 3].map((item) => (
                   <div key={item} className="flex justify-between gap-5">
-                    <div className="h-3 w-20 rounded-full bg-[#f5e7e0]" />
-                    <div className="h-3 w-14 rounded-full bg-[#f0dcd1]" />
+                    <div className="h-3 w-20 rounded-full bg-[#f1ede6]" />
+                    <div className="h-3 w-14 rounded-full bg-[#e6e1d9]" />
                   </div>
                 ))}
               </div>
@@ -1149,13 +1149,13 @@ function ProfileSkeleton({ editing }: { editing: boolean }) {
 
           <main className="grid gap-6">
             <section className="rounded-2xl border border-black/6 bg-white p-6 sm:p-8">
-              <div className="h-3 w-28 rounded-full bg-[#f0dcd1]" />
-              <div className="mt-4 h-7 w-64 rounded-lg bg-[#f0dcd1]" />
-              <div className="mt-5 h-3 w-full rounded-full bg-[#f5e7e0]" />
-              <div className="mt-3 h-3 w-4/5 rounded-full bg-[#f5e7e0]" />
+              <div className="h-3 w-28 rounded-full bg-[#e6e1d9]" />
+              <div className="mt-4 h-7 w-64 rounded-lg bg-[#e6e1d9]" />
+              <div className="mt-5 h-3 w-full rounded-full bg-[#f1ede6]" />
+              <div className="mt-3 h-3 w-4/5 rounded-full bg-[#f1ede6]" />
               <div className="mt-7 grid gap-3 sm:grid-cols-3">
                 {[0, 1, 2].map((item) => (
-                  <div key={item} className="h-16 rounded-xl bg-[#f8efe9]" />
+                  <div key={item} className="h-16 rounded-xl bg-[#f1ede6]" />
                 ))}
               </div>
             </section>
@@ -1165,15 +1165,15 @@ function ProfileSkeleton({ editing }: { editing: boolean }) {
                   key={item}
                   className="h-24 rounded-2xl border border-black/6 bg-white p-5"
                 >
-                  <div className="h-6 w-20 rounded bg-[#f0dcd1]" />
-                  <div className="mt-3 h-3 w-28 rounded-full bg-[#f5e7e0]" />
+                  <div className="h-6 w-20 rounded bg-[#e6e1d9]" />
+                  <div className="mt-3 h-3 w-28 rounded-full bg-[#f1ede6]" />
                 </div>
               ))}
             </section>
             <section className="h-72 rounded-2xl border border-black/6 bg-white p-6">
-              <div className="h-5 w-44 rounded bg-[#f0dcd1]" />
-              <div className="mt-3 h-3 w-64 rounded-full bg-[#f5e7e0]" />
-              <div className="mt-8 h-28 rounded-xl bg-[#f8efe9]" />
+              <div className="h-5 w-44 rounded bg-[#e6e1d9]" />
+              <div className="mt-3 h-3 w-64 rounded-full bg-[#f1ede6]" />
+              <div className="mt-8 h-28 rounded-xl bg-[#f1ede6]" />
             </section>
           </main>
         </div>
@@ -1190,13 +1190,13 @@ function EditSectionSkeleton({
 }) {
   return (
     <section className="rounded-2xl border border-black/6 bg-white p-5 sm:p-6">
-      <div className="h-5 w-40 rounded-md bg-[#f0dcd1]" />
-      <div className="mt-2 h-3 w-72 max-w-full rounded-full bg-[#f5e7e0]" />
+      <div className="h-5 w-40 rounded-md bg-[#e6e1d9]" />
+      <div className="mt-2 h-3 w-72 max-w-full rounded-full bg-[#f1ede6]" />
       {includeAvatar && (
-        <div className="mt-5 flex items-center gap-4 rounded-xl bg-[#faf3ee] p-4">
-          <div className="h-20 w-20 shrink-0 rounded-full bg-[#efdace]" />
+        <div className="mt-5 flex items-center gap-4 rounded-xl bg-[#f6f3ee] p-4">
+          <div className="h-20 w-20 shrink-0 rounded-full bg-[#e6e1d9]" />
           <div className="w-full max-w-sm">
-            <div className="h-4 w-28 rounded bg-[#f0dcd1]" />
+            <div className="h-4 w-28 rounded bg-[#e6e1d9]" />
             <div className="mt-2 h-3 w-52 rounded-full bg-[#f3e3d9]" />
             <div className="mt-3 h-9 w-28 rounded-lg bg-white" />
           </div>
@@ -1205,12 +1205,12 @@ function EditSectionSkeleton({
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         {[0, 1, 2, 3].map((item) => (
           <div key={item}>
-            <div className="h-3 w-20 rounded-full bg-[#f0dcd1]" />
-            <div className="mt-2 h-11 rounded-xl bg-[#f8efe9]" />
+            <div className="h-3 w-20 rounded-full bg-[#e6e1d9]" />
+            <div className="mt-2 h-11 rounded-xl bg-[#f1ede6]" />
           </div>
         ))}
       </div>
-      {!includeAvatar && <div className="mt-4 h-28 rounded-xl bg-[#f8efe9]" />}
+      {!includeAvatar && <div className="mt-4 h-28 rounded-xl bg-[#f1ede6]" />}
     </section>
   );
 }
@@ -1232,7 +1232,7 @@ function SelectField({
       <select
         name={name}
         defaultValue={defaultValue}
-        className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e77840]"
+        className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e8552a]"
       >
         {options.map((option) => (
           <option key={option}>{option}</option>
@@ -1263,20 +1263,20 @@ function ClientTypeOption({
       onClick={onSelect}
       className={`flex items-start gap-3 rounded-xl border p-4 text-left transition ${
         selected
-          ? "border-[#e77840] bg-[#faf3ee]"
+          ? "border-[#e8552a] bg-[#f6f3ee]"
           : "border-black/10 bg-white hover:border-black/20"
       }`}
     >
       <span
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-          selected ? "bg-[#e56d30] text-white" : "bg-[#f9f1ed] text-[#dd5c1b]"
+          selected ? "bg-[#e8552a] text-white" : "bg-[#faf7f2] text-[#cf4a1c]"
         }`}
       >
         <Icon icon={icon} width="20" />
       </span>
       <span className="min-w-0">
         <strong className="block text-sm">{title}</strong>
-        <span className="mt-1 block text-xs text-[#807c78]">{description}</span>
+        <span className="mt-1 block text-xs text-[#6f6975]">{description}</span>
       </span>
     </button>
   );
@@ -1284,8 +1284,8 @@ function ClientTypeOption({
 
 function Info({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-[#f9f1ed] p-4">
-      <p className="text-[10px] text-[#8a8682]">{label}</p>
+    <div className="rounded-xl bg-[#faf7f2] p-4">
+      <p className="text-[10px] text-[#6f6975]">{label}</p>
       <p className="mt-1 text-xs font-semibold">{value}</p>
     </div>
   );
@@ -1295,7 +1295,7 @@ function InfoCard({ value, label }: { value: string; label: string }) {
   return (
     <article className="rounded-2xl border border-black/8 bg-white p-5">
       <p className="text-2xl font-semibold">{value}</p>
-      <p className="mt-1 text-xs text-[#807c78]">{label}</p>
+      <p className="mt-1 text-xs text-[#6f6975]">{label}</p>
     </article>
   );
 }
@@ -1317,8 +1317,8 @@ function ReviewCard({
   review?: { rating: number; text: string };
 }) {
   return (
-    <div className="rounded-xl bg-[#faf3ee] p-4">
-      <p className="text-[10px] font-semibold text-[#77736f]">{label}</p>
+    <div className="rounded-xl bg-[#f6f3ee] p-4">
+      <p className="text-[10px] font-semibold text-[#6f6975]">{label}</p>
       {review ? (
         <>
           <p className="mt-2 flex items-center gap-1 text-xs font-semibold">

@@ -37,12 +37,12 @@ export function MemberDrawer({
       role="dialog"
       aria-modal="true"
       aria-labelledby="member-title"
-      className="fixed inset-0 z-50 flex justify-end bg-[#201a17]/45 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-[#1b1522]/45 backdrop-blur-[2px]"
     >
       <div className="h-full w-full max-w-xl overflow-y-auto bg-white shadow-2xl">
         <header className="sticky top-0 z-10 flex items-start justify-between border-b border-black/8 bg-white px-6 py-5 sm:px-8">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-[#e66d31] uppercase">
+            <p className="text-xs tracking-wide text-[#b8401a] font-mono uppercase">
               Company member
             </p>
             <h2 id="member-title" className="mt-2 text-xl font-semibold">
@@ -61,7 +61,7 @@ export function MemberDrawer({
 
         <div className="grid gap-7 p-6 sm:p-8">
           <section className="flex items-center gap-4 rounded-2xl bg-[#f9f0eb] p-5">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#cc5519] text-sm font-semibold text-white">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#cf4a1c] text-sm font-semibold text-white">
               {row.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -75,7 +75,7 @@ export function MemberDrawer({
             </span>
             <div className="min-w-0">
               <h3 className="truncate font-semibold">{name}</h3>
-              <p className="mt-1 truncate text-xs text-[#8a8682]">
+              <p className="mt-1 truncate text-xs text-[#6f6975]">
                 {pending ? row.email : `${row.jobSuccessScore}% job success`}
               </p>
             </div>
@@ -120,14 +120,14 @@ export function MemberDrawer({
                     setResending(true);
                     onResend(row);
                   }}
-                  className="h-11 flex-1 cursor-pointer rounded-xl bg-[#272624] px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-11 flex-1 cursor-pointer rounded-full bg-[#1b1522] px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {resending ? "Resending…" : "Resend invitation"}
                 </button>
                 <button
                   type="button"
                   onClick={() => onCancel(row)}
-                  className="h-11 cursor-pointer rounded-xl border border-[#d8bcbc] px-4 text-sm font-semibold text-[#8b5656]"
+                  className="h-11 cursor-pointer rounded-full border border-[#d8bcbc] px-4 text-sm font-semibold text-[#8b5656]"
                 >
                   Cancel invite
                 </button>
@@ -147,7 +147,7 @@ export function MemberDrawer({
                       key={label}
                       className="rounded-xl border border-black/7 p-3"
                     >
-                      <p className="text-[10px] text-[#8a8682]">{label}</p>
+                      <p className="text-[10px] text-[#6f6975]">{label}</p>
                       <p className="mt-1.5 text-xs font-semibold">{value}</p>
                     </div>
                   ))}
@@ -157,7 +157,7 @@ export function MemberDrawer({
                     row.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="rounded-lg bg-[#f7ece6] px-2.5 py-1.5 text-xs"
+                        className="rounded-lg bg-[#f1ede6] px-2.5 py-1.5 text-xs"
                       >
                         {skill}
                       </span>
@@ -181,13 +181,13 @@ export function MemberDrawer({
                       event.target.value as "Business manager" | "Agency member",
                     )
                   }
-                  className="mt-3 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none disabled:bg-[#f8efea] disabled:text-[#807c78]"
+                  className="mt-3 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm outline-none disabled:bg-[#f1ede6] disabled:text-[#6f6975]"
                 >
                   {owner && <option value="Agency owner">Company owner</option>}
                   <option>Business manager</option>
                   <option value="Agency member">Company member</option>
                 </select>
-                <p className="mt-2 text-[11px] leading-5 text-[#8a8682]">
+                <p className="mt-2 text-[11px] leading-5 text-[#6f6975]">
                   {owner
                     ? "The company owner cannot be reassigned or removed."
                     : "Roles control access to the company account, not internal project assignments."}

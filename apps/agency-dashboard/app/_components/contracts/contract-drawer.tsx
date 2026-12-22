@@ -7,10 +7,10 @@ import { Icon } from "../ui/icon";
 import type { AgencyContract, AgencyMilestoneStatus } from "./types";
 
 const milestoneStyles: Record<AgencyMilestoneStatus, string> = {
-  Cancelled: "bg-[#f0eeec] text-[#8a8682] line-through",
-  Paid: "bg-[#fbe6da] text-[#cc5519]",
+  Cancelled: "bg-[#f1ede6] text-[#6f6975] line-through",
+  Paid: "bg-[#fde9e0] text-[#cf4a1c]",
   "In progress": "bg-[#e8eff4] text-[#496c86]",
-  Upcoming: "bg-[#f1f0ee] text-[#797571]",
+  Upcoming: "bg-[#f1f0ee] text-[#6f6975]",
 };
 
 type ContractDrawerProps = {
@@ -40,12 +40,12 @@ export function ContractDrawer({
       role="dialog"
       aria-modal="true"
       aria-labelledby="contract-title"
-      className="fixed inset-0 z-50 flex justify-end bg-[#201a17]/45 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-[#1b1522]/45 backdrop-blur-[2px]"
     >
       <div className="h-full w-full max-w-2xl overflow-y-auto bg-white shadow-2xl">
         <header className="sticky top-0 z-10 flex items-start justify-between border-b border-black/8 bg-white px-6 py-5 sm:px-8">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-[#e66d31] uppercase">
+            <p className="text-xs tracking-wide text-[#b8401a] font-mono uppercase">
               Company contract
             </p>
             <h2 id="contract-title" className="mt-2 text-xl font-semibold">
@@ -65,10 +65,10 @@ export function ContractDrawer({
         <div className="grid gap-7 p-6 sm:p-8">
           <section className="flex flex-col justify-between gap-4 rounded-2xl bg-[#f9f0eb] p-5 sm:flex-row sm:items-center">
             <div>
-              <p className="text-xs text-[#7d7975]">Client</p>
+              <p className="text-xs text-[#6f6975]">Client</p>
               <p className="mt-1 font-semibold">{contract.client}</p>
               {contract.clientLocation && (
-                <p className="mt-1 text-xs text-[#7d7975]">
+                <p className="mt-1 text-xs text-[#6f6975]">
                   {contract.clientLocation}
                 </p>
               )}
@@ -76,7 +76,7 @@ export function ContractDrawer({
             {contract.conversationId ? (
               <Link
                 href={`/messages?conversationId=${contract.conversationId}`}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-black/9 bg-white px-4 text-xs font-semibold"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-black/9 bg-white px-4 text-xs font-semibold"
               >
                 <Icon name="message" size={17} />
                 Message client
@@ -85,7 +85,7 @@ export function ContractDrawer({
               <button
                 type="button"
                 disabled
-                className="inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-black/9 bg-white px-4 text-xs font-semibold opacity-45"
+                className="inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 rounded-full border border-black/9 bg-white px-4 text-xs font-semibold opacity-45"
               >
                 <Icon name="message" size={17} />
                 Message client
@@ -106,7 +106,7 @@ export function ContractDrawer({
                 ["Started", contract.started],
               ].map(([label, value]) => (
                 <div key={label} className="rounded-xl border border-black/7 p-3">
-                  <p className="text-[10px] text-[#8a8682]">{label}</p>
+                  <p className="text-[10px] text-[#6f6975]">{label}</p>
                   <p className="mt-1.5 text-sm font-semibold">{value}</p>
                 </div>
               ))}
@@ -116,7 +116,7 @@ export function ContractDrawer({
           <section>
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold">Milestones</h3>
-              <span className="text-xs text-[#807c78]">
+              <span className="text-xs text-[#6f6975]">
                 {
                   contract.milestones.filter(
                     (milestone) => milestone.status === "Paid",
@@ -134,8 +134,8 @@ export function ContractDrawer({
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
                       milestone.status === "Paid"
-                        ? "bg-[#f9e4d8] text-[#d85a1b]"
-                        : "bg-[#f8eee9] text-[#807c78]"
+                        ? "bg-[#f9e4d8] text-[#cf4a1c]"
+                        : "bg-[#f1ede6] text-[#6f6975]"
                     }`}
                   >
                     <Icon
@@ -147,7 +147,7 @@ export function ContractDrawer({
                     <p className="truncate text-sm font-semibold">
                       {milestone.title}
                     </p>
-                    <p className="mt-1 text-[11px] text-[#8a8682]">
+                    <p className="mt-1 text-[11px] text-[#6f6975]">
                       Due {milestone.due}
                     </p>
                   </div>
@@ -164,7 +164,7 @@ export function ContractDrawer({
             </div>
           </section>
 
-          <section className="rounded-2xl bg-[#272624] p-5 text-white">
+          <section className="rounded-2xl bg-[#1b1522] p-5 text-white">
             <p className="text-xs text-white/60">Current milestone</p>
             <p className="mt-2 font-semibold">{contract.currentMilestone}</p>
             <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/15">
@@ -183,7 +183,7 @@ export function ContractDrawer({
                 <button
                   type="button"
                   onClick={onSubmit}
-                  className="cursor-pointer rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#272624]"
+                  className="cursor-pointer rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-[#1b1522]"
                 >
                   Submit work
                 </button>
@@ -191,7 +191,7 @@ export function ContractDrawer({
                 <button
                   type="button"
                   onClick={onFinish}
-                  className="cursor-pointer rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#272624]"
+                  className="cursor-pointer rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-[#1b1522]"
                 >
                   Finish contract
                 </button>
@@ -200,7 +200,7 @@ export function ContractDrawer({
                 <button
                   type="button"
                   onClick={onFinish}
-                  className="cursor-pointer rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#272624]"
+                  className="cursor-pointer rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-[#1b1522]"
                 >
                   Give review
                 </button>

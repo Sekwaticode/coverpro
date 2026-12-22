@@ -67,17 +67,15 @@ function FreelancerIllustration() {
 const roles = [
   {
     title: "Client",
-    description: "Post a project and hire pros",
+    description: "Book a pro at a fixed price",
     href: "/signup?role=client",
     illustration: <ClientIllustration />,
-    background: "linear-gradient(135deg, #fbd2ba 0%, #fcd6c0 100%)",
   },
   {
     title: "Service provider",
     description: "Offer your services and get paid",
     href: "/signup?role=freelancer",
     illustration: <FreelancerIllustration />,
-    background: "linear-gradient(135deg, #fcdcc9 0%, #fbd1b9 100%)",
   },
 ];
 
@@ -96,11 +94,15 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
 
   if (role) {
     return (
-      <div className="relative flex min-h-svh flex-col overflow-hidden bg-white font-(family-name:--font-dm-sans)">
+      <div className="relative flex min-h-svh flex-col isolate overflow-hidden bg-background font-sans">
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-128 bg-[radial-gradient(ellipse_at_top,rgba(253,228,213,0.8),rgba(254,247,243,0.48)_44%,transparent_76%)]"
-          aria-hidden="true"
-        ></div>
+        aria-hidden="true"
+        className="dot-grid pointer-events-none absolute inset-0 -z-10"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -right-32 -z-10 size-[32rem] rounded-full bg-primary/20 blur-[110px]"
+      />
 
         <header className="relative z-10 px-5 py-7 sm:px-8 sm:py-8">
           <Link
@@ -109,8 +111,8 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
             aria-label="CoverPro home"
           >
             <BrandMark />
-            <span className="text-xl font-semibold tracking-tight">
-              Cover<span className="text-[#ee6c2b]">Pro</span>
+            <span className="font-display text-[22px] font-bold tracking-[-0.03em]">
+              Cover<span className="text-[#e8552a]">Pro</span>
             </span>
           </Link>
         </header>
@@ -123,11 +125,15 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
   }
 
   return (
-    <div className="relative flex min-h-svh flex-col overflow-hidden bg-white font-(family-name:--font-dm-sans)">
+    <div className="relative flex min-h-svh flex-col isolate overflow-hidden bg-background font-sans">
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-128 bg-[radial-gradient(ellipse_at_top,rgba(253,228,213,0.8),rgba(254,247,243,0.48)_44%,transparent_76%)]"
         aria-hidden="true"
-      ></div>
+        className="dot-grid pointer-events-none absolute inset-0 -z-10"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -right-32 -z-10 size-[32rem] rounded-full bg-primary/20 blur-[110px]"
+      />
 
       <header className="relative z-10 px-5 py-7 sm:px-8 sm:py-8">
         <Link
@@ -136,15 +142,15 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
           aria-label="CoverPro home"
         >
           <BrandMark />
-          <span className="text-xl font-semibold tracking-tight">
-              Cover<span className="text-[#ee6c2b]">Pro</span>
+          <span className="font-display text-[22px] font-bold tracking-[-0.03em]">
+              Cover<span className="text-[#e8552a]">Pro</span>
             </span>
         </Link>
       </header>
 
       <main className="relative z-10 flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
         <div className="w-full max-w-5xl text-center">
-          <h1 className={`${styles.title} text-[#191816]`}>
+          <h1 className={`${styles.title} text-[#1b1522]`}>
             Welcome to CoverPro
           </h1>
           <p className="mt-7 text-base font-semibold text-[#696663] sm:text-lg">
@@ -156,17 +162,16 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
               <Link
                 key={role.title}
                 href={role.href}
-                className="group rounded-xl border border-black/12 bg-white p-5 text-left transition duration-200 hover:-translate-y-1 hover:border-black/20 hover:shadow-xl hover:shadow-black/6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d2571a]"
+                className="group rounded-3xl border border-border bg-card p-5 text-left transition duration-200 hover:-translate-y-1 hover:border-black/20 hover:shadow-xl hover:shadow-black/6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d2571a]"
               >
                 <div
-                  className="flex aspect-square items-center justify-center rounded-xl text-[#191816]"
-                  style={{ background: role.background }}
+                  className="flex aspect-square items-center justify-center rounded-2xl bg-background text-foreground"
                 >
                   {role.illustration}
                 </div>
                 <div className="px-3 pb-1 pt-6 text-center">
                   <h2
-                    className={`${styles.roleTitle} flex items-center justify-center gap-2 text-xl text-[#1a1817] sm:text-2xl`}
+                    className={`${styles.roleTitle} flex items-center justify-center gap-2 text-xl whitespace-nowrap text-foreground`}
                   >
                     {role.title}
                     <span
@@ -176,7 +181,7 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
                       →
                     </span>
                   </h2>
-                  <p className="mt-2 text-sm text-[#a2a09e] sm:text-base">
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
                     {role.description}
                   </p>
                 </div>
@@ -186,7 +191,7 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
         </div>
       </main>
 
-      <footer className="relative z-10 px-5 py-8 text-center text-sm font-medium text-[#272624] sm:text-base">
+      <footer className="relative z-10 px-5 py-8 text-center text-sm font-medium text-[#1b1522] sm:text-base">
         Already have an account?{" "}
         <Link
           href="/login"

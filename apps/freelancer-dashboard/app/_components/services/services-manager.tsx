@@ -118,13 +118,13 @@ export function ServicesManager({ scope }: { scope?: "agency" }) {
     <div>
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold tracking-[.14em] text-[#e66d31] uppercase">
+          <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
             Services
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-.045em] sm:text-4xl">
             {scope === "agency" ? "Company services" : "My services"}
           </h1>
-          <p className="mt-2 text-sm text-[#77736f]">
+          <p className="mt-2 text-sm text-[#6f6975]">
             Fixed-price services clients can request. Each one is paid into escrow milestone by
             milestone.
           </p>
@@ -132,7 +132,7 @@ export function ServicesManager({ scope }: { scope?: "agency" }) {
         <button
           type="button"
           onClick={() => setEditing("new")}
-          className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white"
+          className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white"
         >
           <Icon icon="solar:add-circle-linear" width="18" />
           Add a service
@@ -148,18 +148,18 @@ export function ServicesManager({ scope }: { scope?: "agency" }) {
       <div className="mt-6 grid gap-4">
         {isLoading && (
           <div className="animate-pulse rounded-2xl border border-black/8 bg-white p-6">
-            <div className="h-5 w-48 rounded bg-[#ebe9e6]" />
-            <div className="mt-4 h-4 w-72 rounded bg-[#ebe9e6]" />
+            <div className="h-5 w-48 rounded bg-[#e6e1d9]" />
+            <div className="mt-4 h-4 w-72 rounded bg-[#e6e1d9]" />
           </div>
         )}
 
         {!isLoading && !listings.length && (
           <div className="rounded-2xl border border-black/8 bg-white px-6 py-16 text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#faece4] text-[#dd5c1b]">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#fde9e0] text-[#cf4a1c]">
               <Icon icon="solar:shop-2-linear" width="25" />
             </span>
             <h2 className="mt-4 font-semibold">No services yet</h2>
-            <p className="mx-auto mt-2 max-w-sm text-sm text-[#817d79]">
+            <p className="mx-auto mt-2 max-w-sm text-sm text-[#6f6975]">
               Add the work you offer with a fixed price and milestone plan. Clients will see it on
               your profile and can request it straight away.
             </p>
@@ -176,7 +176,7 @@ export function ServicesManager({ scope }: { scope?: "agency" }) {
                     className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                       listing.status === "ACTIVE"
                         ? "bg-[#e8f3ea] text-[#3f7a4d]"
-                        : "bg-[#f0eeec] text-[#7c7874]"
+                        : "bg-[#f1ede6] text-[#6f6975]"
                     }`}
                   >
                     {listing.status === "ACTIVE"
@@ -186,7 +186,7 @@ export function ServicesManager({ scope }: { scope?: "agency" }) {
                         : "Paused"}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-[#807c78]">
+                <p className="mt-1 text-xs text-[#6f6975]">
                   {listing.category} · {rand(listing.price)} · {listing.deliveryDays} days ·{" "}
                   {listing.milestones.length}{" "}
                   {listing.milestones.length === 1 ? "milestone" : "milestones"}
@@ -203,7 +203,7 @@ export function ServicesManager({ scope }: { scope?: "agency" }) {
                   type="button"
                   hidden={listing.status === "REMOVED"}
                   onClick={() => setEditing(listing)}
-                  className="h-9 cursor-pointer rounded-xl border border-black/10 px-3 text-xs font-semibold hover:bg-black/3"
+                  className="h-9 cursor-pointer rounded-full border border-black/10 px-3 text-xs font-semibold hover:bg-black/3"
                 >
                   Edit
                 </button>
@@ -212,7 +212,7 @@ export function ServicesManager({ scope }: { scope?: "agency" }) {
                   hidden={listing.status === "REMOVED"}
                   disabled={toggleStatus.isPending}
                   onClick={() => toggleStatus.mutate(listing)}
-                  className="h-9 cursor-pointer rounded-xl border border-black/10 px-3 text-xs font-semibold hover:bg-black/3 disabled:opacity-50"
+                  className="h-9 cursor-pointer rounded-full border border-black/10 px-3 text-xs font-semibold hover:bg-black/3 disabled:opacity-50"
                 >
                   {listing.status === "ACTIVE" ? "Pause" : "Go live"}
                 </button>
@@ -224,7 +224,7 @@ export function ServicesManager({ scope }: { scope?: "agency" }) {
                       remove.mutate(listing);
                     }
                   }}
-                  className="h-9 cursor-pointer rounded-xl px-3 text-xs font-semibold text-[#a65050] hover:bg-[#fff0ee] disabled:opacity-50"
+                  className="h-9 cursor-pointer rounded-full px-3 text-xs font-semibold text-[#a65050] hover:bg-[#fff0ee] disabled:opacity-50"
                 >
                   Delete
                 </button>
@@ -375,10 +375,10 @@ function ServiceForm({
   };
 
   const input =
-    "h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e67137] focus:ring-3 focus:ring-[#f6ddce]";
+    "h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]";
 
   return (
-    <div className="fixed inset-0 z-60 flex items-start justify-center bg-[#201a17]/38 px-3 py-5 backdrop-blur-[3px] sm:px-6 sm:py-10">
+    <div className="fixed inset-0 z-60 flex items-start justify-center bg-[#1b1522]/38 px-3 py-5 backdrop-blur-[3px] sm:px-6 sm:py-10">
       <form
         onSubmit={submit}
         role="dialog"
@@ -388,7 +388,7 @@ function ServiceForm({
       >
         <header className="flex items-start justify-between gap-4 border-b border-black/7 p-5">
           <div>
-            <p className="text-[10px] font-semibold tracking-[.13em] text-[#e66d31] uppercase">
+            <p className="text-[10px] tracking-[0.08em] text-[#b8401a] font-mono uppercase">
               {listing ? "Edit service" : "New service"}
             </p>
             <h2 id="service-form-title" className="mt-1 text-lg font-semibold">
@@ -406,7 +406,7 @@ function ServiceForm({
         </header>
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5">
-          <label className="grid gap-2 text-xs font-semibold text-[#33312f]">
+          <label className="grid gap-2 text-xs font-semibold text-[#2f2838]">
             Title
             <input
               required
@@ -420,7 +420,7 @@ function ServiceForm({
           </label>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="grid gap-2 text-xs font-semibold text-[#33312f]">
+            <label className="grid gap-2 text-xs font-semibold text-[#2f2838]">
               Category
               <input
                 required
@@ -437,7 +437,7 @@ function ServiceForm({
                 ))}
               </datalist>
             </label>
-            <label className="grid gap-2 text-xs font-semibold text-[#33312f]">
+            <label className="grid gap-2 text-xs font-semibold text-[#2f2838]">
               Tags (comma separated)
               <input
                 value={draft.tags}
@@ -448,7 +448,7 @@ function ServiceForm({
             </label>
           </div>
 
-          <label className="grid gap-2 text-xs font-semibold text-[#33312f]">
+          <label className="grid gap-2 text-xs font-semibold text-[#2f2838]">
             Description
             <textarea
               required
@@ -458,20 +458,20 @@ function ServiceForm({
               value={draft.description}
               onChange={(e) => setDraft({ ...draft, description: e.target.value })}
               placeholder="What's included, what isn't, what you need from the client, and the area you cover."
-              className="resize-y rounded-xl border border-black/10 bg-white p-3 text-sm font-normal outline-none focus:border-[#e67137] focus:ring-3 focus:ring-[#f6ddce]"
+              className="resize-y rounded-xl border border-black/10 bg-white p-3 text-sm font-normal outline-none focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
             />
           </label>
 
           <div>
             <div className="flex items-end justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-[#33312f]">Milestones</p>
-                <p className="mt-1 text-[11px] text-[#807c78]">
+                <p className="text-xs font-semibold text-[#2f2838]">Milestones</p>
+                <p className="mt-1 text-[11px] text-[#6f6975]">
                   The client pays each milestone into escrow. You&apos;re paid when they approve it.
                 </p>
               </div>
               <p className="shrink-0 text-right text-xs text-[#6b6763]">
-                <strong className="text-sm text-[#272624]">{rand(total)}</strong>
+                <strong className="text-sm text-[#1b1522]">{rand(total)}</strong>
                 <br />
                 {totalDays} {totalDays === 1 ? "day" : "days"}
               </p>
@@ -481,12 +481,12 @@ function ServiceForm({
               type="button"
               disabled={suggesting || !canSuggest}
               onClick={() => void suggest()}
-              className="mt-3 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-black/10 px-3 text-xs font-semibold hover:bg-black/3 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-3 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-black/10 px-3 text-xs font-semibold hover:bg-black/3 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Icon icon="solar:magic-stick-3-linear" width="16" />
               {suggesting ? "Thinking…" : "Suggest milestones with AI"}
             </button>
-            <p className="mt-1 text-[11px] text-[#807c78]">
+            <p className="mt-1 text-[11px] text-[#6f6975]">
               {canSuggest
                 ? "A starting point to edit. Check the amounts and days before you publish."
                 : "Fill in the title, category and description first."}
@@ -494,9 +494,9 @@ function ServiceForm({
 
             <div className="mt-3 grid gap-3">
               {draft.milestones.map((milestone, index) => (
-                <div key={index} className="rounded-xl border border-black/8 bg-[#fcf8f5] p-3">
+                <div key={index} className="rounded-xl border border-black/8 bg-[#faf7f2] p-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-[#807c78]">
+                    <span className="text-[11px] font-semibold text-[#6f6975]">
                       Milestone {index + 1}
                     </span>
                     {draft.milestones.length > 1 && (
@@ -564,7 +564,7 @@ function ServiceForm({
                 onClick={() =>
                   setDraft({ ...draft, milestones: [...draft.milestones, { ...emptyMilestone }] })
                 }
-                className="mt-3 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#dd5c1b]"
+                className="mt-3 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#cf4a1c]"
               >
                 <Icon icon="solar:add-circle-linear" width="16" />
                 Add milestone
@@ -583,14 +583,14 @@ function ServiceForm({
           <button
             type="button"
             onClick={onClose}
-            className="h-10 cursor-pointer rounded-xl px-4 text-sm font-semibold text-[#67635f] hover:bg-black/4"
+            className="h-10 cursor-pointer rounded-full px-4 text-sm font-semibold text-[#67635f] hover:bg-black/4"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="h-10 cursor-pointer rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-10 cursor-pointer rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? "Saving..." : listing ? "Save changes" : "Publish service"}
           </button>

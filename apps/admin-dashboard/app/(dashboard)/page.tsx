@@ -43,7 +43,7 @@ export default async function OverviewPage({
       <section className="mt-4 overflow-hidden rounded-[20px] bg-white">
         <header className="border-b border-black/7 p-5">
           <h2 className="font-semibold">Recent activity</h2>
-          <p className="mt-1 text-xs text-[#817d79]">
+          <p className="mt-1 text-xs text-[#6f6975]">
             Latest accounts, companies, job posts, and contracts — newest first
           </p>
         </header>
@@ -53,12 +53,12 @@ export default async function OverviewPage({
               key={`${item.type}-${item.id}`}
               className={`flex items-center gap-3 px-5 py-3.5 ${index ? "border-t border-black/6" : ""}`}
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f8efea] text-[#dd5c1b]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f1ede6] text-[#cf4a1c]">
                 <AdminIcon name="trend" size={14} />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-semibold">{item.title}</p>
-                <p className="mt-0.5 text-[10px] text-[#8a8682]">{item.type}</p>
+                <p className="mt-0.5 text-[10px] text-[#6f6975]">{item.type}</p>
               </div>
               <span className="shrink-0 text-[10px] text-[#9b9894]">
                 {formatDate(item.createdAt)}
@@ -66,7 +66,7 @@ export default async function OverviewPage({
             </div>
           ))}
           {!recentActivity.length && (
-            <div className="p-10 text-center text-sm text-[#817d79]">
+            <div className="p-10 text-center text-sm text-[#6f6975]">
               No activity yet.
             </div>
           )}

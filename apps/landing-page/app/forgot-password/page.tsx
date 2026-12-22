@@ -4,11 +4,15 @@ import { ForgotPasswordForm } from "./forgot-password-form";
 
 export default function ForgotPasswordPage() {
   return (
-    <div className="relative flex min-h-svh flex-col overflow-hidden bg-white font-(family-name:--font-dm-sans)">
+    <div className="relative flex min-h-svh flex-col isolate overflow-hidden bg-background font-sans">
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-128 bg-[radial-gradient(ellipse_at_top,rgba(253,228,213,0.8),rgba(254,247,243,0.48)_44%,transparent_76%)]"
         aria-hidden="true"
-      ></div>
+        className="dot-grid pointer-events-none absolute inset-0 -z-10"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -right-32 -z-10 size-[32rem] rounded-full bg-primary/20 blur-[110px]"
+      />
 
       <header className="relative z-10 px-5 py-7 sm:px-8 sm:py-8">
         <Link
@@ -17,8 +21,8 @@ export default function ForgotPasswordPage() {
           aria-label="CoverPro home"
         >
           <BrandMark />
-          <span className="text-xl font-semibold tracking-tight">
-              Cover<span className="text-[#ee6c2b]">Pro</span>
+          <span className="font-display text-[22px] font-bold tracking-[-0.03em]">
+              Cover<span className="text-[#e8552a]">Pro</span>
             </span>
         </Link>
       </header>

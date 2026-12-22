@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
-import { DM_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Manrope, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Provider } from "./provider";
 import { Toaster } from "sonner";
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
+const body = Manrope({ variable: "--font-body", subsets: ["latin"] });
+
+const display = Bricolage_Grotesque({ variable: "--font-display-face", subsets: ["latin"] });
+
+const mono = Space_Mono({
+  variable: "--font-mono-face",
   subsets: ["latin"],
+  weight: ["400", "700"],
 });
 
 export const metadata: Metadata = {
@@ -23,7 +28,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-ZA" className={`${dmSans.variable} antialiased`}>
+    <html lang="en-ZA" className={`${body.variable} ${display.variable} ${mono.variable} antialiased`}>
       <body>
         <ClerkProvider>
           <Provider>{children}</Provider>

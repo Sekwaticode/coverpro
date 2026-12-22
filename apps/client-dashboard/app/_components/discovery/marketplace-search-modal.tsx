@@ -150,7 +150,7 @@ export function MarketplaceSearchModal() {
         <span className="hidden flex-1 text-left text-xs sm:block">
           Search marketplace
         </span>
-        <span className="hidden rounded-md border border-black/8 bg-[#faf3ee] px-1.5 py-1 text-[9px] text-[#908d89] sm:block">
+        <span className="hidden rounded-md border border-black/8 bg-[#f6f3ee] px-1.5 py-1 text-[9px] text-[#908d89] sm:block">
           ⌘ K
         </span>
       </button>
@@ -158,7 +158,7 @@ export function MarketplaceSearchModal() {
       {open &&
         createPortal(
         <div
-          className="fixed inset-0 z-60 flex items-start justify-center bg-[#201a17]/38 px-3 py-5 backdrop-blur-[3px] sm:px-6 sm:py-16"
+          className="fixed inset-0 z-60 flex items-start justify-center bg-[#1b1522]/38 px-3 py-5 backdrop-blur-[3px] sm:px-6 sm:py-16"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) closeModal();
           }}
@@ -172,7 +172,7 @@ export function MarketplaceSearchModal() {
             <header className="border-b border-black/7 p-4 sm:p-5">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-[10px] font-semibold tracking-[.13em] text-[#e66d31] uppercase">
+                  <p className="text-[10px] tracking-[0.08em] text-[#b8401a] font-mono uppercase">
                     Marketplace search
                   </p>
                   <h2
@@ -192,7 +192,7 @@ export function MarketplaceSearchModal() {
                 </button>
               </div>
 
-              <label className="mt-4 flex h-13 items-center gap-3 rounded-xl border border-black/10 bg-[#fcf8f5] px-4 focus-within:border-[#e77840] focus-within:ring-3 focus-within:ring-[#f3ded2]">
+              <label className="mt-4 flex h-13 items-center gap-3 rounded-xl border border-black/10 bg-[#faf7f2] px-4 focus-within:border-[#e8552a] focus-within:ring-3 focus-within:ring-[#f3ded2]">
                 <Icon
                   icon="solar:magnifer-linear"
                   width="21"
@@ -211,7 +211,7 @@ export function MarketplaceSearchModal() {
                   <button
                     type="button"
                     onClick={() => setQuery("")}
-                    className="text-[10px] font-semibold text-[#dd5c1b]"
+                    className="text-[10px] font-semibold text-[#cf4a1c]"
                   >
                     Clear
                   </button>
@@ -219,7 +219,7 @@ export function MarketplaceSearchModal() {
               </label>
 
               <div className="mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                <div className="flex items-center gap-1 rounded-lg bg-[#f8eee9] p-1">
+                <div className="flex items-center gap-1 rounded-lg bg-[#f1ede6] p-1">
                   {(["All", "Freelancer", "Agency"] as AccountFilter[]).map(
                     (option) => (
                       <button
@@ -229,8 +229,8 @@ export function MarketplaceSearchModal() {
                         onClick={() => setAccountFilter(option)}
                         className={`h-8 rounded-md px-3 text-[10px] font-semibold ${
                           accountFilter === option
-                            ? "bg-white text-[#dd5c1b] shadow-sm"
-                            : "text-[#787470]"
+                            ? "bg-white text-[#cf4a1c] shadow-sm"
+                            : "text-[#6f6975]"
                         }`}
                       >
                         {option === "Freelancer" ? "Talent" : option}
@@ -238,7 +238,7 @@ export function MarketplaceSearchModal() {
                     ),
                   )}
                 </div>
-                <p className="text-[10px] text-[#8b8783]">
+                <p className="text-[10px] text-[#6f6975]">
                   {isLoading
                     ? "Searching..."
                     : `${results.length} ${results.length === 1 ? "result" : "results"}`}
@@ -249,7 +249,7 @@ export function MarketplaceSearchModal() {
             <div className="min-h-0 flex-1 overflow-y-auto">
               {!query && accountFilter === "All" && (
                 <div className="flex flex-wrap items-center gap-2 border-b border-black/6 px-4 py-3 sm:px-5">
-                  <span className="mr-1 text-[10px] text-[#8b8783]">
+                  <span className="mr-1 text-[10px] text-[#6f6975]">
                     Popular:
                   </span>
                   {popularSearches.map((term) => (
@@ -257,7 +257,7 @@ export function MarketplaceSearchModal() {
                       key={term}
                       type="button"
                       onClick={() => setQuery(term)}
-                      className="rounded-lg bg-[#f8f0eb] px-2.5 py-1.5 text-[10px] text-[#625d57] hover:bg-[#f4e3da] hover:text-[#dd5c1b]"
+                      className="rounded-lg bg-[#f1ede6] px-2.5 py-1.5 text-[10px] text-[#625d57] hover:bg-[#f4e3da] hover:text-[#cf4a1c]"
                     >
                       {term}
                     </button>
@@ -273,10 +273,10 @@ export function MarketplaceSearchModal() {
                       className="animate-pulse border-b border-black/6 p-4 odd:sm:border-r sm:p-5"
                     >
                       <div className="flex items-start gap-3">
-                        <div className="h-11 w-11 shrink-0 rounded-full bg-[#f0eeec]" />
+                        <div className="h-11 w-11 shrink-0 rounded-full bg-[#f1ede6]" />
                         <div className="min-w-0 flex-1">
-                          <div className="h-3 w-28 rounded bg-[#f0eeec]" />
-                          <div className="mt-2 h-2.5 w-20 rounded bg-[#f8efea]" />
+                          <div className="h-3 w-28 rounded bg-[#f1ede6]" />
+                          <div className="mt-2 h-2.5 w-20 rounded bg-[#f1ede6]" />
                         </div>
                       </div>
                     </div>
@@ -296,20 +296,20 @@ export function MarketplaceSearchModal() {
                   </div>
                   <div ref={sentinelRef} className="h-1" />
                   {isFetchingNextPage && (
-                    <p className="py-4 text-center text-[10px] text-[#8b8783]">
+                    <p className="py-4 text-center text-[10px] text-[#6f6975]">
                       Loading more...
                     </p>
                   )}
                 </>
               ) : (
                 <div className="flex min-h-72 flex-col items-center justify-center px-6 text-center">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#faece4] text-[#dd5c1b]">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#fde9e0] text-[#cf4a1c]">
                     <Icon icon="solar:magnifer-linear" width="25" />
                   </span>
                   <h3 className="mt-4 text-sm font-semibold">
                     No matching profiles
                   </h3>
-                  <p className="mt-2 max-w-sm text-xs leading-5 text-[#807c78]">
+                  <p className="mt-2 max-w-sm text-xs leading-5 text-[#6f6975]">
                     Try another name, role, location, or skill.
                   </p>
                 </div>
@@ -358,7 +358,7 @@ export function SearchResult({
           />
         ) : (
           <span
-            className={`flex h-11 w-11 shrink-0 items-center justify-center bg-[#e35e1c] text-xs font-semibold text-white ${
+            className={`flex h-11 w-11 shrink-0 items-center justify-center bg-[#e8552a] text-xs font-semibold text-white ${
               agency ? "rounded-xl" : "rounded-full"
             }`}
           >
@@ -372,7 +372,7 @@ export function SearchResult({
               <Icon
                 icon="solar:verified-check-bold"
                 width="14"
-                className="shrink-0 text-[#e56d30]"
+                className="shrink-0 text-[#e8552a]"
               />
             )}
             <span className="rounded-full bg-[#f8ede6] px-2 py-1 text-[8px] font-semibold text-[#e25e1c]">
@@ -397,7 +397,7 @@ export function SearchResult({
             key={skill}
             type="button"
             onClick={() => setQuery(skill)}
-            className="inline-flex h-5 items-center rounded-md bg-[#f8eee9] px-2 text-[9px] leading-none font-medium text-[#706a64] transition-colors hover:bg-[#f4e3da] hover:text-[#dd5c1b]"
+            className="inline-flex h-5 items-center rounded-md bg-[#f1ede6] px-2 text-[9px] leading-none font-medium text-[#706a64] transition-colors hover:bg-[#f4e3da] hover:text-[#cf4a1c]"
           >
             {skill}
           </button>
@@ -405,16 +405,16 @@ export function SearchResult({
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-black/6 pt-3">
-        <div className="flex gap-3 text-[9px] text-[#87837f]">
+        <div className="flex gap-3 text-[9px] text-[#6f6975]">
           <span>
-            <strong className="text-[10px] text-[#33312f]">
+            <strong className="text-[10px] text-[#2f2838]">
               {profile.jobSuccess}%
             </strong>{" "}
             success
           </span>
           <span className="flex items-center gap-1">
             <Icon icon="solar:star-bold" width="11" className="text-[#d3a631]" />
-            <strong className="text-[10px] text-[#33312f]">
+            <strong className="text-[10px] text-[#2f2838]">
               {profile.rating}
             </strong>
           </span>
@@ -422,7 +422,7 @@ export function SearchResult({
         <Link
           href={profileHref}
           onClick={closeModal}
-          className="inline-flex h-8 items-center justify-center gap-1 rounded-lg bg-[#272624] px-3 text-[10px] font-semibold text-white"
+          className="inline-flex h-8 items-center justify-center gap-1 rounded-full bg-[#1b1522] px-3 text-[10px] font-semibold text-white"
         >
           View profile
           <Icon icon="solar:arrow-right-up-linear" width="13" />

@@ -40,7 +40,7 @@ export function DeleteAccount({ role }: { role: "client" | "freelancer" }) {
   return (
     <section className="rounded-2xl border border-[#e8cfcb] bg-white p-5 sm:p-6">
       <h2 className="text-lg font-semibold">Delete account</h2>
-      <p className="mt-1.5 text-sm leading-6 text-[#7d7975]">
+      <p className="mt-1.5 text-sm leading-6 text-[#6f6975]">
         Removes your profile, personal details and sign-in for good, and cancels unpaid bookings.
         Records of contracts and payments are kept for as long as the law requires. You can&apos;t
         delete your account while a contract or escrow payment is in progress.
@@ -66,7 +66,7 @@ export function DeleteAccount({ role }: { role: "client" | "freelancer" }) {
               type="button"
               disabled={busy}
               onClick={() => setOpen(false)}
-              className="h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold disabled:opacity-50"
+              className="h-10 cursor-pointer rounded-full border border-black/10 px-4 text-xs font-semibold disabled:opacity-50"
             >
               Keep my account
             </button>
@@ -74,7 +74,7 @@ export function DeleteAccount({ role }: { role: "client" | "freelancer" }) {
               type="button"
               disabled={busy || confirm !== "DELETE"}
               onClick={() => void remove()}
-              className="h-10 cursor-pointer rounded-xl bg-[#a65050] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-10 cursor-pointer rounded-full bg-[#a65050] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busy ? "Deleting…" : "Delete for good"}
             </button>
@@ -84,7 +84,7 @@ export function DeleteAccount({ role }: { role: "client" | "freelancer" }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="mt-4 h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold text-[#a65050] hover:bg-[#fff0ee]"
+          className="mt-4 h-10 cursor-pointer rounded-full border border-black/10 px-4 text-xs font-semibold text-[#a65050] hover:bg-[#fff0ee]"
         >
           Delete my account
         </button>

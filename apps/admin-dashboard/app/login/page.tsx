@@ -32,21 +32,21 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-[#faf3ee] p-5">
+    <div className="flex min-h-svh items-center justify-center bg-[#f6f3ee] p-5">
       <div className="w-full max-w-sm rounded-2xl border border-black/8 bg-white p-7 shadow-2xl">
         <div className="flex items-center gap-2.5">
           <img src="/coverpro-logo.png" alt="" className="h-9 w-9 shrink-0 rounded-full" />
-          <span className="text-lg font-semibold">
-              Cover<span className="text-[#ee6c2b]">Pro</span>
+          <span className="font-display text-xl font-bold tracking-[-0.03em]">
+              Cover<span className="text-[#e8552a]">Pro</span>
             </span>
         </div>
-        <p className="mt-5 text-xs font-semibold tracking-[.14em] text-[#e66d31] uppercase">
+        <p className="mt-5 text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
           Operations console
         </p>
         <h1 className="mt-2 text-2xl font-semibold tracking-[-.03em]">
           Admin access
         </h1>
-        <p className="mt-2 text-sm text-[#77736f]">
+        <p className="mt-2 text-sm text-[#6f6975]">
           Sign in with your admin account.
         </p>
 
@@ -59,7 +59,7 @@ export default function LoginPage() {
             aria-label="Email"
             autoComplete="username"
             autoFocus
-            className="h-11 w-full rounded-xl border border-black/10 px-3 text-sm outline-none focus:border-[#e77840]"
+            className="h-11 w-full rounded-xl border border-black/10 px-3 text-sm outline-none focus:border-[#e8552a]"
           />
           <input
             type="password"
@@ -68,13 +68,13 @@ export default function LoginPage() {
             placeholder="Password"
             aria-label="Password"
             autoComplete="current-password"
-            className="h-11 w-full rounded-xl border border-black/10 px-3 text-sm outline-none focus:border-[#e77840]"
+            className="h-11 w-full rounded-xl border border-black/10 px-3 text-sm outline-none focus:border-[#e8552a]"
           />
           {error && <p className="text-xs text-[#9a5953]">{error}</p>}
           <button
             type="submit"
             disabled={!email || !password || submitting}
-            className="h-11 w-full rounded-xl bg-[#272624] text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-11 w-full rounded-full bg-[#1b1522] text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? "Checking…" : "Enter"}
           </button>

@@ -48,7 +48,7 @@ export function AdminOverview({
         <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
           {facts.map((fact) => (
             <div key={fact.label}>
-              <dt className="text-xs text-[#76726e]">{fact.label}</dt>
+              <dt className="text-xs text-[#6f6975]">{fact.label}</dt>
               <dd
                 className={`mt-1 text-xl font-semibold tracking-[-0.03em] ${fact.alert ? "text-[#a83232]" : ""}`}
               >

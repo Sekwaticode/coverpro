@@ -49,7 +49,7 @@ export async function QueuePage<T extends { id: string }>({
         }
       >
         <table className="w-full min-w-180 border-collapse text-left">
-          <thead className="bg-[#fdf9f7] text-[10px] font-semibold tracking-[.08em] text-[#817d79] uppercase">
+          <thead className="bg-[#faf7f2] text-[10px] font-semibold tracking-[.08em] text-[#6f6975] uppercase">
             <tr>
               {columns.map((column) => (
                 <th key={column.heading} className="px-5 py-3">

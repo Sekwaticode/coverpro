@@ -193,7 +193,7 @@ export function PeopleView({ role }: { role: DashboardRole }) {
               {open.tasks.length ? (
                 <ul className="mt-2 grid gap-2">
                   {open.tasks.map((task) => (
-                    <li key={task.id} className="rounded-xl bg-[#fbf5f1] px-3 py-2.5 text-sm">
+                    <li key={task.id} className="rounded-xl bg-[#faf7f2] px-3 py-2.5 text-sm">
                       {task.title}
                       {task.dueDate ? (
                         <span className="block text-xs text-[var(--cpd-muted)]">Due {formatDay(task.dueDate)}</span>
@@ -219,7 +219,7 @@ export function PeopleView({ role }: { role: DashboardRole }) {
                   [role === "client" ? "Paid to date" : role === "admin" ? "Released" : "Earned from them", formatRand(open.released)],
                   ["In escrow", formatRand(open.held)],
                 ].map(([label, value]) => (
-                  <div key={label} className="rounded-xl bg-[#fbf5f1] p-3">
+                  <div key={label} className="rounded-xl bg-[#faf7f2] p-3">
                     <dt className="text-xs text-[var(--cpd-muted)]">{label}</dt>
                     <dd className="mt-1 text-lg font-semibold tracking-[-0.03em]">{value}</dd>
                   </div>
@@ -231,7 +231,7 @@ export function PeopleView({ role }: { role: DashboardRole }) {
                   <li key={project.id}>
                     <Link
                       href={contractHref(role, project.id)}
-                      className="cpd-focus flex items-center justify-between gap-3 rounded-xl bg-[#fbf5f1] px-3 py-2.5 hover:bg-[var(--cpd-soft)]"
+                      className="cpd-focus flex items-center justify-between gap-3 rounded-xl bg-[#faf7f2] px-3 py-2.5 hover:bg-[var(--cpd-soft)]"
                     >
                       <span className="truncate text-sm">{project.title}</span>
                       <span className="text-xs text-[var(--cpd-muted)] capitalize">

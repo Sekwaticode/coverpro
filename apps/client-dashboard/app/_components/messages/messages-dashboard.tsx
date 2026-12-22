@@ -872,14 +872,14 @@ export function MessagesDashboard({
     <>
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold tracking-[.14em] text-[#e66d31] uppercase">
+          <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
             Project communication
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-.045em] sm:text-4xl">
             Messages
           </h1>
         </div>
-        <p className="text-xs text-[#8a8682]">
+        <p className="text-xs text-[#6f6975]">
           {conversations.reduce((sum, item) => sum + item.unread, 0)} unread
           messages
         </p>
@@ -1563,7 +1563,7 @@ function TransactionMessage({
                       type="button"
                       disabled={Boolean(reviewing)}
                       onClick={() => setReviewDialog("REQUEST_CHANGES")}
-                      className="h-9 rounded-lg border border-border px-3 text-xs font-semibold disabled:opacity-50"
+                      className="h-9 rounded-full border border-border px-3 text-xs font-semibold disabled:opacity-50"
                     >
                       {reviewing === "REQUEST_CHANGES"
                         ? "Requesting…"
@@ -1573,7 +1573,7 @@ function TransactionMessage({
                       type="button"
                       disabled={Boolean(reviewing)}
                       onClick={() => setReviewDialog("APPROVE")}
-                      className="h-9 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+                      className="h-9 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground disabled:opacity-50"
                     >
                       {reviewing === "APPROVE" ? "Accepting…" : "Accept work"}
                     </button>
@@ -1695,7 +1695,7 @@ function EventFooter({
         href={href}
         target={external ? "_blank" : undefined}
         rel={external ? "noreferrer" : undefined}
-        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground"
+        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground"
       >
         {action}
         <Icon icon="solar:arrow-right-up-linear" width="12" />

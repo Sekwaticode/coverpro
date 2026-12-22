@@ -26,7 +26,7 @@ type Range = "30" | "90" | "365";
 
 const RANGE_LABEL: Record<Range, string> = { 30: "30 days", 90: "90 days", 365: "12 months" };
 /** Dark to light, largest share first; the last one is always "Other". */
-const SHADES = ["#8a3610", "#dd5c1b", "#f0a67c", "#b9a79b", "#e6d6cb"];
+const SHADES = ["#8a3610", "#cf4a1c", "#f0a67c", "#b9a79b", "#e6d6cb"];
 
 const shortDay = (key: string) => formatKey(key, { day: "numeric", month: "short" });
 
@@ -132,8 +132,8 @@ function TrendChart({ trend, title }: { trend: AnalyticsData["trend"]; title: st
         >
           <defs>
             <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#dd5c1b" stopOpacity="0.18" />
-              <stop offset="1" stopColor="#dd5c1b" stopOpacity="0" />
+              <stop offset="0" stopColor="#cf4a1c" stopOpacity="0.18" />
+              <stop offset="1" stopColor="#cf4a1c" stopOpacity="0" />
             </linearGradient>
           </defs>
           {[0, 0.5, 1].map((step) => (
@@ -255,7 +255,7 @@ function Heatmap({ heat }: { heat: AnalyticsData["heat"] }) {
   const max = Math.max(...heat.map((day) => day.count), 1);
   const total = heat.reduce((sum, day) => sum + day.count, 0);
   const level = (count: number) => (count ? Math.ceil((count / max) * 4) : 0);
-  const shade = ["#f6ebe4", "#f7cdb3", "#f0a67c", "#dd5c1b", "#8a3610"];
+  const shade = ["#f1ede6", "#f7cdb3", "#f0a67c", "#cf4a1c", "#8a3610"];
   return (
     <>
       <p className="mt-1 text-xs text-[var(--cpd-muted)]">

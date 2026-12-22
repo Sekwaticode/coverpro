@@ -92,8 +92,8 @@ const initialLanguages: Language[] = [
 ];
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-black/10 bg-white px-3.5 text-sm outline-none transition placeholder:text-[#a5a29e] focus:border-[#e77840] focus:ring-3 focus:ring-[#e77840]/10";
-const labelClass = "grid gap-2 text-sm font-semibold text-[#383633]";
+  "h-12 w-full rounded-xl border border-black/10 bg-white px-3.5 text-sm outline-none transition placeholder:text-[#a5a29e] focus:border-[#e8552a] focus:ring-3 focus:ring-[#e8552a]/10";
+const labelClass = "grid gap-2 text-sm font-semibold text-[#362e40]";
 
 const readFileAsDataUrl = (file: File) =>
   new Promise<string>((resolve, reject) => {
@@ -121,7 +121,7 @@ function SectionCard({
     >
       <div className="border-b border-black/7 pb-5">
         <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
-        <p className="mt-1.5 text-sm leading-6 text-[#7a7672]">{description}</p>
+        <p className="mt-1.5 text-sm leading-6 text-[#6f6975]">{description}</p>
       </div>
       <div className="pt-6">{children}</div>
     </section>
@@ -145,7 +145,7 @@ function ProfilePreview({
   ).length;
 
   return (
-    <div className="min-h-svh bg-[#faf3ee] font-(family-name:--font-dm-sans) text-[#272624]">
+    <div className="min-h-svh bg-[#f6f3ee] font-sans text-[#1b1522]">
       <DashboardHeader />
       <main className="mx-auto max-w-360 px-5 py-8 sm:px-8 lg:py-10">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -157,13 +157,13 @@ function ProfilePreview({
               <Icon icon="solar:arrow-left-linear" width="18" />
               Back to dashboard
             </Link>
-            <p className="mt-3 text-xs font-semibold tracking-[0.14em] text-[#76726d] uppercase">
+            <p className="mt-3 text-xs tracking-[0.08em] text-[#76726d] font-mono uppercase">
               My public profile
             </p>
           </div>
           <Link
             href="/profile/edit"
-            className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white hover:bg-[#3e3c39]"
+            className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white hover:bg-[#362e40]"
           >
             <Icon icon="solar:pen-new-square-linear" width="18" />
             Edit profile
@@ -191,7 +191,7 @@ function ProfilePreview({
               <p className="mt-2 text-sm leading-6 text-[#6b6763]">
                 {profileMetaData?.professional_title}
               </p>
-              <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#7c7874]">
+              <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#6f6975]">
                 <Icon icon="solar:map-point-linear" width="16" />
                 {profileMetaData?.city},{" "}
                 {countries.find(
@@ -207,7 +207,7 @@ function ProfilePreview({
                       ? `${profileMetaData.stats.jobSuccessScore}%`
                       : "0"}
                   </strong>
-                  <span className="mt-1 block text-[10px] text-[#8a8682]">
+                  <span className="mt-1 block text-[10px] text-[#6f6975]">
                     Job success
                   </span>
                 </div>
@@ -218,7 +218,7 @@ function ProfilePreview({
                       ? Number(profileMetaData.stats.rating).toFixed(1)
                       : "0"}
                   </strong>
-                  <span className="mt-1 block text-[10px] text-[#8a8682]">
+                  <span className="mt-1 block text-[10px] text-[#6f6975]">
                     Rating
                   </span>
                 </div>
@@ -229,21 +229,21 @@ function ProfilePreview({
                       : (profileMetaData?.stats?.completedJobs ?? 0) +
                         (profileMetaData?.stats?.ongoingJobs ?? 0)}
                   </strong>
-                  <span className="mt-1 block text-[10px] text-[#8a8682]">
+                  <span className="mt-1 block text-[10px] text-[#6f6975]">
                     Projects
                   </span>
                 </div>
               </div>
 
               <div className="mt-5 text-left">
-                <p className="text-xs font-semibold tracking-wide text-[#807c78] uppercase">
+                <p className="text-xs tracking-wide text-[#6f6975] font-mono uppercase">
                   Availability
                 </p>
                 <p className="mt-2 flex items-center gap-2 text-sm font-medium">
-                  <span className="h-2 w-2 rounded-full bg-[#e77840]" />
+                  <span className="h-2 w-2 rounded-full bg-[#e8552a]" />
                   {profileMetaData?.weekly_availability}
                 </p>
-                <p className="mt-4 text-xs font-semibold tracking-wide text-[#807c78] uppercase">
+                <p className="mt-4 text-xs tracking-wide text-[#6f6975] font-mono uppercase">
                   Languages
                 </p>
                 {profileMetaData.languages.map((language: any) => (
@@ -257,8 +257,8 @@ function ProfilePreview({
               </div>
             </section>
 
-            <section className="rounded-2xl border border-[#ebd2c3] bg-[#faece4] p-5">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#c75319]">
+            <section className="rounded-2xl border border-[#ebd2c3] bg-[#fde9e0] p-5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#cf4a1c]">
                 <Icon icon="solar:shield-check-bold" width="20" />
                 Account Verification Status
               </div>
@@ -267,7 +267,7 @@ function ProfilePreview({
                   <Icon
                     icon="solar:check-circle-bold"
                     width="15"
-                    className="text-[#e67036]"
+                    className="text-[#e8552a]"
                   />
                   Email verified
                 </p>
@@ -277,7 +277,7 @@ function ProfilePreview({
                     <Icon
                       icon="solar:check-circle-bold"
                       width="15"
-                      className="text-[#e67036]"
+                      className="text-[#e8552a]"
                     />
                     ID verified
                   </p>
@@ -290,7 +290,7 @@ function ProfilePreview({
             <section className="rounded-3xl border border-black/8 bg-white p-6 sm:p-8">
               <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
                 <div>
-                  <p className="text-xs font-semibold tracking-[0.14em] text-[#e5692c] uppercase">
+                  <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
                     {profileMetaData?.availability_status} for selected projects
                   </p>
                   <h2 className="mt-3 max-w-2xl text-3xl leading-tight font-semibold tracking-[-0.04em]">
@@ -298,10 +298,10 @@ function ProfilePreview({
                   </h2>
                 </div>
                 <div className="shrink-0 text-left sm:text-right">
-                  <p className="text-xs text-[#817d79]">Hourly rate</p>
+                  <p className="text-xs text-[#6f6975]">Hourly rate</p>
                   <p className="mt-1 text-xl font-semibold">
                     R{parseInt(profileMetaData?.hourly_rate)}
-                    <span className="text-sm font-medium text-[#817d79]">
+                    <span className="text-sm font-medium text-[#6f6975]">
                       /hr
                     </span>
                   </p>
@@ -314,7 +314,7 @@ function ProfilePreview({
                 {profileMetaData?.skills.map((skill: string) => (
                   <span
                     key={skill}
-                    className="rounded-xl bg-[#f7ece6] px-3 py-2 text-xs font-medium text-[#58524d]"
+                    className="rounded-xl bg-[#f1ede6] px-3 py-2 text-xs font-medium text-[#58524d]"
                   >
                     {skill}
                   </span>
@@ -325,14 +325,14 @@ function ProfilePreview({
             <section className="rounded-3xl border border-black/8 bg-white p-6 sm:p-8">
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold tracking-[0.14em] text-[#75716c] uppercase">
+                  <p className="text-xs tracking-[0.08em] text-[#75716c] font-mono uppercase">
                     Selected work
                   </p>
                   <h2 className="mt-2 text-2xl font-semibold tracking-[-0.035em]">
                     Portfolio
                   </h2>
                 </div>
-                <span className="text-xs text-[#888480]">
+                <span className="text-xs text-[#6f6975]">
                   {profileMetaData?.portfolios?.length} projects
                 </span>
               </div>
@@ -351,13 +351,13 @@ function ProfilePreview({
                       <div className="absolute inset-0 bg-linear-to-t from-black/28 via-transparent to-transparent opacity-70" />
                     </div>
                     <div className="flex flex-1 flex-col p-5">
-                      <p className="text-[10px] font-semibold tracking-[0.12em] text-[#e66d31] uppercase">
+                      <p className="text-[10px] tracking-[0.08em] text-[#b8401a] font-mono uppercase">
                         {project.category}
                       </p>
-                      <h3 className="mt-2 line-clamp-2 text-base font-semibold tracking-[-0.015em] text-[#2d2b28]">
+                      <h3 className="mt-2 line-clamp-2 text-base font-semibold tracking-[-0.015em] text-[#2f2838]">
                         {project.title}
                       </h3>
-                      <p className="mt-2 line-clamp-3 text-xs leading-5 text-[#7c7874]">
+                      <p className="mt-2 line-clamp-3 text-xs leading-5 text-[#6f6975]">
                         {project.description}
                       </p>
                       <div className="mt-5 border-t border-black/7 pt-4">
@@ -366,7 +366,7 @@ function ProfilePreview({
                             href={project.live_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#dd5c1b] transition hover:text-[#a44414]"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#cf4a1c] transition hover:text-[#a44414]"
                           >
                             View live project
                             <Icon
@@ -389,20 +389,20 @@ function ProfilePreview({
             <section className="rounded-3xl border border-black/8 bg-white p-6 sm:p-8">
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold tracking-[0.14em] text-[#75716c] uppercase">
+                  <p className="text-xs tracking-[0.08em] text-[#75716c] font-mono uppercase">
                     Work history
                   </p>
                   <h2 className="mt-2 text-2xl font-semibold tracking-[-0.035em]">
                     Completed & ongoing jobs
                   </h2>
                 </div>
-                <span className="text-xs text-[#888480]">
+                <span className="text-xs text-[#6f6975]">
                   {completedCount} completed · {ongoingCount} in progress
                 </span>
               </div>
               <div className="mt-6 overflow-hidden rounded-2xl border border-black/8">
                 {jobsList.length === 0 && (
-                  <p className="p-8 text-center text-sm text-[#898480]">
+                  <p className="p-8 text-center text-sm text-[#6f6975]">
                     No completed work yet.
                   </p>
                 )}
@@ -429,12 +429,12 @@ function ProfilePreview({
                           <div className="flex items-center gap-2">
                             <h3 className="font-semibold">{job.title}</h3>
                             {isOngoing && (
-                              <span className="rounded-md bg-[#faece4] px-2 py-0.5 text-[10px] font-semibold text-[#dd5c1b]">
+                              <span className="rounded-md bg-[#fde9e0] px-2 py-0.5 text-[10px] font-semibold text-[#cf4a1c]">
                                 In progress
                               </span>
                             )}
                           </div>
-                          <p className="mt-1.5 text-xs text-[#807c78]">
+                          <p className="mt-1.5 text-xs text-[#6f6975]">
                             {job.client} ·{" "}
                             {isOngoing
                               ? "Ongoing project"
@@ -448,7 +448,7 @@ function ProfilePreview({
                             job.rating && (
                               <span className="text-sm font-semibold text-[#d1a238]">
                                 ★{" "}
-                                <span className="text-[#34322f]">
+                                <span className="text-[#2f2838]">
                                   {Number(job.rating).toFixed(1)}
                                 </span>
                               </span>
@@ -460,7 +460,7 @@ function ProfilePreview({
                       </div>
 
                       {isOngoing ? (
-                        <p className="mt-3 text-xs italic text-[#807c78]">
+                        <p className="mt-3 text-xs italic text-[#6f6975]">
                           Job is currently in progress.
                         </p>
                       ) : isCompleted &&
@@ -486,18 +486,18 @@ function ProfilePreview({
                           </div>
                           <Link
                             href={`/contracts?contractId=${job.id}`}
-                            className="inline-flex h-8 items-center rounded-lg bg-[#272624] px-3 font-semibold text-white transition hover:bg-[#3e3c39] shrink-0"
+                            className="inline-flex h-8 items-center rounded-full bg-[#1b1522] px-3 font-semibold text-white transition hover:bg-[#362e40] shrink-0"
                           >
                             Leave review
                           </Link>
                         </div>
                       ) : isCompleted && !job.clientHasReviewed ? (
-                        <div className="mt-3 flex items-center justify-between gap-2 text-xs text-[#888480]">
+                        <div className="mt-3 flex items-center justify-between gap-2 text-xs text-[#6f6975]">
                           <span>No review left by client yet.</span>
                           {!job.freelancerHasReviewed && (
                             <Link
                               href={`/contracts?contractId=${job.id}`}
-                              className="font-semibold text-[#dd5c1b] underline"
+                              className="font-semibold text-[#cf4a1c] underline"
                             >
                               Leave review for client
                             </Link>
@@ -510,7 +510,7 @@ function ProfilePreview({
                           {job.skills.map((skill: string) => (
                             <span
                               key={skill}
-                              className="rounded-lg bg-[#f8eee9] px-2.5 py-1.5 text-[11px] font-medium text-[#6b6763]"
+                              className="rounded-lg bg-[#f1ede6] px-2.5 py-1.5 text-[11px] font-medium text-[#6b6763]"
                             >
                               {skill}
                             </span>
@@ -523,7 +523,7 @@ function ProfilePreview({
               </div>
               <Link
                 href={"/contracts"}
-                className="mt-5 inline-block cursor-pointer text-sm font-semibold text-[#dd5c1b] hover:underline"
+                className="mt-5 inline-block cursor-pointer text-sm font-semibold text-[#cf4a1c] hover:underline"
               >
                 View all contracts
               </Link>
@@ -1000,7 +1000,7 @@ export function ProfileEditor({
   }
 
   return (
-    <div className="min-h-svh bg-[#faf3ee] font-(family-name:--font-dm-sans) text-[#272624]">
+    <div className="min-h-svh bg-[#f6f3ee] font-sans text-[#1b1522]">
       <DashboardHeader />
       <main className="mx-auto max-w-360 px-5 py-8 sm:px-8 lg:py-10">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
@@ -1015,14 +1015,14 @@ export function ProfileEditor({
             <h1 className="mt-4 text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
               My profile
             </h1>
-            <p className="mt-2 text-sm text-[#77736f]">
+            <p className="mt-2 text-sm text-[#6f6975]">
               Keep your profile complete, credible, and ready for the right
               clients.
             </p>
           </div>
           <Link
             href="/my-profile"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-black/10 bg-white px-4 text-sm font-semibold hover:bg-black/3"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-black/10 bg-white px-4 text-sm font-semibold hover:bg-black/3"
           >
             Preview public profile
             <Icon icon="solar:arrow-right-up-linear" width="18" />
@@ -1032,7 +1032,7 @@ export function ProfileEditor({
         {identity?.required && !identity.verified && (
           <section className="mt-8 rounded-2xl border border-[#ebcfbf] bg-white p-5 sm:p-6">
             <h2 className="text-lg font-semibold">First, verify your identity</h2>
-            <p className="mt-1.5 mb-5 text-sm text-[#77736f]">
+            <p className="mt-1.5 mb-5 text-sm text-[#6f6975]">
               You can save your profile once this is done. Make sure the name on your account
               matches your document.
             </p>
@@ -1044,13 +1044,13 @@ export function ProfileEditor({
           <section className="mt-8 flex flex-col justify-between gap-4 rounded-2xl border border-[#ebcfbf] bg-white p-5 sm:flex-row sm:items-center sm:p-6">
             <div>
               <h2 className="text-lg font-semibold">Add your payout details</h2>
-              <p className="mt-1.5 text-sm text-[#77736f]">
+              <p className="mt-1.5 text-sm text-[#6f6975]">
                 You can save your profile once we know where to pay you.
               </p>
             </div>
             <Link
               href="/payout-details"
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#272624] px-4 text-sm font-semibold text-white hover:bg-[#3e3c39]"
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#1b1522] px-4 text-sm font-semibold text-white hover:bg-[#362e40]"
             >
               Add payout details
               <Icon icon="solar:arrow-right-linear" width="18" />
@@ -1071,7 +1071,7 @@ export function ProfileEditor({
                 />
                 <label
                   aria-label="Change profile photo"
-                  className="absolute right-0 bottom-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-[#272624] text-white"
+                  className="absolute right-0 bottom-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-[#1b1522] text-white"
                 >
                   <Icon icon="solar:camera-linear" width="16" />
                   <input
@@ -1084,23 +1084,23 @@ export function ProfileEditor({
               </div>
               <h2 className="mt-4 text-lg font-semibold">{user?.fullName}</h2>
               {isIdentityVerified && <IdVerifiedBadge className="mt-1.5" />}
-              <p className="mt-1 text-xs text-[#7c7874]">
+              <p className="mt-1 text-xs text-[#6f6975]">
                 {profileMetaData?.professional_title}
               </p>
               <div className="mt-5 flex items-center justify-between text-xs">
                 <span className="font-medium">Profile strength</span>
                 <span className="flex items-center gap-1.5">
-                  <strong className="text-[#dd5c1b]">{strength}%</strong>
+                  <strong className="text-[#cf4a1c]">{strength}%</strong>
                   {strength < 100 && (
                     <span className="group relative">
                       <button
                         type="button"
                         aria-label="How to complete your profile"
-                        className="flex h-4 w-4 cursor-help items-center justify-center rounded-full border border-[#908375] text-[10px] font-bold text-[#dd5c1b]"
+                        className="flex h-4 w-4 cursor-help items-center justify-center rounded-full border border-[#908375] text-[10px] font-bold text-[#cf4a1c]"
                       >
                         ?
                       </button>
-                      <span className="pointer-events-none absolute right-0 bottom-6 z-20 hidden w-56 rounded-xl bg-[#272624] p-3 text-left text-[11px] leading-5 font-normal text-white shadow-xl group-hover:block group-focus-within:block">
+                      <span className="pointer-events-none absolute right-0 bottom-6 z-20 hidden w-56 rounded-xl bg-[#1b1522] p-3 text-left text-[11px] leading-5 font-normal text-white shadow-xl group-hover:block group-focus-within:block">
                         <strong className="mb-1 block font-semibold">
                           Reach 100%
                         </strong>
@@ -1119,7 +1119,7 @@ export function ProfileEditor({
               </div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#f3e3d9]">
                 <div
-                  className="h-full rounded-full bg-[#e77840] transition-all"
+                  className="h-full rounded-full bg-[#e8552a] transition-all"
                   style={{ width: `${strength}%` }}
                 />
               </div>
@@ -1139,8 +1139,8 @@ export function ProfileEditor({
                   onClick={() => setActiveSection(href)}
                   className={`flex items-center gap-3 rounded-xl px-3 py-3 font-medium transition ${
                     activeSection === href
-                      ? "bg-[#faece4] text-[#d85a1b]"
-                      : "text-[#6d6965] hover:bg-[#f8efea] hover:text-[#d85a1b]"
+                      ? "bg-[#fde9e0] text-[#cf4a1c]"
+                      : "text-[#6d6965] hover:bg-[#f1ede6] hover:text-[#cf4a1c]"
                   }`}
                 >
                   <Icon icon={icon} width="19" />
@@ -1161,7 +1161,7 @@ export function ProfileEditor({
               description="The personal information clients see when reviewing your profile."
             >
               {isIdentityVerified && (
-                <div className="mb-5 flex items-center gap-2 rounded-xl border border-[#ebd2c3] bg-[#faece4] px-4 py-3 text-xs text-[#c75319]">
+                <div className="mb-5 flex items-center gap-2 rounded-xl border border-[#ebd2c3] bg-[#fde9e0] px-4 py-3 text-xs text-[#cf4a1c]">
                   <Icon icon="solar:lock-keyhole-bold" width="16" />
                   Your name, province, and town are locked because your identity
                   is verified.
@@ -1205,7 +1205,7 @@ export function ProfileEditor({
                       required: "Province is required.",
                     })}
                     disabled={isIdentityVerified}
-                    className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e77840] disabled:cursor-not-allowed disabled:bg-black/3 disabled:text-[#8f8b87]"
+                    className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e8552a] disabled:cursor-not-allowed disabled:bg-black/3 disabled:text-[#8f8b87]"
                   >
                     <option value="" disabled>
                       Select your province
@@ -1238,10 +1238,10 @@ export function ProfileEditor({
                 </label>
                 <div className="grid gap-3 sm:col-span-2">
                   <div className="flex items-center justify-between gap-4">
-                    <span className="text-sm font-semibold text-[#383633]">
+                    <span className="text-sm font-semibold text-[#362e40]">
                       Languages *
                     </span>
-                    <span className="text-xs text-[#7c7874]">
+                    <span className="text-xs text-[#6f6975]">
                       {languages.length}/5 languages
                     </span>
                   </div>
@@ -1311,7 +1311,7 @@ export function ProfileEditor({
                             );
                           })
                         }
-                        className="flex h-12 cursor-pointer items-center justify-center rounded-xl border border-black/10 text-[#7b7773] transition hover:bg-[#faf3ee] hover:text-[#9a4d45] disabled:cursor-not-allowed disabled:opacity-35"
+                        className="flex h-12 cursor-pointer items-center justify-center rounded-xl border border-black/10 text-[#7b7773] transition hover:bg-[#f6f3ee] hover:text-[#9a4d45] disabled:cursor-not-allowed disabled:opacity-35"
                       >
                         <Icon icon="solar:trash-bin-trash-linear" width="18" />
                       </button>
@@ -1325,7 +1325,7 @@ export function ProfileEditor({
                       languages.length >= 5 ||
                       languages.some((item) => !item.language)
                     }
-                    className="inline-flex h-11 w-fit cursor-pointer items-center gap-2 rounded-xl border border-black/10 bg-white px-4 text-sm font-semibold transition hover:bg-[#faf3ee] disabled:cursor-not-allowed disabled:opacity-45"
+                    className="inline-flex h-11 w-fit cursor-pointer items-center gap-2 rounded-full border border-black/10 bg-white px-4 text-sm font-semibold transition hover:bg-[#f6f3ee] disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     <Icon icon="solar:add-circle-linear" width="18" />
                     Add language
@@ -1373,7 +1373,7 @@ export function ProfileEditor({
                           "Professional description must be at least 80 characters.",
                       },
                     })}
-                    className="w-full resize-none rounded-xl border border-black/10 bg-white p-3.5 text-sm leading-6 outline-none focus:border-[#e77840] focus:ring-3 focus:ring-[#e77840]/10"
+                    className="w-full resize-none rounded-xl border border-black/10 bg-white p-3.5 text-sm leading-6 outline-none focus:border-[#e8552a] focus:ring-3 focus:ring-[#e8552a]/10"
                   />
                   {errors.professional_description && (
                     <span className="text-xs font-medium text-[#a44c4c]">
@@ -1385,7 +1385,7 @@ export function ProfileEditor({
                   <label className={labelClass}>
                     Hourly rate *
                     <span className="relative">
-                      <span className="absolute inset-y-0 left-3.5 flex items-center text-[#7c7874]">
+                      <span className="absolute inset-y-0 left-3.5 flex items-center text-[#6f6975]">
                         R
                       </span>
                       <input
@@ -1406,7 +1406,7 @@ export function ProfileEditor({
                           },
                         })}
                       />
-                      <span className="absolute inset-y-0 right-3.5 flex items-center text-xs text-[#7c7874]">
+                      <span className="absolute inset-y-0 right-3.5 flex items-center text-xs text-[#6f6975]">
                         / hour
                       </span>
                     </span>
@@ -1479,14 +1479,14 @@ export function ProfileEditor({
               title="Skills and expertise"
               description="Add at least 3 of your strongest skills. You can include up to 15."
             >
-              <p className="mb-3 text-sm font-semibold text-[#383633]">
+              <p className="mb-3 text-sm font-semibold text-[#362e40]">
                 Skills and expertise *
               </p>
               <div className="flex flex-wrap gap-2">
                 {skills.map((skill) => (
                   <span
                     key={skill}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#f7ece6] px-3 py-2 text-sm font-medium text-[#58524d]"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#f1ede6] px-3 py-2 text-sm font-medium text-[#58524d]"
                   >
                     {skill}
                     <button
@@ -1503,7 +1503,7 @@ export function ProfileEditor({
                         }
                       }}
                       aria-label={`Remove ${skill}`}
-                      className="cursor-pointer text-[#8b8783] hover:text-[#a44c4c]"
+                      className="cursor-pointer text-[#6f6975] hover:text-[#a44c4c]"
                     >
                       <Icon icon="solar:close-circle-linear" width="16" />
                     </button>
@@ -1534,7 +1534,7 @@ export function ProfileEditor({
                   Add
                 </button>
               </div>
-              <p className="mt-2 text-xs text-[#8a8682]">
+              <p className="mt-2 text-xs text-[#6f6975]">
                 {skills.length} of 15 skills added · 20 characters maximum per
                 skill
               </p>
@@ -1550,7 +1550,7 @@ export function ProfileEditor({
               title="Portfolio"
               description="Add at least 1 project that best represents your skills and results."
             >
-              <p className="mb-3 text-sm font-semibold text-[#383633]">
+              <p className="mb-3 text-sm font-semibold text-[#362e40]">
                 Portfolio projects *
               </p>
               <div className="grid gap-5 md:grid-cols-2 2xl:grid-cols-3">
@@ -1588,13 +1588,13 @@ export function ProfileEditor({
                       </button>
                     </div>
                     <div className="flex flex-1 flex-col p-5">
-                      <p className="text-[10px] font-semibold tracking-[0.12em] text-[#e66d31] uppercase">
+                      <p className="text-[10px] tracking-[0.08em] text-[#b8401a] font-mono uppercase">
                         {project.category}
                       </p>
-                      <h3 className="mt-2 line-clamp-2 text-base font-semibold tracking-[-0.015em] text-[#2d2b28]">
+                      <h3 className="mt-2 line-clamp-2 text-base font-semibold tracking-[-0.015em] text-[#2f2838]">
                         {project.title}
                       </h3>
-                      <p className="mt-2 line-clamp-3 text-xs leading-5 text-[#7c7874]">
+                      <p className="mt-2 line-clamp-3 text-xs leading-5 text-[#6f6975]">
                         {project.description}
                       </p>
                       <div className="mt-5 border-t border-black/7 pt-4">
@@ -1603,7 +1603,7 @@ export function ProfileEditor({
                             href={project.live_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#dd5c1b] transition hover:text-[#a44414]"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#cf4a1c] transition hover:text-[#a44414]"
                           >
                             View live project
                             <Icon
@@ -1623,15 +1623,15 @@ export function ProfileEditor({
                 <button
                   type="button"
                   onClick={() => setShowPortfolioForm(true)}
-                  className="flex min-h-72 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-black/16 bg-[#fdf9f7] p-6 text-center transition hover:border-[#e77840] hover:bg-[#fcf3ee]"
+                  className="flex min-h-72 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-black/16 bg-[#faf7f2] p-6 text-center transition hover:border-[#e8552a] hover:bg-[#fcf3ee]"
                 >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f9e7dc] text-[#dd5c1b]">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f9e7dc] text-[#cf4a1c]">
                     <Icon icon="solar:add-circle-linear" width="24" />
                   </span>
                   <span className="mt-4 text-sm font-semibold">
                     Add portfolio project
                   </span>
-                  <span className="mt-1.5 max-w-48 text-xs leading-5 text-[#8a8682]">
+                  <span className="mt-1.5 max-w-48 text-xs leading-5 text-[#6f6975]">
                     Add a cover image, project details, and an optional live
                     link
                   </span>
@@ -1645,7 +1645,7 @@ export function ProfileEditor({
             </SectionCard>
 
             <div className="sticky bottom-4 z-20 flex items-center justify-between gap-4 rounded-2xl border border-black/9 bg-white/95 p-4 shadow-xl shadow-black/8 backdrop-blur">
-              <p className="hidden text-xs text-[#7c7874] sm:block">
+              <p className="hidden text-xs text-[#6f6975] sm:block">
                 {payouts && !hasPayouts
                   ? "Add your payout details before saving."
                   : "Review your changes before saving."}
@@ -1653,7 +1653,7 @@ export function ProfileEditor({
               <button
                 type="submit"
                 disabled={!canSave}
-                className="ml-auto cursor-pointer rounded-xl bg-[#272624] px-6 py-3 text-sm font-semibold text-white hover:bg-[#3e3c39] disabled:cursor-not-allowed disabled:opacity-45"
+                className="ml-auto cursor-pointer rounded-full bg-[#1b1522] px-6 py-3 text-sm font-semibold text-white hover:bg-[#362e40] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 {profileMutation.isPending ? "Saving..." : "Save profile"}
               </button>
@@ -1667,7 +1667,7 @@ export function ProfileEditor({
           role="dialog"
           aria-modal="true"
           aria-labelledby="portfolio-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#201a17]/55 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1b1522]/55 p-4 backdrop-blur-[2px]"
         >
           <form
             onSubmit={addPortfolio}
@@ -1675,7 +1675,7 @@ export function ProfileEditor({
           >
             <div className="flex shrink-0 items-start justify-between px-6 pt-6 sm:px-8 sm:pt-8">
               <div>
-                <p className="text-xs font-semibold tracking-[0.12em] text-[#e56a2d] uppercase">
+                <p className="text-xs tracking-[0.08em] text-[#e56a2d] font-mono uppercase">
                   Portfolio
                 </p>
                 <h2
@@ -1720,7 +1720,7 @@ export function ProfileEditor({
                   required
                   minLength={40}
                   rows={4}
-                  className="resize-none rounded-xl border border-black/10 p-3.5 text-sm leading-6 outline-none focus:border-[#e77840]"
+                  className="resize-none rounded-xl border border-black/10 p-3.5 text-sm leading-6 outline-none focus:border-[#e8552a]"
                   placeholder="What was the job, what did you do, and how did it turn out?"
                 />
               </label>
@@ -1733,7 +1733,7 @@ export function ProfileEditor({
                   <Icon
                     icon="solar:link-linear"
                     width="18"
-                    className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#8a8682]"
+                    className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#6f6975]"
                   />
                   <input
                     name="live_url"
@@ -1747,7 +1747,7 @@ export function ProfileEditor({
                 className={
                   coverImagePreview
                     ? "relative flex cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-black/15"
-                    : "flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-black/15 bg-[#fbf7f4] px-4 py-6 text-sm font-semibold text-[#65615d]"
+                    : "flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-black/15 bg-[#f6f3ee] px-4 py-6 text-sm font-semibold text-[#65615d]"
                 }
               >
                 {coverImagePreview ? (
@@ -1790,13 +1790,13 @@ export function ProfileEditor({
               <button
                 type="button"
                 onClick={closePortfolioForm}
-                className="cursor-pointer rounded-xl border border-black/10 px-5 py-2.5 text-sm font-semibold"
+                className="cursor-pointer rounded-full border border-black/10 px-5 py-2.5 text-sm font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="cursor-pointer rounded-xl bg-[#272624] px-5 py-2.5 text-sm font-semibold text-white"
+                className="cursor-pointer rounded-full bg-[#1b1522] px-5 py-2.5 text-sm font-semibold text-white"
               >
                 Add project
               </button>
@@ -1808,7 +1808,7 @@ export function ProfileEditor({
       {saved && (
         <div
           role="status"
-          className="fixed right-5 bottom-5 z-60 flex items-center gap-3 rounded-xl bg-[#272624] px-5 py-3.5 text-sm font-semibold text-white shadow-xl"
+          className="fixed right-5 bottom-5 z-60 flex items-center gap-3 rounded-xl bg-[#1b1522] px-5 py-3.5 text-sm font-semibold text-white shadow-xl"
         >
           <Icon
             icon="solar:check-circle-bold"

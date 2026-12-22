@@ -144,7 +144,7 @@ export function ForgotPasswordForm() {
           </svg>
         </div>
 
-        <h1 className={`${styles.formTitle} mt-6 text-[#191816]`}>
+        <h1 className={`${styles.formTitle} mt-6 text-[#1b1522]`}>
           {isDone
             ? "Password updated"
             : step === "password"
@@ -152,7 +152,7 @@ export function ForgotPasswordForm() {
               : "Check your email"}
         </h1>
 
-        <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#76736f]">
+        <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#6f6975]">
           {isDone ? (
             "Your password has been reseted successully."
           ) : step === "password" ? (
@@ -171,7 +171,7 @@ export function ForgotPasswordForm() {
             onSubmit={step === "code" ? handleCode : handlePassword}
           >
             {step === "code" ? (
-              <label className="grid gap-2 text-sm font-semibold text-[#33312f]">
+              <label className="grid gap-2 text-sm font-semibold text-[#2f2838]">
                 Verification code
                 <input
                   name="code"
@@ -179,13 +179,13 @@ export function ForgotPasswordForm() {
                   autoComplete="one-time-code"
                   required
                   autoFocus
-                  className="h-12 rounded-xl border border-black/13 bg-white px-4 font-normal outline-none focus:border-[#e67137] focus:ring-3 focus:ring-[#f6ddce]"
+                  className="h-12 rounded-xl border border-black/13 bg-white px-4 font-normal outline-none focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
                   placeholder="Enter your code"
                 />
               </label>
             ) : (
               <>
-                <label className="grid gap-2 text-sm font-semibold text-[#33312f]">
+                <label className="grid gap-2 text-sm font-semibold text-[#2f2838]">
                   New password
                   <input
                     name="password"
@@ -194,10 +194,10 @@ export function ForgotPasswordForm() {
                     minLength={8}
                     required
                     autoFocus
-                    className="h-12 rounded-xl border border-black/13 bg-white px-4 font-normal outline-none focus:border-[#e67137] focus:ring-3 focus:ring-[#f6ddce]"
+                    className="h-12 rounded-xl border border-black/13 bg-white px-4 font-normal outline-none focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
                   />
                 </label>
-                <label className="grid gap-2 text-sm font-semibold text-[#33312f]">
+                <label className="grid gap-2 text-sm font-semibold text-[#2f2838]">
                   Confirm password
                   <input
                     name="confirmation"
@@ -206,7 +206,7 @@ export function ForgotPasswordForm() {
                     minLength={8}
                     required
                     autoFocus
-                    className="h-12 rounded-xl border border-black/13 bg-white px-4 font-normal outline-none focus:border-[#e67137] focus:ring-3 focus:ring-[#f6ddce]"
+                    className="h-12 rounded-xl border border-black/13 bg-white px-4 font-normal outline-none focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
                   />
                 </label>
               </>
@@ -215,7 +215,7 @@ export function ForgotPasswordForm() {
             <button
               type="submit"
               disabled={isLoading}
-              className="h-12 cursor-pointer rounded-xl bg-[#272624] text-sm font-semibold text-white disabled:opacity-50"
+              className="h-12 cursor-pointer rounded-full bg-[#1b1522] text-sm font-semibold text-white disabled:opacity-50"
             >
               {isLoading
                 ? "Please wait…"
@@ -228,11 +228,11 @@ export function ForgotPasswordForm() {
 
         {status && (
           <p
-            className={`rounded-xl bg-[#fbede5] px-4 py-3 text-center text-xs font-medium text-[#d0561a]
+            className={`rounded-xl bg-[#fde9e0] px-4 py-3 text-center text-xs font-medium text-[#cf4a1c]
               ${
                 isError
                   ? "bg-[#fff0ee] text-[#914d45]"
-                  : "bg-[#fbede5] text-[#c25018]"
+                  : "bg-[#fde9e0] text-[#c25018]"
               }
               `}
             role={isError ? "alert" : "status"}
@@ -242,7 +242,7 @@ export function ForgotPasswordForm() {
         )}
 
         {step === "code" && (
-          <div className="mt-4 flex justify-center gap-4 text-sm font-semibold text-[#ce5619]">
+          <div className="mt-4 flex justify-center gap-4 text-sm font-semibold text-[#cf4a1c]">
             <button
               type="button"
               onClick={() => void handleResend()}
@@ -262,7 +262,7 @@ export function ForgotPasswordForm() {
 
         <Link
           href="/login"
-          className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[#ce5619] hover:underline!"
+          className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[#cf4a1c] hover:underline!"
         >
           <span aria-hidden="true">←</span>
           {isDone ? "Continue to login" : "Back to login"}
@@ -275,27 +275,27 @@ export function ForgotPasswordForm() {
     <div className="w-full max-w-md text-left">
       <Link
         href="/login"
-        className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-[#625f5c] transition hover:text-[#272624]"
+        className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-[#625f5c] transition hover:text-[#1b1522]"
       >
         <span aria-hidden="true">←</span>
         Back to login
       </Link>
 
       <div className="text-center">
-        <span className="inline-flex rounded-full bg-[#fce9de] px-3 py-1.5 text-xs font-semibold text-[#d85a1b]">
+        <span className="inline-flex rounded-full bg-[#fde9e0] px-3 py-1.5 text-xs font-semibold text-[#cf4a1c]">
           Account recovery
         </span>
-        <h1 className={`${styles.formTitle} mt-4 text-[#191816]`}>
+        <h1 className={`${styles.formTitle} mt-4 text-[#1b1522]`}>
           Forgot your password?
         </h1>
-        <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#76736f]">
+        <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#6f6975]">
           Enter the email associated with your account and we’ll send you a
           secure reset link.
         </p>
       </div>
 
       <form method="post" className="mt-8 space-y-5" onSubmit={handleSubmit}>
-        <label className="grid gap-2 text-sm font-semibold text-[#33312f]">
+        <label className="grid gap-2 text-sm font-semibold text-[#2f2838]">
           Email address
           <input
             name="email"
@@ -304,7 +304,7 @@ export function ForgotPasswordForm() {
             defaultValue={email}
             required
             autoFocus
-            className="h-12 rounded-xl border border-black/13 bg-white px-4 font-normal outline-none transition placeholder:text-[#a5a29f] focus:border-[#e67137] focus:ring-3 focus:ring-[#f6ddce]"
+            className="h-12 rounded-xl border border-black/13 bg-white px-4 font-normal outline-none transition placeholder:text-[#a5a29f] focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
             placeholder="you@example.com"
           />
         </label>
@@ -312,7 +312,7 @@ export function ForgotPasswordForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="h-12 w-full cursor-pointer rounded-xl bg-[#272624] text-sm font-semibold text-white shadow-sm transition hover:bg-[#3e3c39] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#d7591b]"
+          className="h-12 w-full cursor-pointer rounded-full bg-[#1b1522] text-sm font-semibold text-white shadow-sm transition hover:bg-[#362e40] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#cf4a1c]"
         >
           {isLoading ? "Sending…" : "Send reset code"}
         </button>

@@ -28,12 +28,12 @@ export function PublicMarketplaceProfile({
         <div>
           <Link
             href="/talent"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#dd5c1b]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#cf4a1c]"
           >
             <Icon icon="solar:arrow-left-linear" width="15" />
             Back to pros
           </Link>
-          <p className="mt-5 text-xs font-semibold tracking-[.14em] text-[#e66d31] uppercase">
+          <p className="mt-5 text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
             Public pro profile
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-.045em] sm:text-4xl">
@@ -42,7 +42,7 @@ export function PublicMarketplaceProfile({
         </div>
         <a
           href="#services"
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white transition hover:bg-[#3e3c39]"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white transition hover:bg-[#362e40]"
         >
           <Icon icon="solar:shop-2-linear" width="18" />
           Request a service
@@ -53,7 +53,7 @@ export function PublicMarketplaceProfile({
         <aside className="grid gap-5 lg:sticky lg:top-24">
           <section className="rounded-3xl border border-black/8 bg-white p-6 text-center">
             <div className="relative mx-auto h-28 w-28">
-              <span className="flex h-full w-full items-center justify-center rounded-full bg-[#cc5519] text-3xl font-semibold text-white">
+              <span className="flex h-full w-full items-center justify-center rounded-full bg-[#cf4a1c] text-3xl font-semibold text-white">
                 {profile.avatarUrl ? (
                   <Image
                     src={profile.avatarUrl}
@@ -67,14 +67,14 @@ export function PublicMarketplaceProfile({
                 )}
               </span>
               {profile.online && (
-                <span className="absolute right-1 bottom-1 h-5 w-5 rounded-full border-4 border-white bg-[#e77840]" />
+                <span className="absolute right-1 bottom-1 h-5 w-5 rounded-full border-4 border-white bg-[#e8552a]" />
               )}
             </div>
             <h2 className="mt-5 text-xl font-semibold">{profile.bidder}</h2>
             {profile.verified && (
               <span
                 title="ID verified by CoverPro with VerifyNow"
-                className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#faece4] px-2 py-0.5 text-[11px] font-semibold text-[#c75319]"
+                className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#fde9e0] px-2 py-0.5 text-[11px] font-semibold text-[#cf4a1c]"
               >
                 <Icon icon="solar:verified-check-bold" width="14" />
                 ID verified
@@ -83,7 +83,7 @@ export function PublicMarketplaceProfile({
             <p className="mt-2 text-sm leading-6 text-[#6b6763]">
               {profile.title}
             </p>
-            <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#7c7874]">
+            <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#6f6975]">
               <Icon icon="solar:map-point-linear" width="16" />
               {profile.location}
             </p>
@@ -105,7 +105,7 @@ export function PublicMarketplaceProfile({
             <div className="mt-5 text-left">
               <Detail label="Availability" value={profile.duration} />
               <div className="mt-4">
-                <p className="text-xs font-semibold tracking-wide text-[#8a8682] uppercase">
+                <p className="text-xs tracking-wide text-[#6f6975] font-mono uppercase">
                   Languages
                 </p>
                 <div className="mt-3 grid gap-2 text-sm text-[#6b6763]">
@@ -123,8 +123,8 @@ export function PublicMarketplaceProfile({
             </div>
           </section>
           {profile.verified && (
-            <section className="rounded-2xl border border-[#ebd2c3] bg-[#faece4] p-5">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#c75319]">
+            <section className="rounded-2xl border border-[#ebd2c3] bg-[#fde9e0] p-5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#cf4a1c]">
                 <Icon icon="solar:verified-check-bold" width="20" />
                 ID verified
               </div>
@@ -141,12 +141,12 @@ export function PublicMarketplaceProfile({
           />
           {profile.agency && (
             <section className="rounded-2xl border border-black/8 bg-white p-5">
-              <p className="text-xs font-semibold tracking-wide text-[#8a8682] uppercase">
+              <p className="text-xs tracking-wide text-[#6f6975] font-mono uppercase">
                 Associated with
               </p>
               <Link
                 href={`/agency/${profile.agency.id}`}
-                className="mt-3 flex items-center gap-3 rounded-xl p-2 -m-2 transition hover:bg-[#faf3ee]"
+                className="mt-3 flex items-center gap-3 rounded-xl p-2 -m-2 transition hover:bg-[#f6f3ee]"
               >
                 {profile.agency.avatarUrl ? (
                   <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl">
@@ -159,22 +159,22 @@ export function PublicMarketplaceProfile({
                     />
                   </span>
                 ) : (
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#cc5519] text-sm font-semibold text-white">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#cf4a1c] text-sm font-semibold text-white">
                     <Icon icon="solar:buildings-2-linear" width="20" />
                   </span>
                 )}
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-[#272624]">
+                  <span className="block truncate text-sm font-semibold text-[#1b1522]">
                     {profile.agency.name}
                   </span>
-                  <span className="block text-xs text-[#dd5c1b]">
+                  <span className="block text-xs text-[#cf4a1c]">
                     View company profile
                   </span>
                 </span>
                 <Icon
                   icon="solar:arrow-right-up-linear"
                   width="16"
-                  className="text-[#8a8682]"
+                  className="text-[#6f6975]"
                 />
               </Link>
             </section>
@@ -184,10 +184,10 @@ export function PublicMarketplaceProfile({
         <div className="grid min-w-0 gap-6">
           <ProfileServices owner={{ freelancerId: profile.freelancerId ?? String(profile.id) }} name={profile.bidder} />
           <section className="overflow-hidden rounded-3xl border border-black/8 bg-white">
-            <div className="bg-[radial-gradient(circle_at_82%_18%,rgba(220,157,120,.32),transparent_34%),linear-gradient(135deg,#f7e5da,#fcf7f4)] p-6 sm:p-8">
+            <div className="bg-[radial-gradient(circle_at_82%_18%,rgba(220,157,120,.32),transparent_34%),linear-gradient(135deg,#f7e5da,#faf7f2)] p-6 sm:p-8">
               <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
                 <div>
-                  <p className="text-xs font-semibold tracking-[.14em] text-[#e5692c] uppercase">
+                  <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
                     Available for selected projects
                   </p>
                   <h2 className="mt-3 max-w-2xl text-3xl leading-tight font-semibold tracking-[-.04em]">
@@ -195,10 +195,10 @@ export function PublicMarketplaceProfile({
                   </h2>
                 </div>
                 <div className="shrink-0 sm:text-right">
-                  <p className="text-xs text-[#817d79]">Hourly rate</p>
+                  <p className="text-xs text-[#6f6975]">Hourly rate</p>
                   <p className="mt-1 text-xl font-semibold">
                     R{profile.bid}
-                    <span className="text-sm text-[#817d79]">/hr</span>
+                    <span className="text-sm text-[#6f6975]">/hr</span>
                   </p>
                 </div>
               </div>
@@ -249,13 +249,13 @@ export function PublicMarketplaceProfile({
                     )}
                   </div>
                   <div className="p-4 sm:p-5">
-                    <p className="text-xs font-semibold tracking-[.14em] text-[#e66d31] uppercase">
+                    <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
                       {project.category}
                     </p>
                     <h3 className="mt-3 text-xl font-semibold tracking-[-.03em]">
                       {project.title}
                     </h3>
-                    <p className="mt-3 line-clamp-3 text-sm leading-6 text-[#7d7975]">
+                    <p className="mt-3 line-clamp-3 text-sm leading-6 text-[#6f6975]">
                       {project.result}
                     </p>
                     {project.liveUrl && (
@@ -264,7 +264,7 @@ export function PublicMarketplaceProfile({
                           href={project.liveUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-2 text-sm font-semibold text-[#dd5c1b]"
+                          className="inline-flex items-center gap-2 text-sm font-semibold text-[#cf4a1c]"
                         >
                           View live project
                           <Icon icon="solar:arrow-right-up-linear" width="18" />
@@ -308,7 +308,7 @@ function ProfileSection({
     <section className="rounded-2xl border border-black/8 bg-white p-5 sm:p-6">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-semibold tracking-[.13em] text-[#e66d31] uppercase">
+          <p className="text-[10px] tracking-[0.08em] text-[#b8401a] font-mono uppercase">
             {eyebrow}
           </p>
           <h2 className="mt-2 text-xl font-semibold">{title}</h2>
@@ -332,7 +332,7 @@ function Stat({
   return (
     <div className={bordered ? "border-x border-black/7" : ""}>
       <strong className="block">{value}</strong>
-      <span className="mt-1 block text-[10px] text-[#8a8682]">{label}</span>
+      <span className="mt-1 block text-[10px] text-[#6f6975]">{label}</span>
     </div>
   );
 }
@@ -340,7 +340,7 @@ function Stat({
 function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-3 text-xs">
-      <span className="text-[#8a8682]">{label}</span>
+      <span className="text-[#6f6975]">{label}</span>
       <span className="text-right font-semibold">{value}</span>
     </div>
   );

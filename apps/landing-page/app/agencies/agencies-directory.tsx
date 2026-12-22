@@ -113,19 +113,19 @@ function AgencyCard({ agency }: { agency: Agency }) {
         )}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className={`${styles.uiHeading} text-xl text-[#282624]`}>
+            <h2 className={`${styles.uiHeading} text-xl text-[#1b1522]`}>
               {agency.name}
             </h2>
             {agency.verified && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#fae7dc] px-2 py-1 text-[11px] font-semibold text-[#d4581a]">
-                <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#e5692c] text-white">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#fde9e0] px-2 py-1 text-[11px] font-semibold text-[#d4581a]">
+                <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#e8552a] text-white">
                   <CheckIcon />
                 </span>
                 Verified
               </span>
             )}
           </div>
-          <p className="mt-1 text-sm text-[#787470]">
+          <p className="mt-1 text-sm text-[#6f6975]">
             {agency.location && `${agency.location} · `}
             {agency.memberCount} team member
             {agency.memberCount === 1 ? "" : "s"}
@@ -156,17 +156,17 @@ function AgencyCard({ agency }: { agency: Agency }) {
       <div className="mt-6 grid grid-cols-3 gap-3 border-y border-black/7 py-4 text-center">
         <div>
           <p className="text-base font-semibold">{agency.success}%</p>
-          <p className="mt-1 text-[11px] text-[#8a8682]">Job success</p>
+          <p className="mt-1 text-[11px] text-[#6f6975]">Job success</p>
         </div>
         <div className="border-x border-black/7">
           <p className="text-base font-semibold">{agency.projects}</p>
-          <p className="mt-1 text-[11px] text-[#8a8682]">Projects</p>
+          <p className="mt-1 text-[11px] text-[#6f6975]">Projects</p>
         </div>
         <div>
           <p className="text-base font-semibold text-[#d4a334]">
-            ★ <span className="text-[#282624]">{agency.rating.toFixed(1)}</span>
+            ★ <span className="text-[#1b1522]">{agency.rating.toFixed(1)}</span>
           </p>
-          <p className="mt-1 text-[11px] text-[#8a8682]">
+          <p className="mt-1 text-[11px] text-[#6f6975]">
             {agency.reviews} review{agency.reviews === 1 ? "" : "s"}
           </p>
         </div>
@@ -177,7 +177,7 @@ function AgencyCard({ agency }: { agency: Agency }) {
           {agency.minHourlyRate ? (
             <>
               From{" "}
-              <strong className="text-base text-[#282624]">
+              <strong className="text-base text-[#1b1522]">
                 R{agency.minHourlyRate}
               </strong>
               /hr
@@ -188,7 +188,7 @@ function AgencyCard({ agency }: { agency: Agency }) {
         </p>
         <Link
           href={`/agency/${agency.id}`}
-          className="rounded-xl bg-[#272624] px-4 py-2.5 text-sm font-semibold text-white! transition group-hover:bg-[#3e3c39]"
+          className="rounded-full bg-[#1b1522] px-4 py-2.5 text-sm font-semibold text-white! transition group-hover:bg-[#362e40]"
         >
           View company
         </Link>
@@ -380,9 +380,9 @@ export function AgenciesDirectory() {
 
   return (
     <main>
-      <section className="border-b border-[#e5cbbc] bg-[#f9e8df]">
+      <section className="page-band border-b border-border">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24 lg:px-10">
-          <p className="text-xs font-semibold tracking-[0.18em] text-[#e56b2e] uppercase">
+          <p className="text-xs tracking-[0.08em] text-[#e56b2e] font-mono uppercase">
             Agencies, studios &amp; teams
           </p>
           <h1 className={styles.pageTitle}>
@@ -392,7 +392,7 @@ export function AgenciesDirectory() {
             Hire established teams — from web and design studios to content
             houses, event companies and trade crews.
           </p>
-          <label className="mt-10 flex h-16 max-w-3xl items-center gap-4 rounded-2xl border border-black/8 bg-white px-5 focus-within:border-[#e77840]">
+          <label className="mt-10 flex h-16 max-w-3xl items-center gap-4 rounded-2xl border border-black/8 bg-white px-5 focus-within:border-[#e8552a]">
             <svg
               viewBox="0 0 24 24"
               className="h-5 w-5 shrink-0 text-[#817d78]"
@@ -430,7 +430,7 @@ export function AgenciesDirectory() {
               <h2 className={`${styles.uiHeading} text-lg`}>Filters</h2>
               <button
                 onClick={reset}
-                className="cursor-pointer text-xs font-semibold text-[#dd5c1b] hover:underline"
+                className="cursor-pointer text-xs font-semibold text-[#cf4a1c] hover:underline"
               >
                 Reset
               </button>
@@ -449,7 +449,7 @@ export function AgenciesDirectory() {
                       name="specialty"
                       checked={specialty === item}
                       onChange={() => setSpecialty(item)}
-                      className="h-4 w-4 accent-[#dd5c1b]"
+                      className="h-4 w-4 accent-[#cf4a1c]"
                     />
                     {item}
                   </label>
@@ -469,7 +469,7 @@ export function AgenciesDirectory() {
                       type="checkbox"
                       checked={sizes.includes(item)}
                       onChange={() => toggleSize(item)}
-                      className="h-4 w-4 rounded accent-[#dd5c1b]"
+                      className="h-4 w-4 rounded accent-[#cf4a1c]"
                     />
                     {item}
                   </label>
@@ -480,7 +480,7 @@ export function AgenciesDirectory() {
             <div className="mt-7 border-t border-black/7 pt-6">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold">Hourly rate</p>
-                <span className="text-xs font-semibold text-[#dd5c1b]">
+                <span className="text-xs font-semibold text-[#cf4a1c]">
                   {maxRate >= RATE_CEILING ? "Any rate" : `Up to R${maxRate}`}
                 </span>
               </div>
@@ -491,7 +491,7 @@ export function AgenciesDirectory() {
                 step="5"
                 value={maxRate}
                 onChange={(event) => setMaxRate(Number(event.target.value))}
-                className="mt-4 w-full accent-[#dd5c1b]"
+                className="mt-4 w-full accent-[#cf4a1c]"
               />
               <div className="mt-1 flex justify-between text-[11px] text-[#96938f]">
                 <span>R25/hr</span>
@@ -504,7 +504,7 @@ export function AgenciesDirectory() {
                 type="checkbox"
                 checked={verifiedOnly}
                 onChange={(event) => setVerifiedOnly(event.target.checked)}
-                className="h-4 w-4 rounded accent-[#dd5c1b]"
+                className="h-4 w-4 rounded accent-[#cf4a1c]"
               />
               Verified companies only
             </label>
@@ -513,17 +513,17 @@ export function AgenciesDirectory() {
 
         <div>
           <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <p className="text-sm text-[#7c7975]">
+            <p className="text-sm text-[#6f6975]">
               {isLoading ? (
                 "Searching…"
               ) : (
                 <>
-                  <strong className="text-[#282624]">{results.length}</strong>{" "}
+                  <strong className="text-[#1b1522]">{results.length}</strong>{" "}
                   companies ready to collaborate
                 </>
               )}
             </p>
-            <label className="flex items-center gap-3 text-sm text-[#7c7975]">
+            <label className="flex items-center gap-3 text-sm text-[#6f6975]">
               Sort by
               <select
                 value={sort}
@@ -553,7 +553,7 @@ export function AgenciesDirectory() {
               </div>
               <div ref={sentinelRef} className="h-1" />
               {isFetchingMore && (
-                <p className="mt-6 text-center text-sm text-[#7c7975]">
+                <p className="mt-6 text-center text-sm text-[#6f6975]">
                   Loading more companies…
                 </p>
               )}
@@ -563,12 +563,12 @@ export function AgenciesDirectory() {
               <h2 className={`${styles.uiHeading} text-xl`}>
                 No companies match those filters
               </h2>
-              <p className="mt-2 text-sm text-[#7c7975]">
+              <p className="mt-2 text-sm text-[#6f6975]">
                 Try broadening your search or resetting the filters.
               </p>
               <button
                 onClick={reset}
-                className="mt-5 cursor-pointer text-sm font-semibold text-[#dd5c1b] hover:underline"
+                className="mt-5 cursor-pointer text-sm font-semibold text-[#cf4a1c] hover:underline"
               >
                 Reset filters
               </button>

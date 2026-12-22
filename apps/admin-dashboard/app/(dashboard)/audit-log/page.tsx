@@ -51,7 +51,7 @@ export default async function AuditLogPage({
         }
       >
         <table className="w-full min-w-180 border-collapse text-left">
-          <thead className="bg-[#fdf9f7] text-[10px] font-semibold tracking-[.08em] text-[#817d79] uppercase">
+          <thead className="bg-[#faf7f2] text-[10px] font-semibold tracking-[.08em] text-[#6f6975] uppercase">
             <tr>
               <th className="px-5 py-3">When</th>
               <th className="px-5 py-3">Admin</th>
@@ -62,14 +62,14 @@ export default async function AuditLogPage({
           </thead>
           <tbody>
             {entries.map((entry) => (
-              <tr key={entry.id} className="border-t border-black/6 text-xs hover:bg-[#fdf9f7]">
-                <td className="px-5 py-4 text-[#8a8682]">{formatDate(entry.createdAt)}</td>
+              <tr key={entry.id} className="border-t border-black/6 text-xs hover:bg-[#faf7f2]">
+                <td className="px-5 py-4 text-[#6f6975]">{formatDate(entry.createdAt)}</td>
                 <td className="px-5 py-4 font-semibold">{entry.adminEmail}</td>
                 <td className="px-5 py-4">{entry.action}</td>
-                <td className="max-w-80 px-5 py-4 break-words text-[#76726e]">
+                <td className="max-w-80 px-5 py-4 break-words text-[#6f6975]">
                   {entry.target ?? "—"}
                 </td>
-                <td className="px-5 py-4 text-[#8a8682]">{entry.ip ?? "—"}</td>
+                <td className="px-5 py-4 text-[#6f6975]">{entry.ip ?? "—"}</td>
               </tr>
             ))}
           </tbody>

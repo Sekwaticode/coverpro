@@ -59,7 +59,7 @@ export function AgencyWorkHistory({
     <section className="rounded-2xl border border-black/8 bg-white p-5 sm:p-6">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-semibold tracking-[.13em] text-[#e66d31] uppercase">
+          <p className="text-[10px] tracking-[0.08em] text-[#b8401a] font-mono uppercase">
             Client feedback
           </p>
           <h2 className="mt-2 text-xl font-semibold">
@@ -78,7 +78,7 @@ export function AgencyWorkHistory({
             <div className="flex flex-wrap justify-between gap-3">
               <div>
                 <h3 className="text-sm font-semibold">{work.project}</h3>
-                <p className="mt-1 text-xs text-[#807c78]">
+                <p className="mt-1 text-xs text-[#6f6975]">
                   {work.client} · Completed {work.completed}
                 </p>
               </div>
@@ -100,7 +100,7 @@ export function AgencyWorkHistory({
           </article>
         ))}
         {!visibleWork.length && (
-          <p className="rounded-xl border border-dashed border-black/10 p-8 text-center text-sm text-[#898480]">
+          <p className="rounded-xl border border-dashed border-black/10 p-8 text-center text-sm text-[#6f6975]">
             No completed work yet.
           </p>
         )}
@@ -108,7 +108,7 @@ export function AgencyWorkHistory({
 
       {!!completedWork.length && (
         <div className="mt-5 flex flex-col gap-3 border-t border-black/7 pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-[#898480]">
+          <p className="text-xs text-[#6f6975]">
             Showing {pageStart + 1}–
             {Math.min(pageStart + itemsPerPage, completedWork.length)} of{" "}
             {completedWork.length} completed projects
@@ -137,9 +137,9 @@ export function AgencyWorkHistory({
                   aria-label={`Open work history page ${pageNumber}`}
                   aria-current={active ? "page" : undefined}
                   onClick={() => openPage(pageNumber)}
-                  className={`h-9 min-w-9 rounded-lg px-3 text-xs font-semibold ${
+                  className={`h-9 min-w-9 rounded-full px-3 text-xs font-semibold ${
                     active
-                      ? "bg-[#f8e8df] text-[#db5b1b]"
+                      ? "bg-[#f8e8df] text-[#cf4a1c]"
                       : "border border-black/10 text-[#6b6763]"
                   }`}
                 >

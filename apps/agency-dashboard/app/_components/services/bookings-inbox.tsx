@@ -29,11 +29,11 @@ type ReceivedBooking = {
 };
 
 const badges: Record<BookingStatus, { label: string; className: string }> = {
-  REQUESTED: { label: "New request", className: "bg-[#faece4] text-[#d85a1b]" },
+  REQUESTED: { label: "New request", className: "bg-[#fde9e0] text-[#cf4a1c]" },
   ACCEPTED: { label: "Accepted – awaiting payment", className: "bg-[#e8f3ea] text-[#3f7a4d]" },
   PAID: { label: "Paid – contract active", className: "bg-[#e3eefb] text-[#2f5f93]" },
-  DECLINED: { label: "Declined", className: "bg-[#f0eeec] text-[#7c7874]" },
-  CANCELLED: { label: "Cancelled by client", className: "bg-[#f0eeec] text-[#7c7874]" },
+  DECLINED: { label: "Declined", className: "bg-[#f1ede6] text-[#6f6975]" },
+  CANCELLED: { label: "Cancelled by client", className: "bg-[#f1ede6] text-[#6f6975]" },
 };
 
 const rand = (value: number) => `R${value.toLocaleString("en-ZA", { maximumFractionDigits: 2 })}`;
@@ -95,17 +95,17 @@ export function BookingsInbox({ scope }: { scope?: "agency" }) {
 
   return (
     <div>
-      <p className="text-xs font-semibold tracking-[.14em] text-[#e66d31] uppercase">Bookings</p>
+      <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">Bookings</p>
       <h1 className="mt-2 text-3xl font-semibold tracking-[-.045em] sm:text-4xl">
         Booking requests
       </h1>
-      <p className="mt-2 text-sm text-[#77736f]">
+      <p className="mt-2 text-sm text-[#6f6975]">
         Clients asking to book your services. Accept to open a chat and agree on the details;
         the client then pays into escrow.
       </p>
 
       {needsPayouts && (
-        <div className="mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-[#ebcfbf] bg-[#faece4] p-4 sm:flex-row sm:items-center">
+        <div className="mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-[#ebcfbf] bg-[#fde9e0] p-4 sm:flex-row sm:items-center">
           <p className="flex gap-2 text-sm text-[#8a3f16]">
             <Icon icon="solar:wallet-money-linear" width="20" className="mt-0.5 shrink-0" />
             Add your payout details so clients can pay you through escrow. You need them before
@@ -113,7 +113,7 @@ export function BookingsInbox({ scope }: { scope?: "agency" }) {
           </p>
           <Link
             href="/payout-details"
-            className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white"
+            className="inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white"
           >
             Add payout details
           </Link>
@@ -125,16 +125,16 @@ export function BookingsInbox({ scope }: { scope?: "agency" }) {
       <div className="mt-6 grid gap-4">
         {isLoading && (
           <div className="animate-pulse rounded-2xl border border-black/8 bg-white p-6">
-            <div className="h-5 w-40 rounded bg-[#ebe9e6]" />
-            <div className="mt-4 h-4 w-64 rounded bg-[#ebe9e6]" />
+            <div className="h-5 w-40 rounded bg-[#e6e1d9]" />
+            <div className="mt-4 h-4 w-64 rounded bg-[#e6e1d9]" />
           </div>
         )}
 
         {!isLoading && !bookings.length && (
           <div className="rounded-2xl border border-black/8 bg-white px-6 py-16 text-center">
-            <Icon icon="solar:calendar-linear" width="34" className="mx-auto text-[#8a8682]" />
+            <Icon icon="solar:calendar-linear" width="34" className="mx-auto text-[#6f6975]" />
             <h2 className="mt-4 font-semibold">No booking requests yet</h2>
-            <p className="mt-2 text-sm text-[#817d79]">
+            <p className="mt-2 text-sm text-[#6f6975]">
               When a client requests one of your services, it will show up here.
             </p>
           </div>
@@ -152,7 +152,7 @@ export function BookingsInbox({ scope }: { scope?: "agency" }) {
                       {badge.label}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[#807c78]">
+                  <p className="mt-1 text-xs text-[#6f6975]">
                     {booking.client.name} · {format(booking.createdAt)}
                   </p>
                   <p className="mt-3 text-xs text-[#6b6763]">
@@ -169,7 +169,7 @@ export function BookingsInbox({ scope }: { scope?: "agency" }) {
                       </p>
                     )}
                   {booking.note && (
-                    <blockquote className="mt-3 rounded-xl bg-[#fcf8f5] px-4 py-3 text-sm leading-6 whitespace-pre-line text-[#4d4a46]">
+                    <blockquote className="mt-3 rounded-xl bg-[#faf7f2] px-4 py-3 text-sm leading-6 whitespace-pre-line text-[#4d4a46]">
                       {booking.note}
                     </blockquote>
                   )}
@@ -190,7 +190,7 @@ export function BookingsInbox({ scope }: { scope?: "agency" }) {
                         type="button"
                         disabled={busyId === booking.id}
                         onClick={() => void respond(booking, "decline")}
-                        className="h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold hover:bg-black/3 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="h-10 cursor-pointer rounded-full border border-black/10 px-4 text-xs font-semibold hover:bg-black/3 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Decline
                       </button>
@@ -198,7 +198,7 @@ export function BookingsInbox({ scope }: { scope?: "agency" }) {
                         type="button"
                         disabled={busyId === booking.id}
                         onClick={() => void respond(booking, "accept")}
-                        className="h-10 cursor-pointer rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                        className="h-10 cursor-pointer rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {busyId === booking.id ? "Working…" : "Accept & chat"}
                       </button>
@@ -207,7 +207,7 @@ export function BookingsInbox({ scope }: { scope?: "agency" }) {
                   {booking.status === "PAID" && booking.contractId && (
                     <Link
                       href={`/contracts?contractId=${booking.contractId}`}
-                      className="inline-flex h-10 items-center rounded-xl border border-black/10 px-4 text-xs font-semibold hover:bg-black/3"
+                      className="inline-flex h-10 items-center rounded-full border border-black/10 px-4 text-xs font-semibold hover:bg-black/3"
                     >
                       View contract
                     </Link>
@@ -215,7 +215,7 @@ export function BookingsInbox({ scope }: { scope?: "agency" }) {
                   {(booking.status === "ACCEPTED" || booking.status === "PAID") && booking.conversationId && (
                     <Link
                       href={`/messages?conversationId=${booking.conversationId}`}
-                      className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white"
                     >
                       <Icon icon="solar:chat-round-dots-linear" width="16" />
                       Open chat

@@ -101,7 +101,7 @@ export function DisputeEvidence({
         </p>
       )}
       {entries.data?.length === 0 && (
-        <p className="mt-1 text-xs text-[#77736f]">Nothing has been added yet.</p>
+        <p className="mt-1 text-xs text-[#6f6975]">Nothing has been added yet.</p>
       )}
       <ul className="mt-2 space-y-2">
         {entries.data?.map((entry) => (
@@ -115,7 +115,7 @@ export function DisputeEvidence({
           >
             <p className="flex flex-wrap justify-between gap-x-3 text-[11px]">
               <span className="font-semibold">{author(entry)}</span>
-              <span className="text-[#817d79]">{formatTime(entry.createdAt)}</span>
+              <span className="text-[#6f6975]">{formatTime(entry.createdAt)}</span>
             </p>
             <p className="mt-1 text-xs leading-5 break-words whitespace-pre-wrap text-[#4d4a46]">
               {entry.body}
@@ -137,7 +137,7 @@ export function DisputeEvidence({
               ? "What was agreed, what you received, and what your files show."
               : "What was agreed, what you delivered, and what your files show."
           }
-          className="mt-2 min-h-24 w-full resize-none rounded-xl border border-black/10 bg-white p-3 text-sm font-normal outline-none focus:border-[#e7773f]"
+          className="mt-2 min-h-24 w-full resize-none rounded-xl border border-black/10 bg-white p-3 text-sm font-normal outline-none focus:border-[#e8552a]"
         />
       </label>
       <div className="mt-2">
@@ -154,14 +154,14 @@ export function DisputeEvidence({
         </p>
       )}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[10px] text-[#817d79]">
+        <p className="text-[10px] text-[#6f6975]">
           Shared with CoverPro and the {other}. It can&apos;t be edited afterwards.
         </p>
         <button
           type="button"
           disabled={busy || body.trim().length < 10}
           onClick={() => void send()}
-          className="h-9 cursor-pointer rounded-lg bg-[#272624] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-9 cursor-pointer rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? "Sending…" : "Send"}
         </button>

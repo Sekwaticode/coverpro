@@ -70,7 +70,7 @@ export default async function TransactionsPage({
         }
       >
         <table className="w-full min-w-180 border-collapse text-left">
-          <thead className="bg-[#fdf9f7] text-[10px] font-semibold tracking-[.08em] text-[#817d79] uppercase">
+          <thead className="bg-[#faf7f2] text-[10px] font-semibold tracking-[.08em] text-[#6f6975] uppercase">
             <tr>
               <th className="px-5 py-3">Type</th>
               <th className="px-5 py-3">Description</th>
@@ -83,7 +83,7 @@ export default async function TransactionsPage({
             {transactions.map((transaction) => (
               <tr
                 key={`${transaction.type}-${transaction.id}`}
-                className="border-t border-black/6 text-xs hover:bg-[#fdf9f7]"
+                className="border-t border-black/6 text-xs hover:bg-[#faf7f2]"
               >
                 <td className="px-5 py-4">
                   <Badge
@@ -91,14 +91,14 @@ export default async function TransactionsPage({
                     tone={TYPE_TONE[transaction.type]}
                   />
                 </td>
-                <td className="max-w-64 px-5 py-4 text-[#76726e]">
+                <td className="max-w-64 px-5 py-4 text-[#6f6975]">
                   <span className="line-clamp-1">{transaction.description}</span>
                 </td>
-                <td className="px-5 py-4 text-[#76726e]">{transaction.party}</td>
+                <td className="px-5 py-4 text-[#6f6975]">{transaction.party}</td>
                 <td className="px-5 py-4 text-right font-semibold">
                   {formatCurrency(transaction.amount)}
                 </td>
-                <td className="px-5 py-4 text-[#8a8682]">
+                <td className="px-5 py-4 text-[#6f6975]">
                   {formatDate(transaction.createdAt)}
                 </td>
               </tr>

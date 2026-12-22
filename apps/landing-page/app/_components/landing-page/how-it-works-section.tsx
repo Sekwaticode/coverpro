@@ -5,7 +5,7 @@ import {
   UserRound,
 } from "lucide-react";
 
-import ArrowLink from "@/components/ui/hero-01-utils/arrow-link";
+import { PillLink } from "@/components/ui/pill-link";
 import { HowItWorksSteps, type HowItWorksStep } from "@/components/ui/how-it-works";
 import {
   BriefcaseIcon,
@@ -150,17 +150,12 @@ const audiences: Audience[] = [
 
 export function HowItWorksSection() {
   return (
-    <section id="how-it-works" className="scroll-mt-16 py-20 sm:py-24">
+    <section id="how-it-works" className="scroll-mt-20 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <SectionHeading
           align="center"
           eyebrow="How it works"
-          title={
-            <>
-              Every rand protected,{" "}
-              <span className="text-primary">from deposit to delivery.</span>
-            </>
-          }
+          title="Every rand protected, from deposit to delivery"
           description="TradeSafe, our escrow partner, holds the payment until the work is approved."
         />
 
@@ -186,9 +181,9 @@ export function HowItWorksSection() {
             >
               <HowItWorksSteps steps={steps} />
               <div className="mt-10 flex justify-center">
-                <ArrowLink href={cta.href} size="lg">
+                <PillLink href={cta.href}>
                   {cta.label}
-                </ArrowLink>
+                </PillLink>
               </div>
             </TabsContent>
           ))}

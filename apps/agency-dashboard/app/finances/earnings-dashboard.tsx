@@ -74,14 +74,14 @@ export function EarningsDashboard() {
 
   return (
     <AgencyShell>
-      <p className="text-xs font-semibold tracking-[0.14em] text-[#e66d31] uppercase">
+      <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
         Company earnings
       </p>
       <h1 className="mt-2 text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">Earnings</h1>
-      <p className="mt-2 max-w-2xl text-sm text-[#77736f]">
+      <p className="mt-2 max-w-2xl text-sm text-[#6f6975]">
         From approved milestones, after fees. TradeSafe releases each payment within 1 day to the
         bank account in{" "}
-        <Link href="/payout-details" className="font-semibold text-[#dd5c1b] hover:underline">
+        <Link href="/payout-details" className="font-semibold text-[#cf4a1c] hover:underline">
           Payouts
         </Link>
         .
@@ -92,7 +92,7 @@ export function EarningsDashboard() {
       <section className="mt-8 grid gap-4 md:grid-cols-3">
         {tiles.map(([label, value]) => (
           <article key={label} className="rounded-2xl border border-black/8 bg-white p-5">
-            <p className="text-xs text-[#807c78]">{label}</p>
+            <p className="text-xs text-[#6f6975]">{label}</p>
             <p className="mt-2 text-2xl font-semibold tracking-[-0.035em]">
               {value === undefined ? "..." : formatCurrency(value)}
             </p>
@@ -121,13 +121,13 @@ export function EarningsDashboard() {
           >
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{item.title}</p>
-              <p className="mt-1 truncate text-xs text-[#8a8682]">
+              <p className="mt-1 truncate text-xs text-[#6f6975]">
                 {item.client} · {new Date(item.date).toLocaleDateString("en-ZA")}
               </p>
             </div>
             <div className="text-right">
               <p className="text-sm font-semibold">{formatCurrency(item.amount)}</p>
-              <p className="mt-1 text-[10px] text-[#8a8682]">
+              <p className="mt-1 text-[10px] text-[#6f6975]">
                 {formatCurrency(item.grossAmount)} − {formatCurrency(item.feeAmount)} fees
               </p>
             </div>

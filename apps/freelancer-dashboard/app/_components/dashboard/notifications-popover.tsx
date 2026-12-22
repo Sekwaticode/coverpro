@@ -51,7 +51,7 @@ export function NotificationsPopover() {
         aria-haspopup="dialog"
         onClick={() => setOpen((current) => !current)}
         className={`relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#65625e] transition ${
-          open ? "bg-[#faece4] text-[#d85a1b]" : "hover:bg-black/5"
+          open ? "bg-[#fde9e0] text-[#cf4a1c]" : "hover:bg-black/5"
         }`}
       >
         <Icon
@@ -59,7 +59,7 @@ export function NotificationsPopover() {
           width="22"
         />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-[#e7753c] px-1 text-[8px] font-bold text-white">
+          <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-[#e8552a] px-1 text-[8px] font-bold text-white">
             {unreadCount}
           </span>
         )}
@@ -82,7 +82,7 @@ export function NotificationsPopover() {
             <header className="flex items-center justify-between border-b border-black/7 px-5 py-4">
               <div>
                 <h2 className="font-semibold">Notifications</h2>
-                <p className="mt-0.5 text-[11px] text-[#86827e]">
+                <p className="mt-0.5 text-[11px] text-[#6f6975]">
                   {unreadCount
                     ? `${unreadCount} unread updates`
                     : "You’re all caught up"}
@@ -92,7 +92,7 @@ export function NotificationsPopover() {
                 <button
                   type="button"
                   onClick={() => markAllRead()}
-                  className="cursor-pointer text-xs font-semibold text-[#dd5c1b] hover:underline"
+                  className="cursor-pointer text-xs font-semibold text-[#cf4a1c] hover:underline"
                 >
                   Mark all as read
                 </button>
@@ -106,9 +106,9 @@ export function NotificationsPopover() {
                     key={index}
                     className="flex animate-pulse gap-3.5 px-5 py-5"
                   >
-                    <span className="h-10 w-10 rounded-xl bg-[#f4e6de]" />
+                    <span className="h-10 w-10 rounded-xl bg-[#e6e1d9]" />
                     <span className="flex-1">
-                      <span className="block h-3 w-36 rounded bg-[#e7e4e1]" />
+                      <span className="block h-3 w-36 rounded bg-[#e6e1d9]" />
                       <span className="mt-3 block h-3 w-full rounded bg-[#f6ebe5]" />
                     </span>
                   </div>
@@ -122,18 +122,18 @@ export function NotificationsPopover() {
                     markRead(notification.id);
                     setOpen(false);
                   }}
-                  className={`relative flex gap-3.5 px-5 py-4 transition hover:bg-[#fbf5f2] ${
+                  className={`relative flex gap-3.5 px-5 py-4 transition hover:bg-[#f6f3ee] ${
                     index ? "border-t border-black/6" : ""
                   } ${notification.unread ? "bg-[#fbf2ed]" : "bg-white"}`}
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#dd5c1b] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#cf4a1c] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]">
                     <Icon icon={notification.icon} width="20" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold">
                       {notification.title}
                     </span>
-                    <span className="mt-1 block text-xs leading-5 text-[#787470]">
+                    <span className="mt-1 block text-xs leading-5 text-[#6f6975]">
                       {notification.description}
                     </span>
                     <span className="mt-1.5 block text-[11px] text-[#97938f]">
@@ -141,7 +141,7 @@ export function NotificationsPopover() {
                     </span>
                   </span>
                   {notification.unread && (
-                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#e7753c]" />
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#e8552a]" />
                   )}
                 </Link>
               ))}
@@ -149,13 +149,13 @@ export function NotificationsPopover() {
 
             {!isLoading && notifications.length === 0 && (
               <div className="px-6 py-10 text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#faece4] text-[#dd5c1b]">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#fde9e0] text-[#cf4a1c]">
                   <Icon icon="solar:bell-off-linear" width="24" />
                 </span>
                 <p className="mt-3 text-sm font-semibold">
                   No notifications yet
                 </p>
-                <p className="mt-1 text-xs text-[#86827e]">
+                <p className="mt-1 text-xs text-[#6f6975]">
                   New account and project updates will appear here.
                 </p>
               </div>
@@ -163,11 +163,11 @@ export function NotificationsPopover() {
 
             {isLoading ||
               (notifications.length !== 0 && (
-                <footer className="border-t border-black/7 bg-[#fdf9f7] p-3">
+                <footer className="border-t border-black/7 bg-[#faf7f2] p-3">
                   <Link
                     href="/notifications"
                     onClick={() => setOpen(false)}
-                    className="flex h-10 w-full items-center justify-center rounded-xl text-xs font-semibold text-[#d85a1b] hover:bg-[#faece4]"
+                    className="flex h-10 w-full items-center justify-center rounded-xl text-xs font-semibold text-[#cf4a1c] hover:bg-[#fde9e0]"
                   >
                     View all notifications
                   </Link>

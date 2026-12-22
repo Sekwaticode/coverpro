@@ -50,13 +50,13 @@ export function PublicServices({
 }) {
   return (
     <section id="services" className="scroll-mt-24 rounded-2xl border border-black/7 bg-white p-6 sm:p-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#e66d31]">Services</p>
+      <p className="text-xs font-mono uppercase tracking-[0.08em] text-[#b8401a]">Services</p>
       <h2 className={`${titleClassName ?? "text-2xl font-semibold"} mt-2`}>
         What {name.split(" ")[0]} offers
       </h2>
 
       {services.length === 0 ? (
-        <p className="mt-4 rounded-xl bg-[#faf5f1] p-4 text-sm text-[#77736f]">
+        <p className="mt-4 rounded-xl bg-[#faf5f1] p-4 text-sm text-[#6f6975]">
           {name} hasn&apos;t listed any services yet.
         </p>
       ) : (
@@ -65,7 +65,7 @@ export function PublicServices({
             <article key={service.id} className="rounded-2xl border border-black/8 p-5">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                 <div className="min-w-0">
-                  <span className="rounded-full bg-[#f8ede6] px-2.5 py-1 text-[11px] font-semibold text-[#d85a1b]">
+                  <span className="rounded-full bg-[#f8ede6] px-2.5 py-1 text-[11px] font-semibold text-[#cf4a1c]">
                     {service.category}
                   </span>
                   <h3 className="mt-3 text-lg font-semibold">{service.title}</h3>
@@ -75,14 +75,14 @@ export function PublicServices({
                 </div>
                 <div className="shrink-0 sm:text-right">
                   <p className="text-2xl font-semibold tracking-tight">{rand(service.price)}</p>
-                  <p className="text-xs text-[#85827e]">
+                  <p className="text-xs text-[#6f6975]">
                     {service.deliveryDays} {service.deliveryDays === 1 ? "day" : "days"} ·{" "}
                     {service.milestones.length}{" "}
                     {service.milestones.length === 1 ? "milestone" : "milestones"}
                   </p>
                   <Link
                     href={requestHref}
-                    className="mt-3 inline-flex rounded-xl bg-[#272624] px-4 py-2.5 text-sm font-semibold text-white! transition hover:bg-[#3e3c39]"
+                    className="mt-3 inline-flex rounded-full bg-[#1b1522] px-4 py-2.5 text-sm font-semibold text-white! transition hover:bg-[#362e40]"
                   >
                     Request this service
                   </Link>
@@ -90,7 +90,7 @@ export function PublicServices({
               </div>
 
               <details className="group mt-4">
-                <summary className="cursor-pointer list-none text-sm font-semibold text-[#d85a1b] marker:hidden">
+                <summary className="cursor-pointer list-none text-sm font-semibold text-[#cf4a1c] marker:hidden">
                   <span className="group-open:hidden">See what&apos;s included</span>
                   <span className="hidden group-open:inline">Hide details</span>
                 </summary>
@@ -105,11 +105,11 @@ export function PublicServices({
                           {index + 1}. {milestone.title}
                         </p>
                         {milestone.description && (
-                          <p className="mt-0.5 text-xs text-[#85827e]">{milestone.description}</p>
+                          <p className="mt-0.5 text-xs text-[#6f6975]">{milestone.description}</p>
                         )}
                       </div>
                       <p className="shrink-0 text-right text-xs text-[#6b6763]">
-                        <strong className="text-sm text-[#23211f]">{rand(milestone.amount)}</strong>
+                        <strong className="text-sm text-[#1b1522]">{rand(milestone.amount)}</strong>
                         <br />
                         {milestone.days} {milestone.days === 1 ? "day" : "days"}
                       </p>
@@ -119,7 +119,7 @@ export function PublicServices({
               </details>
             </article>
           ))}
-          <p className="flex gap-2 text-xs leading-5 text-[#77736f]">
+          <p className="flex gap-2 text-xs leading-5 text-[#6f6975]">
             <span aria-hidden="true">🔒</span>
             Nothing is charged when you request. If {name.split(" ")[0]} accepts, you chat first,
             then pay into TradeSafe escrow. They&apos;re paid per milestone, only when you approve.

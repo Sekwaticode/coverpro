@@ -24,12 +24,12 @@ export function LegalPage({
   sections,
 }: LegalPageProps) {
   return (
-    <div className="min-h-svh bg-[#fbf7f4] font-(family-name:--font-dm-sans) text-[#23211f]">
+    <div className="min-h-svh bg-[#f6f3ee] font-sans text-[#1b1522]">
       <Header />
       <main>
-        <section className="border-b border-[#e8cbbb] bg-[#f9e9e0]">
+        <section className="page-band border-b border-border">
           <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
-            <p className="text-xs font-semibold tracking-[0.18em] text-[#e56829] uppercase">
+            <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
               {eyebrow}
             </p>
             <h1 className="mt-4 max-w-4xl text-4xl leading-[1.05] font-semibold tracking-[-0.05em] sm:text-5xl lg:text-6xl">
@@ -38,7 +38,7 @@ export function LegalPage({
             <p className="mt-6 max-w-3xl text-base leading-7 text-[#706c67] sm:text-lg">
               {introduction}
             </p>
-            <p className="mt-7 text-sm font-medium text-[#d85a1b]">
+            <p className="mt-7 text-sm font-medium text-[#cf4a1c]">
               Last updated {updated}
             </p>
           </div>
@@ -47,7 +47,7 @@ export function LegalPage({
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[250px_minmax(0,760px)] lg:gap-20 lg:px-10 lg:py-20">
           <aside className="hidden lg:block">
             <div className="sticky top-28 rounded-2xl border border-black/8 bg-white p-5">
-              <p className="text-xs font-semibold tracking-[0.12em] text-[#86827e] uppercase">
+              <p className="text-xs tracking-[0.08em] text-[#6f6975] font-mono uppercase">
                 On this page
               </p>
               <nav className="mt-4 flex flex-col">
@@ -73,10 +73,10 @@ export function LegalPage({
                   index ? "mt-10 border-t border-black/8 pt-10" : ""
                 }`}
               >
-                <h2 className="text-2xl font-semibold tracking-[-0.035em] text-[#272624] sm:text-[1.75rem]">
+                <h2 className="text-2xl font-semibold tracking-[-0.035em] text-[#1b1522] sm:text-[1.75rem]">
                   {section.title}
                 </h2>
-                <div className="mt-4 space-y-4 text-[15px] leading-7 text-[#686460] [&_a]:font-medium [&_a]:text-[#d95a1b] [&_a]:underline [&_a]:underline-offset-3 [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-[#34322f] [&_ul]:ml-5 [&_ul]:list-disc [&_ul]:space-y-2">
+                <div className="mt-4 space-y-4 text-[15px] leading-7 text-[#686460] [&_a]:font-medium [&_a]:text-[#d95a1b] [&_a]:underline [&_a]:underline-offset-3 [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-[#2f2838] [&_ul]:ml-5 [&_ul]:list-disc [&_ul]:space-y-2">
                   {section.content}
                 </div>
               </section>
@@ -92,7 +92,7 @@ export function LegalPage({
               </p>
               <a
                 href="mailto:legal@coverpro.co.za"
-                className="mt-5 inline-flex rounded-xl bg-[#272624] px-4 py-2.5 text-sm font-semibold text-white! transition hover:bg-[#3e3c39]"
+                className="mt-5 inline-flex rounded-full bg-[#1b1522] px-4 py-2.5 text-sm font-semibold text-white! transition hover:bg-[#362e40]"
               >
                 Contact our team
               </a>

@@ -1,28 +1,16 @@
 import type { Metadata } from "next";
-import { DM_Sans, Fraunces, Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Manrope, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+const body = Manrope({ variable: "--font-body", subsets: ["latin"] });
 
-const DMSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
+const display = Bricolage_Grotesque({ variable: "--font-display-face", subsets: ["latin"] });
 
-const fraunces = Fraunces({
-  variable: "--font-Fraunces",
+const mono = Space_Mono({
+  variable: "--font-mono-face",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: ["400", "700"],
 });
 
 export const metadata: Metadata = {
@@ -39,7 +27,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-ZA"
-      className={`${geistSans.variable} ${fraunces.variable} ${DMSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${body.variable} ${display.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <ClerkProvider>{children}</ClerkProvider>

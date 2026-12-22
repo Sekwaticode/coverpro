@@ -180,7 +180,7 @@ export function ProjectCalendar({ role }: { role: DashboardRole }) {
                       ? "bg-white shadow-[inset_0_0_0_2px_var(--cpd-accent)]"
                       : outside
                         ? "hover:bg-[var(--cpd-soft)]"
-                        : "bg-[#fbf5f1] hover:bg-[var(--cpd-soft)]"
+                        : "bg-[#faf7f2] hover:bg-[var(--cpd-soft)]"
                   }`}
                 >
                   <span
@@ -262,7 +262,7 @@ export function ProjectCalendar({ role }: { role: DashboardRole }) {
                     <li key={event.id}>
                       <Link
                         href={eventHref(role, event)}
-                        className="cpd-focus block rounded-[13px] bg-[#fbf5f1] py-3 pr-3 pl-4 transition-colors hover:bg-[var(--cpd-soft)]"
+                        className="cpd-focus block rounded-[13px] bg-[#faf7f2] py-3 pr-3 pl-4 transition-colors hover:bg-[var(--cpd-soft)]"
                         style={{ boxShadow: `inset 4px 0 0 ${event.late ? "#a83232" : KINDS[event.kind].color}` }}
                       >
                         <span className="block text-sm leading-snug font-semibold">{event.title}</span>
@@ -294,7 +294,7 @@ export function ProjectCalendar({ role }: { role: DashboardRole }) {
                     <button
                       type="button"
                       onClick={() => goTo(event.date)}
-                      className="cpd-focus -mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-[#fbf5f1]"
+                      className="cpd-focus -mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-[#faf7f2]"
                     >
                       <span className="grid h-11 w-11 flex-none place-items-center content-center rounded-xl bg-[var(--cpd-soft)] leading-none text-[var(--cpd-text)]">
                         <b className="text-base">{Number(event.date.slice(8))}</b>

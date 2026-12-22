@@ -97,19 +97,19 @@ export function AgencyProfileView() {
     <>
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold tracking-[0.14em] text-[#e66d31] uppercase">
+          <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
             Public company profile
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
             {agency.name}
           </h1>
-          <p className="mt-2 text-sm text-[#77736f]">
+          <p className="mt-2 text-sm text-[#6f6975]">
             This is how clients see your company on CoverPro.
           </p>
         </div>
         <Link
           href="/profile/edit"
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white"
         >
           <Icon icon="solar:pen-2-linear" width="18" />
           Edit company profile
@@ -127,13 +127,13 @@ export function AgencyProfileView() {
                 className="mx-auto h-24 w-24 rounded-3xl object-cover"
               />
             ) : (
-              <span className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-[#cc5519] text-2xl font-semibold text-white">
+              <span className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-[#cf4a1c] text-2xl font-semibold text-white">
                 {getInitials(agency.name)}
               </span>
             )}
             <h2 className="mt-5 text-xl font-semibold">{agency.name}</h2>
             <p className="mt-1 text-sm text-[#7b7773]">{agency.specialty}</p>
-            <div className="mt-3 flex justify-center text-xs text-[#807c78]">
+            <div className="mt-3 flex justify-center text-xs text-[#6f6975]">
               <span className="inline-flex max-w-52 items-start gap-1.5 text-center">
                 <Icon
                   icon="solar:map-point-linear"
@@ -188,8 +188,8 @@ export function AgencyProfileView() {
 
         <div className="grid min-w-0 gap-6">
           <section className="overflow-hidden rounded-2xl border border-black/8 bg-white">
-            <div className="bg-[radial-gradient(circle_at_82%_18%,rgba(220,157,120,.35),transparent_34%),linear-gradient(135deg,#f7e5da,#fcf7f4)] p-6 sm:p-9">
-              <p className="text-xs font-semibold tracking-[0.13em] text-[#e66d31] uppercase">
+            <div className="bg-[radial-gradient(circle_at_82%_18%,rgba(220,157,120,.35),transparent_34%),linear-gradient(135deg,#f7e5da,#faf7f2)] p-6 sm:p-9">
+              <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
                 Available for selected projects
               </p>
               <h2 className="mt-4 max-w-3xl text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
@@ -203,13 +203,13 @@ export function AgencyProfileView() {
                   agency.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full bg-white/85 px-3 py-2 text-xs font-medium text-[#d85a1b]"
+                      className="rounded-full bg-white/85 px-3 py-2 text-xs font-medium text-[#cf4a1c]"
                     >
                       {tag}
                     </span>
                   ))
                 ) : (
-                  <span className="rounded-full bg-white/85 px-3 py-2 text-xs font-medium text-[#d85a1b]">
+                  <span className="rounded-full bg-white/85 px-3 py-2 text-xs font-medium text-[#cf4a1c]">
                     {NOT_AVAILABLE}
                   </span>
                 )}
@@ -223,7 +223,7 @@ export function AgencyProfileView() {
             detail={`${agency.portfolio.length} featured project${agency.portfolio.length === 1 ? "" : "s"}`}
           >
             {agency.portfolio.length === 0 ? (
-              <p className="py-8 text-center text-sm text-[#8a8682]">
+              <p className="py-8 text-center text-sm text-[#6f6975]">
                 No portfolio projects added yet.
               </p>
             ) : (
@@ -242,13 +242,13 @@ export function AgencyProfileView() {
                       <div className="absolute inset-0 bg-linear-to-t from-black/28 via-transparent to-transparent opacity-70" />
                     </div>
                     <div className="flex flex-1 flex-col p-5">
-                      <p className="text-[10px] font-semibold tracking-[0.12em] text-[#e66d31] uppercase">
+                      <p className="text-[10px] tracking-[0.08em] text-[#b8401a] font-mono uppercase">
                         {project.category}
                       </p>
-                      <h3 className="mt-2 line-clamp-2 text-base font-semibold tracking-[-0.015em] text-[#2d2b28]">
+                      <h3 className="mt-2 line-clamp-2 text-base font-semibold tracking-[-0.015em] text-[#2f2838]">
                         {project.title}
                       </h3>
-                      <p className="mt-2 line-clamp-3 text-xs leading-5 text-[#7c7874]">
+                      <p className="mt-2 line-clamp-3 text-xs leading-5 text-[#6f6975]">
                         {project.description}
                       </p>
                       <div className="mt-5 border-t border-black/7 pt-4">
@@ -257,7 +257,7 @@ export function AgencyProfileView() {
                             href={project.liveUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#dd5c1b] transition hover:text-[#a44414]"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#cf4a1c] transition hover:text-[#a44414]"
                           >
                             View live project
                             <Icon icon="solar:arrow-right-up-linear" width="15" />
@@ -308,7 +308,7 @@ function ProfileSection({
     <section className="rounded-2xl border border-black/8 bg-white p-5 sm:p-6">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-semibold tracking-[0.13em] text-[#e66d31] uppercase">
+          <p className="text-[10px] tracking-[0.08em] text-[#b8401a] font-mono uppercase">
             {eyebrow}
           </p>
           <h2 className="mt-2 text-xl font-semibold">{title}</h2>

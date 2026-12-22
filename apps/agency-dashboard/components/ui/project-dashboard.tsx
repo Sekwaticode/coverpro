@@ -320,7 +320,7 @@ function GaugeCard({ progress }: { progress: ProjectDashboardProps["progress"] }
 
 const ESCROW_TONE = {
   action: "bg-[#f7c3a3]",
-  active: "bg-[#e77840]",
+  active: "bg-[#e8552a]",
   queued: "cpd-hatch-dark",
 } as const;
 
@@ -376,7 +376,7 @@ function EscrowCard({ escrow }: { escrow: ProjectDashboardProps["escrow"] }) {
 const MILESTONE_TONE = {
   action: "bg-[var(--cpd-accent-deep)] text-white",
   active: "bg-[var(--cpd-soft)] text-[var(--cpd-text)]",
-  queued: "bg-[#f4f1ef] text-[#66625e]",
+  queued: "bg-[#f1ede6] text-[#66625e]",
   late: "bg-[#fdeceb] text-[#a83232]",
 } as const;
 
@@ -390,7 +390,7 @@ function UpcomingCard({ upcoming }: { upcoming: ProjectDashboardProps["upcoming"
             <li key={item.id}>
               <Link
                 href={item.href}
-                className="cpd-focus -mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-[#fdf7f3]"
+                className="cpd-focus -mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-[#faf7f2]"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{item.title}</span>
@@ -416,7 +416,7 @@ function UpcomingCard({ upcoming }: { upcoming: ProjectDashboardProps["upcoming"
 }
 
 const PROJECT_STATUS = {
-  PENDING: { label: "Pending", icon: CircleDashed, tone: "text-[#66625e] bg-[#f4f1ef]" },
+  PENDING: { label: "Pending", icon: CircleDashed, tone: "text-[#66625e] bg-[#f1ede6]" },
   ACTIVE: { label: "In progress", icon: LoaderCircle, tone: "text-[var(--cpd-text)] bg-[var(--cpd-soft)]" },
   COMPLETED: { label: "Completed", icon: CircleCheck, tone: "text-white bg-[var(--cpd-accent-deep)]" },
   CANCELLED: { label: "Cancelled", icon: CircleX, tone: "text-[#a83232] bg-[#fdeceb]" },
@@ -436,7 +436,7 @@ function ProjectsCard({ projects }: { projects: ProjectDashboardProps["projects"
               <li key={project.id}>
                 <Link
                   href={project.href}
-                  className="cpd-focus -mx-2 block rounded-xl px-2 py-2.5 transition-colors hover:bg-[#fdf7f3]"
+                  className="cpd-focus -mx-2 block rounded-xl px-2 py-2.5 transition-colors hover:bg-[#faf7f2]"
                 >
                   <span className="flex items-start gap-3">
                     <span className="min-w-0 flex-1">
@@ -495,7 +495,7 @@ function PaymentsCard({ payments }: { payments: ProjectDashboardProps["payments"
               <li key={payment.id}>
                 <Link
                   href={payment.href}
-                  className="cpd-focus -mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-[#fdf7f3]"
+                  className="cpd-focus -mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-[#faf7f2]"
                 >
                   <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[var(--cpd-soft)] text-[var(--cpd-text)]">
                     <Icon aria-hidden="true" className="h-4 w-4" />

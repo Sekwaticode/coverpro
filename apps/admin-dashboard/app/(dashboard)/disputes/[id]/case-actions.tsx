@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 const fieldClass =
-  "w-full rounded-xl border border-black/10 bg-white p-3 text-xs font-normal outline-none focus:border-[#e77840]";
+  "w-full rounded-xl border border-black/10 bg-white p-3 text-xs font-normal outline-none focus:border-[#e8552a]";
 const buttonClass =
-  "mt-3 h-10 w-full cursor-pointer rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50";
+  "mt-3 h-10 w-full cursor-pointer rounded-xl bg-[#1b1522] px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50";
 
 /** Posts to the dispute, then reloads the case and its chat. */
 const useDisputeAction = (disputeId: string) => {
@@ -94,7 +94,7 @@ export function AskForm({ disputeId, open }: { disputeId: string; open: boolean 
         className={`${fieldClass} min-h-24 resize-none`}
       />
       {!note && (
-        <p className="mt-1 text-[11px] leading-4 text-[#817d79]">
+        <p className="mt-1 text-[11px] leading-4 text-[#6f6975]">
           They get a notification and an email. Both sides can see the request and the answers.
         </p>
       )}
@@ -121,7 +121,7 @@ export function ChargeFeeForm({ disputeId }: { disputeId: string }) {
         }
       }}
     >
-      <p className="mb-3 text-[11px] leading-4 text-[#817d79]">
+      <p className="mb-3 text-[11px] leading-4 text-[#6f6975]">
         CoverPro is covering this. If the pro was at fault, charge them what TradeSafe took from
         CoverPro&apos;s wallet. It comes off their next bookings.
       </p>
@@ -189,7 +189,7 @@ export function ResolveForm({ disputeId, inEscrow }: { disputeId: string; inEscr
         placeholder="What you decided and why. Sent to both sides."
         className={`${fieldClass} min-h-28 resize-none`}
       />
-      <label className="mt-2 flex items-start gap-2 text-[11px] leading-4 text-[#76726e]">
+      <label className="mt-2 flex items-start gap-2 text-[11px] leading-4 text-[#6f6975]">
         <input
           type="checkbox"
           checked={cancelContract}

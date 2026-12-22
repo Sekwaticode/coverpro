@@ -65,7 +65,7 @@ export default async function AccountsPage({
         }
       >
         <table className="w-full min-w-180 border-collapse text-left">
-          <thead className="bg-[#fdf9f7] text-[10px] font-semibold tracking-[.08em] text-[#817d79] uppercase">
+          <thead className="bg-[#faf7f2] text-[10px] font-semibold tracking-[.08em] text-[#6f6975] uppercase">
             <tr>
               <th className="px-5 py-3">Account</th>
               <th className="px-5 py-3">Type</th>
@@ -79,7 +79,7 @@ export default async function AccountsPage({
             {accounts.map((account) => (
               <tr
                 key={account.id}
-                className="border-t border-black/6 text-xs hover:bg-[#fdf9f7]"
+                className="border-t border-black/6 text-xs hover:bg-[#faf7f2]"
               >
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
@@ -91,15 +91,15 @@ export default async function AccountsPage({
                         className="h-9 w-9 rounded-full object-cover"
                       />
                     ) : (
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e35e1c] text-[9px] font-semibold text-white">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e8552a] text-[9px] font-semibold text-white">
                         {initialsFor(account.name)}
                       </span>
                     )}
                     <strong>{account.name}</strong>
                   </div>
                 </td>
-                <td className="px-5 py-4 text-[#76726e]">{account.type}</td>
-                <td className="px-5 py-4 text-[#76726e]">{account.email}</td>
+                <td className="px-5 py-4 text-[#6f6975]">{account.type}</td>
+                <td className="px-5 py-4 text-[#6f6975]">{account.email}</td>
                 <td className="px-5 py-4">
                   <div className="flex flex-wrap gap-1.5">
                     {account.deleted && <Badge label="Deleted" tone="gray" />}
@@ -112,7 +112,7 @@ export default async function AccountsPage({
                     )}
                   </div>
                 </td>
-                <td className="px-5 py-4 text-[#8a8682]">
+                <td className="px-5 py-4 text-[#6f6975]">
                   {formatDate(account.createdAt)}
                 </td>
                 <td className="px-5 py-4">

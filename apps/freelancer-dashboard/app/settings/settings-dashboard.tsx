@@ -43,20 +43,20 @@ export function SettingsDashboard({
   };
 
   return (
-    <div className="min-h-svh bg-[#faf3ee] font-(family-name:--font-dm-sans) text-[#272624]">
+    <div className="min-h-svh bg-[#f6f3ee] font-sans text-[#1b1522]">
       <DashboardHeader />
       <main className="mx-auto max-w-360 px-5 py-8 sm:px-8 lg:py-10">
         <div className="grid items-start gap-6 xl:grid-cols-[240px_minmax(0,1fr)]">
           <WorkspaceSidebar />
           <div className="min-w-0">
             <div>
-              <p className="text-xs font-semibold tracking-[0.14em] text-[#e66d31] uppercase">
+              <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
                 Account center
               </p>
               <h1 className="mt-2 text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
                 Settings
               </h1>
-              <p className="mt-2 text-sm text-[#77736f]">
+              <p className="mt-2 text-sm text-[#6f6975]">
                 Manage your earnings, company, identity and security.
               </p>
             </div>

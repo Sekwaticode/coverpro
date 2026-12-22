@@ -60,20 +60,20 @@ export function SubmitWorkModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="fixed inset-0 z-60 grid place-items-center bg-[#201a17]/45 p-5 backdrop-blur-[2px]"
+        className="fixed inset-0 z-60 grid place-items-center bg-[#1b1522]/45 p-5 backdrop-blur-[2px]"
       >
         <div className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-8 text-center shadow-2xl">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fbe6da] text-[#d85a1b]">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fde9e0] text-[#cf4a1c]">
             <Icon name="check-circle" size={30} />
           </span>
           <h2 className="mt-5 text-xl font-semibold">Company work submitted</h2>
-          <p className="mt-2 text-sm leading-6 text-[#787470]">
+          <p className="mt-2 text-sm leading-6 text-[#6f6975]">
             Your submission was sent to {contract.client} for review.
           </p>
           <button
             type="button"
             onClick={onClose}
-            className="mt-6 h-11 w-full cursor-pointer rounded-xl bg-[#272624] text-sm font-semibold text-white"
+            className="mt-6 h-11 w-full cursor-pointer rounded-full bg-[#1b1522] text-sm font-semibold text-white"
           >
             Back to contracts
           </button>
@@ -87,7 +87,7 @@ export function SubmitWorkModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="submit-work-title"
-      className="fixed inset-0 z-60 grid place-items-center bg-[#201a17]/45 p-5 backdrop-blur-[2px]"
+      className="fixed inset-0 z-60 grid place-items-center bg-[#1b1522]/45 p-5 backdrop-blur-[2px]"
     >
       <form
         onSubmit={submitWork}
@@ -95,7 +95,7 @@ export function SubmitWorkModal({
       >
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-[#e66d31] uppercase">
+            <p className="text-xs tracking-wide text-[#b8401a] font-mono uppercase">
               Company milestone submission
             </p>
             <h2 id="submit-work-title" className="mt-2 text-xl font-semibold">
@@ -112,7 +112,7 @@ export function SubmitWorkModal({
           </button>
         </div>
         <div className="mt-5 rounded-xl bg-[#f9f1ec] p-4">
-          <p className="text-[11px] text-[#807c78]">{contract.client}</p>
+          <p className="text-[11px] text-[#6f6975]">{contract.client}</p>
           <p className="mt-1 text-sm font-semibold">
             {contract.currentMilestone}
           </p>
@@ -132,7 +132,7 @@ export function SubmitWorkModal({
             className={`mt-2 w-full resize-none rounded-xl border p-3 text-sm font-normal outline-none ${
               commentError
                 ? "border-[#c56b6b] focus:border-[#c56b6b]"
-                : "border-black/10 focus:border-[#e77840]"
+                : "border-black/10 focus:border-[#e8552a]"
             }`}
           />
         </label>
@@ -141,7 +141,7 @@ export function SubmitWorkModal({
             {commentError}
           </p>
         )}
-        <p className="mt-2 text-[10px] leading-5 text-[#817d79]">
+        <p className="mt-2 text-[10px] leading-5 text-[#6f6975]">
           Every milestone submission must include a clear review comment.
         </p>
         <label className="mt-4 block text-xs font-semibold">
@@ -152,7 +152,7 @@ export function SubmitWorkModal({
             value={deliveryLink}
             onChange={(event) => setDeliveryLink(event.target.value)}
             placeholder="https://…"
-            className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e77840]"
+            className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e8552a]"
           />
         </label>
         <div className="mt-4">
@@ -170,14 +170,14 @@ export function SubmitWorkModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-11 cursor-pointer rounded-xl border border-black/10 px-5 text-sm font-semibold"
+            className="h-11 cursor-pointer rounded-full border border-black/10 px-5 text-sm font-semibold"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={!comment.trim() || submitting}
-            className="h-11 cursor-pointer rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="h-11 cursor-pointer rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             {submitting ? "Submitting…" : "Submit company work"}
           </button>

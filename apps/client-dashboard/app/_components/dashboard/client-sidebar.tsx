@@ -47,7 +47,7 @@ export function ClientSidebar() {
       <section className="rounded-2xl border border-black/8 bg-white p-5">
         <div className="flex items-center gap-3">
           {!user ? (
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#cc5519] text-sm font-semibold text-white">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#cf4a1c] text-sm font-semibold text-white">
               ...
             </span>
           ) : (
@@ -64,7 +64,7 @@ export function ClientSidebar() {
             <h2 className="text-sm font-semibold">
               {!isLoaded ? "..." : user?.fullName}
             </h2>
-            <p className="mt-1 text-xs text-[#8a8682]">
+            <p className="mt-1 text-xs text-[#6f6975]">
               {profileMetaDataLoading
                 ? "..."
                 : profileMetaData && (profileMetaData.companyName ?? "Individual client")}
@@ -72,12 +72,12 @@ export function ClientSidebar() {
           </div>
         </div>
         <div className="mt-5 border-t border-black/7 pt-4">
-          <p className="text-[10px] font-semibold tracking-[.12em] text-[#82776c] uppercase">
+          <p className="text-[10px] tracking-[0.08em] text-[#82776c] font-mono uppercase">
             Client account
           </p>
           <Link
             href="/profile"
-            className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#dd5c1b] hover:underline"
+            className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#cf4a1c] hover:underline"
           >
             View profile
             <Icon icon="solar:arrow-right-up-linear" width="14" />
@@ -95,7 +95,7 @@ export function ClientSidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium ${active ? "bg-[#faece4] text-[#d85a1b]" : "text-[#6d6965] hover:bg-black/3"}`}
+              className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium ${active ? "bg-[#1b1522] text-white" : "text-[#6d6965] hover:bg-black/3"}`}
             >
               <Icon
                 icon={

@@ -38,8 +38,8 @@ type ClientBooking = {
 const badges: Record<BookingStatus, { label: string; className: string }> = {
   REQUESTED: { label: "Waiting for pro", className: "bg-[#fdf3dc] text-[#8a6214]" },
   ACCEPTED: { label: "Accepted – chat open", className: "bg-[#e8f3ea] text-[#3f7a4d]" },
-  DECLINED: { label: "Declined", className: "bg-[#f0eeec] text-[#7c7874]" },
-  CANCELLED: { label: "Cancelled", className: "bg-[#f0eeec] text-[#7c7874]" },
+  DECLINED: { label: "Declined", className: "bg-[#f1ede6] text-[#6f6975]" },
+  CANCELLED: { label: "Cancelled", className: "bg-[#f1ede6] text-[#6f6975]" },
   PAID: { label: "Paid – contract active", className: "bg-[#e3eefb] text-[#2f5f93]" },
 };
 
@@ -108,15 +108,15 @@ export function ClientBookings() {
       <PaymentReturnBanner />
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold tracking-[.14em] text-[#e66d31] uppercase">Hiring</p>
+          <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">Hiring</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-.045em] sm:text-4xl">My bookings</h1>
-          <p className="mt-2 text-sm text-[#77736f]">
+          <p className="mt-2 text-sm text-[#6f6975]">
             Services you&apos;ve requested. Once a pro accepts, chat with them to agree on the details.
           </p>
         </div>
         <Link
           href="/talent"
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white"
         >
           <Icon icon="solar:magnifer-linear" width="18" />
           Find pros
@@ -128,16 +128,16 @@ export function ClientBookings() {
       <div className="mt-6 grid gap-4">
         {isLoading && (
           <div className="animate-pulse rounded-2xl border border-black/8 bg-white p-6">
-            <div className="h-5 w-40 rounded bg-[#ebe9e6]" />
-            <div className="mt-4 h-4 w-64 rounded bg-[#ebe9e6]" />
+            <div className="h-5 w-40 rounded bg-[#e6e1d9]" />
+            <div className="mt-4 h-4 w-64 rounded bg-[#e6e1d9]" />
           </div>
         )}
 
         {!isLoading && !bookings.length && (
           <div className="rounded-2xl border border-black/8 bg-white px-6 py-16 text-center">
-            <Icon icon="solar:calendar-linear" width="34" className="mx-auto text-[#8a8682]" />
+            <Icon icon="solar:calendar-linear" width="34" className="mx-auto text-[#6f6975]" />
             <h2 className="mt-4 font-semibold">No bookings yet</h2>
-            <p className="mt-2 text-sm text-[#817d79]">
+            <p className="mt-2 text-sm text-[#6f6975]">
               Browse pros, open a profile, and request one of their services.
             </p>
           </div>
@@ -160,9 +160,9 @@ export function ClientBookings() {
                       {badge.label}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[#807c78]">
+                  <p className="mt-1 text-xs text-[#6f6975]">
                     {profileHref ? (
-                      <Link href={profileHref} className="font-semibold text-[#33312f] hover:underline">
+                      <Link href={profileHref} className="font-semibold text-[#2f2838] hover:underline">
                         {booking.pro?.name}
                       </Link>
                     ) : (
@@ -177,13 +177,13 @@ export function ClientBookings() {
                     </p>
                   )}
                   {booking.status === "DECLINED" && booking.declineReason && (
-                    <p className="mt-3 rounded-xl bg-[#fcf8f5] px-4 py-3 text-sm text-[#5f5b57]">
+                    <p className="mt-3 rounded-xl bg-[#faf7f2] px-4 py-3 text-sm text-[#5f5b57]">
                       “{booking.declineReason}”
                     </p>
                   )}
                   {booking.status === "ACCEPTED" && (
                     <p className="mt-3 flex gap-2 text-xs leading-5 text-[#6b6763]">
-                      <Icon icon="solar:shield-check-linear" width="16" className="mt-0.5 shrink-0 text-[#dd5c1b]" />
+                      <Icon icon="solar:shield-check-linear" width="16" className="mt-0.5 shrink-0 text-[#cf4a1c]" />
                       Agree on the details in the chat, then pay {rand(booking.price)} into
                       TradeSafe escrow. The pro is paid per milestone, only when you approve it.
                     </p>
@@ -201,7 +201,7 @@ export function ClientBookings() {
                   {booking.status === "PAID" && booking.contractId && (
                     <Link
                       href={`/contracts?contractId=${booking.contractId}`}
-                      className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-black/10 px-4 text-xs font-semibold hover:bg-black/3"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-full border border-black/10 px-4 text-xs font-semibold hover:bg-black/3"
                     >
                       View contract
                     </Link>
@@ -211,7 +211,7 @@ export function ClientBookings() {
                       type="button"
                       disabled={busyId === booking.id}
                       onClick={() => void cancel(booking)}
-                      className="h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold hover:bg-black/3 disabled:opacity-50"
+                      className="h-10 cursor-pointer rounded-full border border-black/10 px-4 text-xs font-semibold hover:bg-black/3 disabled:opacity-50"
                     >
                       Cancel request
                     </button>
@@ -220,7 +220,7 @@ export function ClientBookings() {
                     booking.conversationId && (
                       <Link
                         href={`/messages?conversationId=${booking.conversationId}`}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-black/10 px-4 text-xs font-semibold hover:bg-black/3"
+                        className="inline-flex h-10 items-center gap-1.5 rounded-full border border-black/10 px-4 text-xs font-semibold hover:bg-black/3"
                       >
                         <Icon icon="solar:chat-round-dots-linear" width="16" />
                         Chat
@@ -231,7 +231,7 @@ export function ClientBookings() {
                       type="button"
                       disabled={busyId === booking.id}
                       onClick={() => void pay(booking)}
-                      className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-[#272624] px-4 text-xs font-semibold text-white disabled:opacity-50"
+                      className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[#1b1522] px-4 text-xs font-semibold text-white disabled:opacity-50"
                     >
                       <Icon icon="solar:lock-keyhole-linear" width="16" />
                       {busyId === booking.id ? "Opening checkout…" : `Pay ${rand(booking.price)} into escrow`}

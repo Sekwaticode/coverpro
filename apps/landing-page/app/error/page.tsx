@@ -46,13 +46,13 @@ const Page = async ({ searchParams }: ErrorPageProps) => {
         <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#fff0ee] text-xl text-[#a04f47]">
           !
         </span>
-        <h1 className="mt-6 text-3xl font-semibold tracking-tight text-[#23211f]">
+        <h1 className="mt-6 text-3xl font-semibold tracking-tight text-[#1b1522]">
           {title}
         </h1>
-        <p className="mt-3 text-sm leading-6 text-[#797570]">{message}</p>
+        <p className="mt-3 text-sm leading-6 text-[#6f6975]">{message}</p>
         <Link
           href={signUpProblem ? "/signup" : "/login"}
-          className="mt-7 inline-flex h-12 w-full items-center justify-center rounded-xl bg-[#272624] text-sm font-semibold text-white! transition hover:bg-[#3e3c39]"
+          className="mt-7 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#1b1522] text-sm font-semibold text-white! transition hover:bg-[#362e40]"
         >
           {signUpProblem ? "Return to signup" : "Back to log in"}
         </Link>

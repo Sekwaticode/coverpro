@@ -42,7 +42,7 @@ export function SupportForm({ role }: { role: "client" | "freelancer" }) {
   };
 
   const field =
-    "mt-1 w-full rounded-xl border border-white/20 bg-white px-3 text-sm text-[#272624] outline-none focus:outline-2 focus:outline-[#f3b48f]";
+    "mt-1 w-full rounded-xl border border-white/20 bg-white px-3 text-sm text-[#1b1522] outline-none focus:outline-2 focus:outline-[#f3b48f]";
 
   return (
     <form onSubmit={send} className="mt-5 grid gap-3 text-sm text-[#fdf3ed]">

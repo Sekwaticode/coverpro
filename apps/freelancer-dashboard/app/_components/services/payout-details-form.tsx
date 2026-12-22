@@ -145,19 +145,19 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
   };
 
   const input =
-    "h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e67137] focus:ring-3 focus:ring-[#f6ddce]";
-  const label = "grid gap-2 text-xs font-semibold text-[#33312f]";
+    "h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]";
+  const label = "grid gap-2 text-xs font-semibold text-[#2f2838]";
   const bankName = (code: string | null) =>
     data?.banks.find((bank) => bank.code === code)?.name ?? code ?? "—";
   const idLabel = (idType: string | null) => (idType === "PASSPORT" ? "Passport" : "SA ID");
 
   return (
     <div>
-      <p className="text-xs font-semibold tracking-[.14em] text-[#e66d31] uppercase">Payouts</p>
+      <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">Payouts</p>
       <h1 className="mt-2 text-3xl font-semibold tracking-[-.045em] sm:text-4xl">
         Payout details
       </h1>
-      <p className="mt-2 max-w-2xl text-sm text-[#77736f]">
+      <p className="mt-2 max-w-2xl text-sm text-[#6f6975]">
         Where escrow pays you when a client approves a milestone. Your details are stored securely
         by TradeSafe, our escrow partner — CoverPro never stores your ID or account number. A 10%
         CoverPro fee and TradeSafe&apos;s processing fee (it depends on how the client pays) are
@@ -180,7 +180,7 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
       ) : isError ? (
         <p className="mt-6 text-sm text-[#a65050]">{error.message}</p>
       ) : data && !data.canManage ? (
-        <p className="mt-6 rounded-2xl border border-black/8 bg-white p-5 text-sm text-[#77736f]">
+        <p className="mt-6 rounded-2xl border border-black/8 bg-white p-5 text-sm text-[#6f6975]">
           {configured ? "Payouts are set up." : "Payouts aren't set up yet."} Only the company
           owner can view or change payout details.
         </p>
@@ -193,7 +193,7 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
               </span>
               <div>
                 <h2 className="font-semibold">Payouts are set up</h2>
-                <p className="text-xs text-[#807c78]">
+                <p className="text-xs text-[#6f6975]">
                   {data.details.verified ? "Verified by TradeSafe" : "TradeSafe verifies details before the first payout"}
                 </p>
               </div>
@@ -201,7 +201,7 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold hover:bg-black/3"
+              className="h-10 cursor-pointer rounded-full border border-black/10 px-4 text-xs font-semibold hover:bg-black/3"
             >
               Update details
             </button>
@@ -228,8 +228,8 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
                 `${accountTypeLabels[data.details.accountType ?? ""] ?? data.details.accountType ?? ""} ${data.details.accountNumberMasked ?? ""}`.trim() || "—",
               ],
             ].map(([term, value]) => (
-              <div key={term} className="rounded-xl bg-[#fcf8f5] px-4 py-3">
-                <dt className="text-[11px] font-semibold text-[#807c78]">{term}</dt>
+              <div key={term} className="rounded-xl bg-[#faf7f2] px-4 py-3">
+                <dt className="text-[11px] font-semibold text-[#6f6975]">{term}</dt>
                 <dd className="mt-0.5 font-medium break-all">{value}</dd>
               </div>
             ))}
@@ -249,7 +249,7 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
             focus={cardFocus}
             verified={Boolean(data.details?.verified)}
           />
-          <p className="mt-4 text-center text-xs text-[#807c78]">
+          <p className="mt-4 text-center text-xs text-[#6f6975]">
             Preview only. Details are sent straight to TradeSafe when you save.
           </p>
         </aside>
@@ -275,10 +275,10 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
                 onChange={set("email")}
                 readOnly={configured}
                 autoComplete="email"
-                className={`${input} ${configured ? "bg-[#f6f3f0] text-[#807c78]" : ""}`}
+                className={`${input} ${configured ? "bg-[#f6f3f0] text-[#6f6975]" : ""}`}
               />
               {configured && (
-                <span className="text-[11px] font-normal text-[#807c78]">
+                <span className="text-[11px] font-normal text-[#6f6975]">
                   TradeSafe doesn&apos;t allow changing this email.
                 </span>
               )}
@@ -385,7 +385,7 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="h-11 cursor-pointer rounded-xl px-4 text-sm font-semibold text-[#67635f] hover:bg-black/4"
+                className="h-11 cursor-pointer rounded-full px-4 text-sm font-semibold text-[#67635f] hover:bg-black/4"
               >
                 Cancel
               </button>
@@ -393,7 +393,7 @@ export function PayoutDetailsForm({ scope }: { scope?: "agency" }) {
             <button
               type="submit"
               disabled={saving}
-              className="h-11 cursor-pointer rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-11 cursor-pointer rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving ? "Saving with TradeSafe..." : "Save payout details"}
             </button>

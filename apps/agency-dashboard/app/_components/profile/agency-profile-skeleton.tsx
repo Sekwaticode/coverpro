@@ -1,5 +1,5 @@
 const Line = ({ className = "" }: { className?: string }) => (
-  <div className={`rounded-full bg-[#e5e2de] ${className}`} />
+  <div className={`rounded-full bg-[#e6e1d9] ${className}`} />
 );
 
 const Card = ({
@@ -29,7 +29,7 @@ export function AgencyProfileSkeleton() {
       <div className="mt-8 grid items-start gap-6 xl:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="grid gap-5">
           <Card className="p-6 text-center">
-            <div className="mx-auto h-24 w-24 rounded-3xl bg-[#efdace]" />
+            <div className="mx-auto h-24 w-24 rounded-3xl bg-[#e6e1d9]" />
             <Line className="mx-auto mt-5 h-5 w-32" />
             <Line className="mx-auto mt-3 h-3 w-24" />
             <Line className="mx-auto mt-3 h-3 w-36" />
@@ -101,7 +101,7 @@ export function AgencyProfileSkeleton() {
               {[0, 1].map((item) => (
                 <div key={item} className="rounded-xl border border-black/7 p-4">
                   <div className="flex items-center gap-4">
-                    <div className="h-12 w-12 shrink-0 rounded-full bg-[#efdace]" />
+                    <div className="h-12 w-12 shrink-0 rounded-full bg-[#e6e1d9]" />
                     <div className="flex-1">
                       <Line className="h-3 w-28" />
                       <Line className="mt-2 h-3 w-20" />

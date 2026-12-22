@@ -287,7 +287,7 @@ function TransactionMessage({
                 : "border-primary/30 bg-card/70"
             }`}
           >
-            <p className="text-[10px] font-semibold uppercase tracking-wide opacity-70">
+            <p className="text-[10px] font-mono uppercase tracking-wide opacity-70">
               Replying to
             </p>
             <p className="truncate text-xs opacity-80">
@@ -544,7 +544,7 @@ function EventFooter({
       </span>
       <Link
         href={href}
-        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground"
+        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground"
       >
         {action}
         <Icon name="arrow" size={12} />

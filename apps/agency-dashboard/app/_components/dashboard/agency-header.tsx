@@ -16,8 +16,8 @@ export function AgencyHeader() {
       <div className="mx-auto flex h-17 max-w-360 items-center gap-5 px-5 sm:px-8">
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <BrandMark />
-          <span className="hidden text-lg font-semibold tracking-tight sm:block">
-              Cover<span className="text-[#ee6c2b]">Pro</span>
+          <span className="hidden font-display text-xl font-bold tracking-[-0.03em] sm:block">
+              Cover<span className="text-[#e8552a]">Pro</span>
             </span>
         </Link>
 
@@ -29,9 +29,9 @@ export function AgencyHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-lg px-3 py-2 text-sm transition ${
+                className={`rounded-full px-3 py-2 text-sm transition ${
                   active
-                    ? "bg-[#faece4] font-semibold text-[#d85a1b]"
+                    ? "bg-[#1b1522] font-semibold text-white"
                     : "font-medium text-[#67635f] hover:bg-black/4"
                 }`}
               >

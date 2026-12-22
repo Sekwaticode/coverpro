@@ -68,14 +68,14 @@ export function InviteMemberModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="fixed inset-0 z-60 grid place-items-center bg-[#201a17]/45 p-5 backdrop-blur-[2px]"
+        className="fixed inset-0 z-60 grid place-items-center bg-[#1b1522]/45 p-5 backdrop-blur-[2px]"
       >
         <div className="relative max-h-[calc(100svh-2.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white p-8 text-center shadow-2xl">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fbe6da] text-[#d85a1b]">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fde9e0] text-[#cf4a1c]">
             <Icon name="team" size={29} />
           </span>
           <h2 className="mt-5 text-xl font-semibold">Invitation sent</h2>
-          <p className="mt-2 text-sm leading-6 text-[#787470]">
+          <p className="mt-2 text-sm leading-6 text-[#6f6975]">
             {email} was invited to join {agencyName}.{" "}
             {notifiedInApp
               ? "They've been notified in their dashboard and can accept it from there."
@@ -84,7 +84,7 @@ export function InviteMemberModal({
           <button
             type="button"
             onClick={onClose}
-            className="mt-6 h-11 w-full cursor-pointer rounded-xl bg-[#272624] text-sm font-semibold text-white"
+            className="mt-6 h-11 w-full cursor-pointer rounded-full bg-[#1b1522] text-sm font-semibold text-white"
           >
             Back to team
           </button>
@@ -98,7 +98,7 @@ export function InviteMemberModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="invite-title"
-      className="fixed inset-0 z-60 grid place-items-center bg-[#201a17]/45 p-5 backdrop-blur-[2px]"
+      className="fixed inset-0 z-60 grid place-items-center bg-[#1b1522]/45 p-5 backdrop-blur-[2px]"
     >
       <form
         onSubmit={invite}
@@ -106,7 +106,7 @@ export function InviteMemberModal({
       >
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-[#e66d31] uppercase">
+            <p className="text-xs tracking-wide text-[#b8401a] font-mono uppercase">
               Company membership
             </p>
             <h2 id="invite-title" className="mt-2 text-xl font-semibold">
@@ -122,7 +122,7 @@ export function InviteMemberModal({
             <Icon name="close" size={25} />
           </button>
         </div>
-        <p className="mt-4 text-sm leading-6 text-[#787470]">
+        <p className="mt-4 text-sm leading-6 text-[#6f6975]">
           Invited pros keep their personal accounts and choose whether
           to join your company.
         </p>
@@ -134,7 +134,7 @@ export function InviteMemberModal({
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder="pro@example.co.za"
-            className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e77840]"
+            className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e8552a]"
           />
         </label>
         <label className="mt-4 block text-xs font-semibold">
@@ -150,7 +150,7 @@ export function InviteMemberModal({
             <option>Business manager</option>
           </select>
         </label>
-        <div className="mt-4 rounded-xl bg-[#f9f1ed] p-4 text-xs leading-5 text-[#76726e]">
+        <div className="mt-4 rounded-xl bg-[#faf7f2] p-4 text-xs leading-5 text-[#6f6975]">
           Company members appear on the public roster after accepting and
           completing their profile. This does not assign them to client work.
         </div>
@@ -159,14 +159,14 @@ export function InviteMemberModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-11 cursor-pointer rounded-xl border border-black/10 px-5 text-sm font-semibold"
+            className="h-11 cursor-pointer rounded-full border border-black/10 px-5 text-sm font-semibold"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="h-11 cursor-pointer rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-11 cursor-pointer rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? "Sending…" : "Send invitation"}
           </button>

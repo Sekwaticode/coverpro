@@ -57,7 +57,7 @@ function Panel({
     <section className="overflow-hidden rounded-2xl border border-black/8 bg-white">
       <header className="border-b border-black/7 px-5 py-5 sm:px-6">
         <h2 className="text-lg font-semibold">{title}</h2>
-        <p className="mt-1 text-xs text-[#807c78]">{description}</p>
+        <p className="mt-1 text-xs text-[#6f6975]">{description}</p>
       </header>
       {children}
     </section>
@@ -68,7 +68,7 @@ function SavedNotice({ message }: { message: string }) {
   return (
     <p
       role="status"
-      className="rounded-xl bg-[#fae9e0] px-4 py-3 text-xs font-medium text-[#d85a1b]"
+      className="rounded-xl bg-[#fae9e0] px-4 py-3 text-xs font-medium text-[#cf4a1c]"
     >
       {message}
     </p>
@@ -150,28 +150,28 @@ export function OverviewPanel({
             key={item.title}
             type="button"
             onClick={() => onOpenSection(item.section)}
-            className="flex cursor-pointer items-center gap-4 rounded-xl border border-black/7 p-4 text-left transition hover:bg-[#fbf7f4]"
+            className="flex cursor-pointer items-center gap-4 rounded-xl border border-black/7 p-4 text-left transition hover:bg-[#f6f3ee]"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#faece4] text-[#dd5c1b]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fde9e0] text-[#cf4a1c]">
               <Icon icon={item.icon} width="20" />
             </span>
             <span className="min-w-0 flex-1">
               <strong className="block text-sm">{item.title}</strong>
-              <span className="mt-1 block text-xs text-[#807c78]">
+              <span className="mt-1 block text-xs text-[#6f6975]">
                 {item.detail}
               </span>
             </span>
             <Icon
               icon="solar:alt-arrow-right-linear"
               width="16"
-              className="text-[#8a8682]"
+              className="text-[#6f6975]"
             />
           </button>
         ))}
       </div>
-      <div className="border-t border-black/7 px-5 py-4 text-xs text-[#787470] sm:px-6">
+      <div className="border-t border-black/7 px-5 py-4 text-xs text-[#6f6975] sm:px-6">
         Bank details are under{" "}
-        <a href="/payout-details" className="font-semibold text-[#dd5c1b] hover:underline">
+        <a href="/payout-details" className="font-semibold text-[#cf4a1c] hover:underline">
           Payouts
         </a>
         .
@@ -421,7 +421,7 @@ export function ProfilePanel() {
         description="Manage the identity, positioning, and work clients see on your public profile."
       >
         <div className="p-5 sm:p-6">
-          <div className="h-32 animate-pulse rounded-xl bg-[#f0eeec]" />
+          <div className="h-32 animate-pulse rounded-xl bg-[#f1ede6]" />
         </div>
       </Panel>
     );
@@ -438,7 +438,7 @@ export function ProfilePanel() {
         className="grid gap-5 p-5 sm:p-6"
       >
         {saved && <SavedNotice message="Company profile changes saved." />}
-        <section className="flex flex-col gap-4 rounded-xl bg-[#faf3ee] p-4 sm:flex-row sm:items-center">
+        <section className="flex flex-col gap-4 rounded-xl bg-[#f6f3ee] p-4 sm:flex-row sm:items-center">
           {avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -447,14 +447,14 @@ export function ProfilePanel() {
               className="h-20 w-20 rounded-2xl object-cover"
             />
           ) : (
-            <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#cc5519] text-xl font-semibold text-white">
+            <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#cf4a1c] text-xl font-semibold text-white">
               ND
             </span>
           )}
           <div className="min-w-0">
             <h3 className="text-sm font-semibold">Company avatar</h3>
             <p
-              className={`mt-1 text-xs leading-5 ${hasAvatar ? "text-[#807c78]" : "text-[#a4453d]"}`}
+              className={`mt-1 text-xs leading-5 ${hasAvatar ? "text-[#6f6975]" : "text-[#a4453d]"}`}
             >
               {hasAvatar
                 ? "Upload a square JPG, PNG, or WebP image. Recommended size: 400 × 400px."
@@ -528,7 +528,7 @@ export function ProfilePanel() {
             rows={6}
             value={overview}
             onChange={(event) => setOverview(event.target.value)}
-            className="mt-2 w-full resize-none rounded-xl border border-black/10 p-3 text-sm font-normal outline-none focus:border-[#e77840]"
+            className="mt-2 w-full resize-none rounded-xl border border-black/10 p-3 text-sm font-normal outline-none focus:border-[#e8552a]"
           />
         </label>
         <section>
@@ -538,7 +538,7 @@ export function ProfilePanel() {
               value={agencyTags}
               onChange={(event) => setAgencyTags(event.target.value)}
               placeholder="Roofing, Brickwork, Waterproofing"
-              className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e77840]"
+              className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e8552a]"
             />
           </label>
           <p
@@ -552,7 +552,7 @@ export function ProfilePanel() {
             {tagList.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full bg-[#f8ece5] px-3 py-1.5 text-[10px] font-medium text-[#d85a1b]"
+                className="rounded-full bg-[#f8ece5] px-3 py-1.5 text-[10px] font-medium text-[#cf4a1c]"
               >
                 {tag}
               </span>
@@ -564,7 +564,7 @@ export function ProfilePanel() {
             <div>
               <h3 className="text-sm font-semibold">Portfolio</h3>
               <p
-                className={`mt-1 text-xs ${hasPortfolioItem ? "text-[#807c78]" : "text-[#a4453d]"}`}
+                className={`mt-1 text-xs ${hasPortfolioItem ? "text-[#6f6975]" : "text-[#a4453d]"}`}
               >
                 {hasPortfolioItem
                   ? "Showcase the strongest work completed by your company."
@@ -587,7 +587,7 @@ export function ProfilePanel() {
                   },
                 ])
               }
-              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-black/10 px-3 text-xs font-semibold"
+              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-black/10 px-3 text-xs font-semibold"
             >
               <Icon icon="solar:add-circle-linear" width="17" />
               Add project
@@ -608,7 +608,7 @@ export function ProfilePanel() {
                       className="aspect-[4/3] w-full rounded-xl object-cover"
                     />
                   ) : (
-                    <div className="flex aspect-[4/3] w-full items-center justify-center rounded-xl bg-[linear-gradient(135deg,#f4dfd3,#ebcab7)] text-[#d85a1b]">
+                    <div className="flex aspect-[4/3] w-full items-center justify-center rounded-xl bg-[linear-gradient(135deg,#f4dfd3,#ebcab7)] text-[#cf4a1c]">
                       <Icon icon="solar:gallery-wide-linear" width="28" />
                     </div>
                   )}
@@ -639,7 +639,7 @@ export function ProfilePanel() {
                   </p>
                 </div>
                 <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-                  <label className="text-[10px] font-semibold text-[#787470]">
+                  <label className="text-[10px] font-semibold text-[#6f6975]">
                     Project title
                     <input
                       value={project.title}
@@ -652,10 +652,10 @@ export function ProfilePanel() {
                           ),
                         )
                       }
-                      className="mt-1.5 h-10 w-full rounded-lg border border-black/10 px-3 text-xs font-normal text-[#272624] outline-none focus:border-[#e77840]"
+                      className="mt-1.5 h-10 w-full rounded-lg border border-black/10 px-3 text-xs font-normal text-[#1b1522] outline-none focus:border-[#e8552a]"
                     />
                   </label>
-                  <label className="text-[10px] font-semibold text-[#787470]">
+                  <label className="text-[10px] font-semibold text-[#6f6975]">
                     Category
                     <input
                       value={project.category}
@@ -668,10 +668,10 @@ export function ProfilePanel() {
                           ),
                         )
                       }
-                      className="mt-1.5 h-10 w-full rounded-lg border border-black/10 px-3 text-xs font-normal text-[#272624] outline-none focus:border-[#e77840]"
+                      className="mt-1.5 h-10 w-full rounded-lg border border-black/10 px-3 text-xs font-normal text-[#1b1522] outline-none focus:border-[#e8552a]"
                     />
                   </label>
-                  <label className="text-[10px] font-semibold text-[#787470] sm:col-span-2">
+                  <label className="text-[10px] font-semibold text-[#6f6975] sm:col-span-2">
                     Project description
                     <textarea
                       value={project.description}
@@ -686,10 +686,10 @@ export function ProfilePanel() {
                       }
                       rows={3}
                       placeholder="What did your company build, and what was the outcome?"
-                      className="mt-1.5 w-full resize-none rounded-lg border border-black/10 p-3 text-xs font-normal text-[#272624] outline-none focus:border-[#e77840]"
+                      className="mt-1.5 w-full resize-none rounded-lg border border-black/10 p-3 text-xs font-normal text-[#1b1522] outline-none focus:border-[#e8552a]"
                     />
                   </label>
-                  <label className="text-[10px] font-semibold text-[#787470] sm:col-span-2">
+                  <label className="text-[10px] font-semibold text-[#6f6975] sm:col-span-2">
                     Live link <span className="font-normal">(optional)</span>
                     <input
                       type="url"
@@ -704,7 +704,7 @@ export function ProfilePanel() {
                         )
                       }
                       placeholder="https://project.com"
-                      className="mt-1.5 h-10 w-full rounded-lg border border-black/10 px-3 text-xs font-normal text-[#272624] outline-none focus:border-[#e77840]"
+                      className="mt-1.5 h-10 w-full rounded-lg border border-black/10 px-3 text-xs font-normal text-[#1b1522] outline-none focus:border-[#e8552a]"
                     />
                   </label>
                 </div>
@@ -741,7 +741,7 @@ export function ProfilePanel() {
         <button
           type="submit"
           disabled={saving || !isComplete || !isDirty}
-          className="h-11 justify-self-start cursor-pointer rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-11 justify-self-start cursor-pointer rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save profile"}
         </button>
@@ -793,7 +793,7 @@ export function MembersPanel() {
                   className="h-10 w-10 shrink-0 rounded-full object-cover"
                 />
               ) : (
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e35e1c] text-xs font-semibold text-white">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8552a] text-xs font-semibold text-white">
                   {member.name
                     .split(" ")
                     .map((part) => part[0])
@@ -802,7 +802,7 @@ export function MembersPanel() {
               )}
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">{member.name}</p>
-                <p className="mt-1 text-xs text-[#807c78]">
+                <p className="mt-1 text-xs text-[#6f6975]">
                   {member.isOwner ? "Owner" : member.role}
                 </p>
               </div>
@@ -813,7 +813,7 @@ export function MembersPanel() {
       <div className="border-t border-black/7 p-5 sm:p-6">
         <a
           href="/team"
-          className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#272624] px-5 text-sm font-semibold text-white"
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-[#1b1522] px-5 text-sm font-semibold text-white"
         >
           <Icon icon="solar:users-group-rounded-linear" width="18" />
           Manage company team
@@ -850,7 +850,7 @@ export function VerificationPanel() {
         ) : verification?.isOwner ? (
           <IdentityVerification scope="agency" />
         ) : (
-          <p className="text-sm text-[#77736f]">
+          <p className="text-sm text-[#6f6975]">
             {verification?.identityVerified
               ? "The company owner is verified."
               : "The company owner hasn't verified their identity yet. Only they can do this."}
@@ -879,14 +879,14 @@ export function NotificationsPanel() {
             key={label}
             className="flex items-center gap-3 rounded-xl border border-black/7 p-4"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#faece4] text-[#dd5c1b]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#fde9e0] text-[#cf4a1c]">
               <Icon icon="solar:bell-linear" width="18" />
             </span>
             <span className="text-sm font-medium">{label}</span>
           </div>
         ))}
       </div>
-      <p className="border-t border-black/7 px-5 py-4 text-xs leading-5 text-[#807c78] sm:px-6">
+      <p className="border-t border-black/7 px-5 py-4 text-xs leading-5 text-[#6f6975] sm:px-6">
         Every team member sees these in the notification bell. The owner and business managers are
         also emailed about bookings, contracts, payments and unread messages.
       </p>
@@ -912,7 +912,7 @@ function Field({
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e77840]"
+        className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-sm font-normal outline-none focus:border-[#e8552a]"
       />
     </label>
   );
@@ -935,7 +935,7 @@ function SelectField({
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e77840]"
+        className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm font-normal outline-none focus:border-[#e8552a]"
       >
         {options.map((option) => (
           <option key={option}>{option}</option>

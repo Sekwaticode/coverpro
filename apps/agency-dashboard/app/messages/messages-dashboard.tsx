@@ -720,14 +720,14 @@ export function MessagesDashboard({
     <AgencyShell>
       <div className="mb-5 hidden items-end justify-between lg:flex">
         <div>
-          <p className="text-xs font-semibold tracking-[0.14em] text-[#e66d31] uppercase">
+          <p className="text-xs tracking-[0.08em] text-[#b8401a] font-mono uppercase">
             Client communication
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.045em]">
             Inbox
           </h1>
         </div>
-        <p className="text-xs text-[#807c78]">
+        <p className="text-xs text-[#6f6975]">
           {conversations.reduce((total, item) => total + item.unread, 0)} unread{" "}
           messages
         </p>

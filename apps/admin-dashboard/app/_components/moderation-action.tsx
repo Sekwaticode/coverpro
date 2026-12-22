@@ -53,7 +53,7 @@ export function ModerationAction({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`h-9 cursor-pointer rounded-xl border border-black/9 px-3 text-xs font-semibold whitespace-nowrap hover:bg-[#faf3ef] ${danger ? "text-[#9a5953]" : ""}`}
+        className={`h-9 cursor-pointer rounded-full border border-black/9 px-3 text-xs font-semibold whitespace-nowrap hover:bg-[#faf7f2] ${danger ? "text-[#9a5953]" : ""}`}
       >
         {label}
       </button>
@@ -73,7 +73,7 @@ export function ModerationAction({
             <h2 id="moderation-title" className="text-lg font-semibold">
               {title}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-[#77736f]">{description}</p>
+            <p className="mt-2 text-sm leading-6 text-[#6f6975]">{description}</p>
             {noteLabel && (
               <label className="mt-4 block text-xs font-semibold">
                 {noteLabel}
@@ -82,7 +82,7 @@ export function ModerationAction({
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
                   maxLength={2000}
-                  className="mt-2 min-h-28 w-full resize-none rounded-xl border border-black/10 p-3 text-sm font-normal outline-none focus:border-[#e77840]"
+                  className="mt-2 min-h-28 w-full resize-none rounded-xl border border-black/10 p-3 text-sm font-normal outline-none focus:border-[#e8552a]"
                 />
               </label>
             )}
@@ -96,7 +96,7 @@ export function ModerationAction({
                 type="button"
                 disabled={busy}
                 onClick={() => setOpen(false)}
-                className="h-10 cursor-pointer rounded-xl border border-black/10 px-4 text-xs font-semibold disabled:opacity-50"
+                className="h-10 cursor-pointer rounded-full border border-black/10 px-4 text-xs font-semibold disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -104,7 +104,7 @@ export function ModerationAction({
                 type="button"
                 disabled={busy || (Boolean(noteLabel) && note.trim().length < 10)}
                 onClick={() => void run()}
-                className={`h-10 cursor-pointer rounded-xl px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 ${danger ? "bg-[#9a5953]" : "bg-[#272624]"}`}
+                className={`h-10 cursor-pointer rounded-full px-4 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 ${danger ? "bg-[#9a5953]" : "bg-[#1b1522]"}`}
               >
                 {busy ? "Working…" : label}
               </button>

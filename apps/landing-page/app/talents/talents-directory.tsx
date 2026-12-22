@@ -32,7 +32,7 @@ const AVATAR_BACKGROUNDS = [
   "linear-gradient(135deg, #466b72, #73a2a8)",
   "linear-gradient(135deg, #6f668e, #a095bd)",
   "linear-gradient(135deg, #8b6f48, #bea071)",
-  "linear-gradient(135deg, #bc4e17, #e77840)",
+  "linear-gradient(135deg, #bc4e17, #e8552a)",
   "linear-gradient(135deg, #566f8c, #87a5c4)",
   "linear-gradient(135deg, #8c5366, #bd8094)",
   "linear-gradient(135deg, #5b6d91, #8d9dc0)",
@@ -120,7 +120,7 @@ function FilterControls({
         <select
           value={minRating}
           onChange={(event) => setMinRating(Number(event.target.value))}
-          className="h-11 rounded-xl border border-black/10 bg-white px-3 font-normal text-[#615e5a] outline-none focus:border-[#e77840]"
+          className="h-11 rounded-xl border border-black/10 bg-white px-3 font-normal text-[#615e5a] outline-none focus:border-[#e8552a]"
         >
           <option value={0}>Any rating</option>
           <option value={4.5}>4.5 and above</option>
@@ -134,7 +134,7 @@ function FilterControls({
         <select
           value={minSuccess}
           onChange={(event) => setMinSuccess(Number(event.target.value))}
-          className="h-11 rounded-xl border border-black/10 bg-white px-3 font-normal text-[#615e5a] outline-none focus:border-[#e77840]"
+          className="h-11 rounded-xl border border-black/10 bg-white px-3 font-normal text-[#615e5a] outline-none focus:border-[#e8552a]"
         >
           <option value={0}>Any success rate</option>
           <option value={90}>90% and above</option>
@@ -146,10 +146,10 @@ function FilterControls({
       <div className="border-t border-black/7 pt-6">
         <p className="text-sm font-semibold">Hourly rate</p>
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <label className="grid gap-1.5 text-xs font-medium text-[#7b7874]">
+          <label className="grid gap-1.5 text-xs font-medium text-[#6f6975]">
             Minimum
             <span className="relative">
-              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-[#7b7874]">
+              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-[#6f6975]">
                 R
               </span>
               <input
@@ -160,16 +160,16 @@ function FilterControls({
                 onChange={(event) =>
                   setMinHourlyRate(Math.max(0, Number(event.target.value)))
                 }
-                className="h-11 w-full rounded-xl border border-black/10 bg-white pr-2 pl-7 text-sm font-normal text-[#413f3c] outline-none focus:border-[#e77840]"
+                className="h-11 w-full rounded-xl border border-black/10 bg-white pr-2 pl-7 text-sm font-normal text-[#413f3c] outline-none focus:border-[#e8552a]"
                 placeholder="0"
                 aria-label="Minimum hourly rate"
               />
             </span>
           </label>
-          <label className="grid gap-1.5 text-xs font-medium text-[#7b7874]">
+          <label className="grid gap-1.5 text-xs font-medium text-[#6f6975]">
             Maximum
             <span className="relative">
-              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-[#7b7874]">
+              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-[#6f6975]">
                 R
               </span>
               <input
@@ -180,7 +180,7 @@ function FilterControls({
                 onChange={(event) =>
                   setMaxHourlyRate(Math.max(0, Number(event.target.value)))
                 }
-                className="h-11 w-full rounded-xl border border-black/10 bg-white pr-2 pl-7 text-sm font-normal text-[#413f3c] outline-none focus:border-[#e77840]"
+                className="h-11 w-full rounded-xl border border-black/10 bg-white pr-2 pl-7 text-sm font-normal text-[#413f3c] outline-none focus:border-[#e8552a]"
                 placeholder="Any"
                 aria-label="Maximum hourly rate"
               />
@@ -192,7 +192,7 @@ function FilterControls({
       <button
         type="button"
         onClick={resetFilters}
-        className="text-sm font-semibold text-[#cc5519] hover:underline"
+        className="text-sm font-semibold text-[#cf4a1c] hover:underline"
       >
         Reset all filters
       </button>
@@ -203,7 +203,7 @@ function FilterControls({
 function VerifiedBadge() {
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full bg-[#fceadf] px-2 py-1 text-[11px] font-semibold text-[#cc5519]"
+      className="inline-flex items-center gap-1 rounded-full bg-[#fceadf] px-2 py-1 text-[11px] font-semibold text-[#cf4a1c]"
       title="Identity verified"
     >
       <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true">
@@ -259,14 +259,14 @@ function TalentCard({ talent }: { talent: Talent }) {
             </div>
             <p className="shrink-0 text-sm font-semibold">
               R{talent.hourlyRate}
-              <span className="font-normal text-[#87837f]">/hr</span>
+              <span className="font-normal text-[#6f6975]">/hr</span>
             </p>
           </div>
           <p className="mt-1 truncate text-sm text-[#6c6965]">{talent.title}</p>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#7b7874]">
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#6f6975]">
             <span
               className={`h-2 w-2 rounded-full ${
-                talent.active ? "bg-[#e77840]" : "bg-[#b8b5b2]"
+                talent.active ? "bg-[#e8552a]" : "bg-[#b8b5b2]"
               }`}
             ></span>
             {talent.active ? "Available now" : "Currently busy"}
@@ -288,7 +288,7 @@ function TalentCard({ talent }: { talent: Talent }) {
         {talent.skills.slice(0, 6).map((skill) => (
           <span
             key={skill}
-            className="rounded-lg bg-[#f8f0eb] px-2.5 py-1.5 text-xs font-medium text-[#605c57]"
+            className="rounded-lg bg-[#f1ede6] px-2.5 py-1.5 text-xs font-medium text-[#605c57]"
           >
             {skill}
           </span>
@@ -297,25 +297,25 @@ function TalentCard({ talent }: { talent: Talent }) {
 
       <div className="mt-6 grid grid-cols-3 border-y border-black/7 py-4 text-center">
         <div>
-          <p className="text-sm font-semibold text-[#2e2c2a]">
+          <p className="text-sm font-semibold text-[#2f2838]">
             {talent.jobSuccess}%
           </p>
-          <p className="mt-1 text-[11px] text-[#898581]">Job success</p>
+          <p className="mt-1 text-[11px] text-[#6f6975]">Job success</p>
         </div>
         <div className="border-x border-black/7">
-          <p className="text-sm font-semibold text-[#2e2c2a]">
+          <p className="text-sm font-semibold text-[#2f2838]">
             {talent.completedProjects}
           </p>
-          <p className="mt-1 text-[11px] text-[#898581]">Projects completed</p>
+          <p className="mt-1 text-[11px] text-[#6f6975]">Projects completed</p>
         </div>
         <div>
-          <p className="flex items-center justify-center gap-1 text-sm font-semibold text-[#2e2c2a]">
+          <p className="flex items-center justify-center gap-1 text-sm font-semibold text-[#2f2838]">
             <span className="text-[#d3a439]" aria-hidden="true">
               ★
             </span>
             {talent.rating.toFixed(1)}
           </p>
-          <p className="mt-1 text-[11px] text-[#898581]">
+          <p className="mt-1 text-[11px] text-[#6f6975]">
             {talent.reviews} reviews
           </p>
         </div>
@@ -324,13 +324,13 @@ function TalentCard({ talent }: { talent: Talent }) {
       <div className="mt-5 flex gap-3">
         <Link
           href={`/talent/${talent.id}`}
-          className="flex-1 rounded-xl border border-black/10 px-4 py-2.5 text-center text-sm font-semibold transition hover:bg-[#faf3ef]"
+          className="flex-1 rounded-full border border-black/10 px-4 py-2.5 text-center text-sm font-semibold transition hover:bg-[#faf7f2]"
         >
           View profile
         </Link>
         <Link
           href={`/talent/${talent.id}#services`}
-          className="flex-1 rounded-xl bg-[#272624] px-4 py-2.5 text-center text-sm font-semibold text-white! transition hover:bg-[#3e3c39]"
+          className="flex-1 rounded-full bg-[#1b1522] px-4 py-2.5 text-center text-sm font-semibold text-white! transition hover:bg-[#362e40]"
         >
           See services
         </Link>
@@ -562,9 +562,9 @@ export function TalentsDirectory() {
 
   return (
     <>
-      <section className="border-b border-black/7 bg-[#f8e7de]">
+      <section className="page-band border-b border-border">
         <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-18 lg:px-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#e46526]">
+          <p className="text-xs font-mono uppercase tracking-[0.08em] text-[#e46526]">
             Freelancers &amp; service pros
           </p>
           <h1 className={`${styles.pageTitle} max-w-3xl`}>
@@ -576,7 +576,7 @@ export function TalentsDirectory() {
             province, reviews and rate.
           </p>
 
-          <label className="mt-8 flex max-w-2xl items-center gap-3 rounded-2xl border border-black/10 bg-white px-4 focus-within:border-[#e77840] focus-within:ring-3 focus-within:ring-white/60">
+          <label className="mt-8 flex max-w-2xl items-center gap-3 rounded-2xl border border-black/10 bg-white px-4 focus-within:border-[#e8552a] focus-within:ring-3 focus-within:ring-white/60">
             <svg
               viewBox="0 0 24 24"
               className="h-5 w-5 shrink-0 text-[#827e7a]"
@@ -643,7 +643,7 @@ export function TalentsDirectory() {
                   "Searching…"
                 ) : (
                   <>
-                    <strong className="text-[#2a2826]">{talents.length}</strong>{" "}
+                    <strong className="text-[#1b1522]">{talents.length}</strong>{" "}
                     verified pros
                   </>
                 )}
@@ -653,7 +653,7 @@ export function TalentsDirectory() {
                 <select
                   value={sort}
                   onChange={(event) => setSort(event.target.value as Sort)}
-                  className="h-10 rounded-xl border border-black/10 bg-white px-3 font-medium text-[#413f3c] outline-none focus:border-[#e77840]"
+                  className="h-10 rounded-xl border border-black/10 bg-white px-3 font-medium text-[#413f3c] outline-none focus:border-[#e8552a]"
                 >
                   <option value="recommended">Recommended</option>
                   <option value="rating">Highest rated</option>
@@ -679,7 +679,7 @@ export function TalentsDirectory() {
                 </div>
                 <div ref={sentinelRef} className="h-1" />
                 {isFetchingMore && (
-                  <p className="mt-6 text-center text-sm text-[#7b7874]">
+                  <p className="mt-6 text-center text-sm text-[#6f6975]">
                     Loading more professionals…
                   </p>
                 )}
@@ -689,13 +689,13 @@ export function TalentsDirectory() {
                 <p className="text-lg font-semibold">
                   No matching talent found
                 </p>
-                <p className="mt-2 text-sm text-[#7b7874]">
+                <p className="mt-2 text-sm text-[#6f6975]">
                   Try a broader search or reset your filters.
                 </p>
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mt-5 rounded-xl bg-[#272624] px-4 py-2.5 text-sm font-semibold text-white"
+                  className="mt-5 rounded-full bg-[#1b1522] px-4 py-2.5 text-sm font-semibold text-white"
                 >
                   Reset filters
                 </button>

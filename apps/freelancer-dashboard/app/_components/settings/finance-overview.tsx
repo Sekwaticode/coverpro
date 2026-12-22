@@ -100,7 +100,7 @@ export function FinanceOverview({
   return (
     <div className="grid gap-5">
       <section className="grid gap-4 md:grid-cols-2">
-        <article className="rounded-2xl bg-[#272624] p-5 text-white">
+        <article className="rounded-2xl bg-[#1b1522] p-5 text-white">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#d7a98f]">
             <Icon icon="solar:wallet-money-linear" width="21" />
           </span>
@@ -112,7 +112,7 @@ export function FinanceOverview({
           </p>
           <Link
             href="/payout-details"
-            className="mt-5 flex h-10 w-full items-center justify-center rounded-xl bg-white text-xs font-semibold text-[#272624]"
+            className="mt-5 flex h-10 w-full items-center justify-center rounded-xl bg-white text-xs font-semibold text-[#1b1522]"
           >
             Payout details
           </Link>
@@ -120,13 +120,13 @@ export function FinanceOverview({
 
         <article className="rounded-2xl border border-black/8 bg-white p-5">
           <div className="flex items-start justify-between">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fae7dc] text-[#d85a1b]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fde9e0] text-[#cf4a1c]">
               <Icon icon="solar:chart-2-linear" width="21" />
             </span>
             <button
               type="button"
               onClick={() => onOpenSection("earnings")}
-              className="cursor-pointer text-[11px] font-semibold text-[#dd5c1b] hover:underline"
+              className="cursor-pointer text-[11px] font-semibold text-[#cf4a1c] hover:underline"
             >
               View report
             </button>
@@ -134,13 +134,13 @@ export function FinanceOverview({
           <p className="mt-6 text-3xl font-semibold tracking-[-0.045em]">
             {earnings ? formatCurrency(earnings.lifetime) : "..."}
           </p>
-          <p className="mt-1 text-xs text-[#807c78]">Lifetime earnings</p>
+          <p className="mt-1 text-xs text-[#6f6975]">Lifetime earnings</p>
           <div className="mt-5 flex h-10 items-end gap-1.5">
             {series.length ? (
               series.map((item) => (
                 <span
                   key={item.month}
-                  className="flex-1 rounded-t bg-[#e77840]"
+                  className="flex-1 rounded-t bg-[#e8552a]"
                   style={{
                     height: `${Math.max(4, Math.round((item.total / chartMax) * 100))}%`,
                   }}
@@ -158,7 +158,7 @@ export function FinanceOverview({
       <section className="rounded-2xl border border-black/8 bg-white p-5 sm:p-6">
         <div>
           <h2 className="font-semibold">Quick actions</h2>
-          <p className="mt-1 text-xs text-[#807c78]">
+          <p className="mt-1 text-xs text-[#6f6975]">
             Jump straight to the things you manage most.
           </p>
         </div>
@@ -166,7 +166,7 @@ export function FinanceOverview({
           <button
             type="button"
             onClick={() => onOpenSection("verification")}
-            className="flex cursor-pointer items-center gap-3 rounded-xl border border-black/7 p-4 text-left hover:bg-[#fbf7f4]"
+            className="flex cursor-pointer items-center gap-3 rounded-xl border border-black/7 p-4 text-left hover:bg-[#f6f3ee]"
           >
             <Icon
               icon="solar:user-id-linear"
@@ -175,7 +175,7 @@ export function FinanceOverview({
             />
             <span className="min-w-0 flex-1">
               <strong className="block text-xs">Identity verification</strong>
-              <span className="mt-1 block truncate text-[11px] text-[#8a8682]">
+              <span className="mt-1 block truncate text-[11px] text-[#6f6975]">
                 {identityVerified ? "Verified" : "Not verified yet"}
               </span>
             </span>
@@ -183,7 +183,7 @@ export function FinanceOverview({
           </button>
           <Link
             href="/payout-details"
-            className="flex items-center gap-3 rounded-xl border border-black/7 p-4 text-left hover:bg-[#fbf7f4]"
+            className="flex items-center gap-3 rounded-xl border border-black/7 p-4 text-left hover:bg-[#f6f3ee]"
           >
             <Icon
               icon="solar:card-transfer-linear"
@@ -192,7 +192,7 @@ export function FinanceOverview({
             />
             <span className="min-w-0 flex-1">
               <strong className="block text-xs">Payout details</strong>
-              <span className="mt-1 block truncate text-[11px] text-[#8a8682]">
+              <span className="mt-1 block truncate text-[11px] text-[#6f6975]">
                 Where TradeSafe pays you
               </span>
             </span>
@@ -202,7 +202,7 @@ export function FinanceOverview({
             <button
               type="button"
               onClick={onDownloadStatement}
-              className="flex cursor-pointer items-center gap-3 rounded-xl border border-black/7 p-4 text-left hover:bg-[#fbf7f4]"
+              className="flex cursor-pointer items-center gap-3 rounded-xl border border-black/7 p-4 text-left hover:bg-[#f6f3ee]"
             >
               <Icon
                 icon="solar:document-text-linear"
@@ -211,7 +211,7 @@ export function FinanceOverview({
               />
               <span className="min-w-0 flex-1">
                 <strong className="block text-xs">Earnings statement</strong>
-                <span className="mt-1 block truncate text-[11px] text-[#8a8682]">
+                <span className="mt-1 block truncate text-[11px] text-[#6f6975]">
                   Download a PDF
                 </span>
               </span>
