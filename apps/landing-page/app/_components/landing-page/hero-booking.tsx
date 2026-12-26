@@ -123,8 +123,8 @@ export function HeroBooking() {
         delay={1.6}
       />
 
-      <div className="absolute bottom-2 left-1/2 hidden size-24 -translate-x-1/2 -rotate-12 items-center justify-center rounded-full bg-linear-to-br from-[#ff7a4d] to-[#dc431a] text-white/90 shadow-[6px_5px_0_#b23511,0_24px_40px_-12px_rgb(178_53_17/0.5)] sm:flex">
-        <span className="flex size-18 items-center justify-center rounded-full shadow-[inset_0_2px_5px_rgb(140_35_5/0.45)]">
+      <div className="absolute bottom-2 left-1/2 hidden size-24 -translate-x-1/2 -rotate-12 items-center justify-center rounded-full bg-linear-to-br from-[var(--seal-from,#ff7a4d)] to-[var(--seal-to,#dc431a)] text-white/90 shadow-[6px_5px_0_var(--seal-edge,#b23511),0_24px_40px_-12px_var(--seal-glow,rgb(178_53_17/0.5))] sm:flex">
+        <span className="flex size-18 items-center justify-center rounded-full shadow-[inset_0_2px_5px_var(--seal-inset,rgb(140_35_5/0.45))]">
           <Check className="size-10" strokeWidth={3} />
         </span>
       </div>

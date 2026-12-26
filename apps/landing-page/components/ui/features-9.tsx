@@ -17,7 +17,7 @@ export function Features() {
       <div className="mx-auto grid max-w-5xl border md:grid-cols-2">
         <div>
           <div className="p-6 sm:p-12">
-            <Tag>For all nine provinces</Tag>
+            <Tag tone="lime">For all nine provinces</Tag>
 
             <p className="mt-8 text-2xl font-semibold">
               Hire verified pros nearby or work fully remote.
@@ -39,7 +39,7 @@ export function Features() {
         </div>
         <div className="overflow-hidden border-t p-6 sm:p-12 md:border-0 md:border-l">
           <div className="relative z-10">
-            <Tag>Chat</Tag>
+            <Tag tone="pink">Chat</Tag>
 
             <p className="my-8 text-2xl font-semibold">
               Built-in messaging to keep every gig on track.
@@ -73,7 +73,7 @@ export function Features() {
         </div>
         <div className="relative col-span-full">
           <div className="absolute z-10 max-w-lg px-6 pt-6 pr-12 md:px-12 md:pt-12">
-            <Tag>Escrow activity (example)</Tag>
+            <Tag tone="orange">Escrow activity (example)</Tag>
 
             <p className="my-8 text-2xl font-semibold">
               Follow every milestone in real time.{" "}
@@ -118,11 +118,11 @@ const WorldMap = () => {
 const chartConfig = {
   funded: {
     label: "Funded",
-    color: "#ee6c2b",
+    color: "var(--chart-funded, #ee6c2b)",
   },
   released: {
     label: "Released",
-    color: "#f6a77d",
+    color: "var(--chart-released, #f6a77d)",
   },
 } satisfies ChartConfig;
 

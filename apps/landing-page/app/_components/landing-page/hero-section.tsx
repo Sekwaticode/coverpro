@@ -10,11 +10,11 @@ export function HeroSection() {
     <section className="overflow-hidden">
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pt-14 pb-20 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-10 lg:px-10 lg:pt-16 lg:pb-24">
         <div>
-          <Tag>Freelancers and service pros in South Africa</Tag>
+          <Tag tone="blue">Freelancers and service pros in South Africa</Tag>
 
           <h1 className="mt-7 text-[2.75rem] leading-[1.06] font-semibold tracking-[-0.04em] text-foreground sm:text-6xl xl:text-7xl">
             Hire trusted pros. Pay when it&apos;s{" "}
-            <span className="inline-block rounded-2xl bg-primary px-3 pb-1.5 whitespace-nowrap text-primary-foreground">
+            <span className="inline-block rounded-2xl bg-[var(--highlight,var(--primary))] px-3 pb-1.5 whitespace-nowrap text-primary-foreground">
               done right.
             </span>
           </h1>

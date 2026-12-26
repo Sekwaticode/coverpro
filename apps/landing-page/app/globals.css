@@ -129,3 +129,29 @@
     transform: translateY(calc(-100% - var(--gap)));
   }
 }
+
+/*
+ * Colourful tags. Off by default; a page turns them on with the
+ * `colorful-tags` class on a wrapper (the palette preview does).
+ */
+@layer components {
+  .colorful-tags [data-tag] {
+    border-color: transparent;
+    padding: 0.5rem 1.05rem;
+    font-size: 15px;
+    background: #ffffff;
+    color: #1a1a1a;
+  }
+  .colorful-tags [data-tag-dot] {
+    display: none;
+  }
+  .colorful-tags [data-tone="blue"] { background: #4b4ff5; color: #ffffff; }
+  .colorful-tags [data-tone="pink"] { background: #f79ac9; color: #1a1a1a; }
+  .colorful-tags [data-tone="lime"] { background: #c8ed6a; color: #1a1a1a; }
+  .colorful-tags [data-tone="black"] { background: #161616; color: #ffffff; }
+  .colorful-tags [data-tone="sky"] { background: #b7dcfa; color: #1a1a1a; }
+  .colorful-tags [data-tone="orange"] { background: #f97b45; color: #1a1a1a; }
+  .colorful-tags [data-tone="white"] { background: #ffffff; color: #1a1a1a; }
+  .colorful-tags [data-tone="mint"] { background: #9ee3c1; color: #1a1a1a; }
+  .colorful-tags [data-tone="yellow"] { background: #fcd65e; color: #1a1a1a; }
+}
