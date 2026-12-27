@@ -793,7 +793,7 @@ export function MembersPanel() {
                   className="h-10 w-10 shrink-0 rounded-full object-cover"
                 />
               ) : (
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8552a] text-xs font-semibold text-white">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#cf4a1c] text-xs font-semibold text-white">
                   {member.name
                     .split(" ")
                     .map((part) => part[0])

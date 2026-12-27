@@ -36,12 +36,7 @@ for (const path of PAGES) {
       .analyze();
     const serious = violations
       .filter(({ impact }) => impact === "serious" || impact === "critical")
-      .flatMap(({ id, nodes }) =>
-        nodes
-          // Known: white on the brand orange is 3.6:1, below the 4.5:1 that AA asks for.
-          .filter((node) => !(id === "color-contrast" && node.any[0]?.data?.bgColor === "#e8552a"))
-          .map((node) => `${id}: ${node.html.slice(0, 200)}`),
-      );
+      .flatMap(({ id, nodes }) => nodes.map((node) => `${id}: ${node.html.slice(0, 200)}`));
     expect.soft(serious).toEqual([]);
     expect(crashes).toEqual([]);
   });

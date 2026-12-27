@@ -1269,7 +1269,7 @@ function ClientTypeOption({
     >
       <span
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-          selected ? "bg-[#e8552a] text-white" : "bg-[#faf7f2] text-[#cf4a1c]"
+          selected ? "bg-[#cf4a1c] text-white" : "bg-[#faf7f2] text-[#cf4a1c]"
         }`}
       >
         <Icon icon={icon} width="20" />

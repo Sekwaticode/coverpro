@@ -43,7 +43,7 @@ These can't be finished in code.
 | 23 | Loading states | ✅ | Added page-level loading to the dashboards |
 | 24 | Empty states | 🟡 | Not reviewed screen by screen |
 | 25 | Form validation | ✅ | In the forms and again in the API |
-| 26 | Accessibility | 🟡 | Public pages are tested automatically; low-contrast text and an unlabelled slider fixed. White on the brand orange (`#e8552a`) is 3.6:1, below the recommended 4.5:1. Dashboards not tested |
+| 26 | Accessibility | 🟡 | Public pages are tested automatically; low-contrast text and an unlabelled slider fixed. White text now sits on the darker orange (`#cf4a1c`). Dashboards not tested |
 | 27 | Code optimisation | ✅ | Fixed: pro search asked Clerk for each person separately; now one cached request |
 | 28 | Image optimisation | 🟡 | Some images still skip Next's resizing |
 | 29 | Lazy loading | ✅ | Portfolio images and the QR code load when needed |

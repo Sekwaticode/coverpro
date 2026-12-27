@@ -118,7 +118,7 @@ function AgencyCard({ agency }: { agency: Agency }) {
             </h2>
             {agency.verified && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#fde9e0] px-2 py-1 text-[11px] font-semibold text-[#d4581a]">
-                <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#e8552a] text-white">
+                <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#cf4a1c] text-white">
                   <CheckIcon />
                 </span>
                 Verified
