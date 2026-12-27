@@ -173,7 +173,7 @@ export function LoginForm() {
     return (
       <div className="w-full max-w-md text-left">
         <div className="text-center">
-          <span className="inline-flex rounded-full bg-[#fde9e0] px-3 py-1.5 text-xs font-semibold text-[#cf4a1c]">
+          <span className="inline-flex rounded-full bg-[#fde9e0] px-3 py-1.5 text-xs font-semibold text-[#b8401a]">
             Security check
           </span>
           <h1 className={`${styles.formTitle} mt-4 text-[#1b1522]`}>
@@ -215,7 +215,7 @@ export function LoginForm() {
   return (
     <div className="w-full max-w-md text-left">
       <div className="text-center">
-        <span className="inline-flex rounded-full bg-[#fde9e0] px-3 py-1.5 text-xs font-semibold text-[#cf4a1c]">
+        <span className="inline-flex rounded-full bg-[#fde9e0] px-3 py-1.5 text-xs font-semibold text-[#b8401a]">
           Welcome back
         </span>
         <h1
@@ -342,7 +342,7 @@ export function LoginForm() {
 
         {status && (
           <p
-            className={`rounded-xl bg-[#fde9e0] px-4 py-3 text-center text-xs font-medium text-[#cf4a1c]
+            className={`rounded-xl bg-[#fde9e0] px-4 py-3 text-center text-xs font-medium text-[#b8401a]
               
               ${
                 isError

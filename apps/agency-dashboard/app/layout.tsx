@@ -15,6 +15,7 @@ const mono = Space_Mono({
 });
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "Company Dashboard | CoverPro",
   description: "Manage your construction company, crew and client projects on CoverPro.",
 };

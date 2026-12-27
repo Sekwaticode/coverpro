@@ -52,7 +52,8 @@ const common = {
 };
 
 const fromRepo = (folder: string) => ({
-  source: github(REPO, { branch: BRANCH, rootDirectory: `/${folder}` }),
+  // checkSuites: a push is only deployed once GitHub's checks (.github/workflows/ci.yml) pass.
+  source: github(REPO, { branch: BRANCH, rootDirectory: `/${folder}`, checkSuites: true }),
   build: {
     builder: "RAILPACK" as const,
     buildCommand: "npm run build",
@@ -149,7 +150,7 @@ export default defineRailway((ctx) => {
       env: { ...common, NEXT_PUBLIC_SERVER_URI: `${url.api}/api/v1`, ...env },
     });
 
-  const userSite = (name: string, folder: string, address: string) =>
+  const userSite = (name: string, folder: string, address: string, env = {}) =>
     website(name, folder, address, "/coverpro-logo.png", {
       NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: secret("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"),
       CLERK_SECRET_KEY: secret("CLERK_SECRET_KEY"),
@@ -157,6 +158,7 @@ export default defineRailway((ctx) => {
       NEXT_PUBLIC_FREELANCER_DASHBOARD: url.freelancer,
       NEXT_PUBLIC_CLIENT_DASHBOARD: url.client,
       NEXT_PUBLIC_AGENCY_DASHBOARD: url.agency,
+      ...env,
     });
 
   return project("coverpro", {
@@ -164,7 +166,8 @@ export default defineRailway((ctx) => {
       cache,
       nats,
       api,
-      userSite("landing", "landing-page", url.landing),
+      // The test site stays out of search engines.
+      userSite("landing", "landing-page", url.landing, { NEXT_PUBLIC_ALLOW_INDEXING: String(live) }),
       userSite("freelancer", "freelancer-dashboard", url.freelancer),
       userSite("client", "client-dashboard", url.client),
       userSite("agency", "agency-dashboard", url.agency),

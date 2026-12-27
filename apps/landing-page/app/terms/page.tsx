@@ -57,6 +57,35 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "payments",
+    title: "Prices, escrow and fees",
+    content: (
+      <>
+        <p>
+          Services are booked at the price and with the milestones shown on the
+          listing. The client pays the full price upfront into escrow held by
+          TradeSafe, an independent escrow provider. CoverPro doesn&apos;t hold the
+          money. TradeSafe&apos;s own terms also apply to payments.
+        </p>
+        <ul>
+          <li>
+            Money for a milestone is released after the client approves the work.
+            If the client doesn&apos;t respond within 7 days of the work being
+            submitted, it is approved automatically.
+          </li>
+          <li>
+            CoverPro charges a 10% platform fee, taken from the amount paid to the
+            pro or company. TradeSafe&apos;s processing fee also comes off payouts.
+          </li>
+          <li>
+            Either side can open a dispute while a contract is in progress. Money
+            stays in escrow while our team looks into it.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
     id: "cancellations",
     title: "Cancellations and refund fees",
     content: (
@@ -179,7 +208,7 @@ export default function TermsPage() {
       eyebrow="Terms of service"
       title="Clear expectations make better work possible."
       introduction="These Terms explain the rules for using CoverPro and the responsibilities shared by clients, pros, companies, and our platform."
-      updated="December 20, 2026"
+      updated="December 27, 2026"
       sections={sections}
     />
   );

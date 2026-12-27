@@ -1,0 +1,71 @@
+# Runs on every push and pull request. Railway waits for this before it deploys main
+# (checkSuites in .railway/railway.ts).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: services/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - name: Known vulnerabilities (high and critical fail)
+        run: npm audit --omit=dev --audit-level=high
+
+  website:
+    name: ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [landing-page, client-dashboard, freelancer-dashboard, agency-dashboard, admin-dashboard]
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Not real: the build only needs a key of the right shape (ci.example$ in base64).
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_Y2kuZXhhbXBsZSQ=
+      CLERK_SECRET_KEY: sk_test_not_a_real_key
+      NEXT_PUBLIC_SERVER_URI: http://localhost:4000/api/v1
+      NEXT_PUBLIC_LANDING_PAGE: http://localhost:3000
+      NEXT_PUBLIC_FREELANCER_DASHBOARD: http://localhost:3001
+      NEXT_PUBLIC_CLIENT_DASHBOARD: http://localhost:3002
+      NEXT_PUBLIC_AGENCY_DASHBOARD: http://localhost:3003
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/${{ matrix.app }}/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      # Includes the type check.
+      - run: npm run build
+      - name: Known vulnerabilities (high and critical fail)
+        run: npm audit --omit=dev --audit-level=high

@@ -7,6 +7,7 @@ import {
   rand,
 } from "../../_components/public-services";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { Header } from "../../_components/landing-page/header";
 import styles from "./profile.module.css";
 import Image from "next/image";
@@ -114,16 +115,17 @@ function periodFor(item: WorkHistoryItem) {
   return start === end ? `${start}` : `${start} — ${end}`;
 }
 
-async function getTalentProfile(id: string): Promise<TalentProfile | null> {
+// Cached for the request, because the page and its metadata both need it.
+const getTalentProfile = cache(async (id: string): Promise<TalentProfile | null> => {
   const response = await fetch(
-    `${process.env.NEXT_PUBLIC_SERVER_URI}/freelancer/profile/${id}`,
+    `${process.env.NEXT_PUBLIC_SERVER_URI}/freelancer/profile/${encodeURIComponent(id)}`,
     { cache: "no-store" },
   );
   if (response.status === 404) return null;
   if (!response.ok) return null;
   const result = await response.json();
   return result.data as TalentProfile;
-}
+});
 
 interface TalentProfilePageProps {
   params: Promise<{ id: string }>;
@@ -132,11 +134,16 @@ interface TalentProfilePageProps {
 export async function generateMetadata({
   params,
 }: TalentProfilePageProps): Promise<Metadata> {
-  const profile = await getTalentProfile((await params).id);
+  const { id } = await params;
+  const profile = await getTalentProfile(id);
+  if (!profile) return { title: "Pro profile | CoverPro" };
+  const title = `${profile.name} — ${profile.professional_title} | CoverPro`;
+  const description = profile.professional_description.slice(0, 160);
   return {
-    title: profile
-      ? `${profile.name} — ${profile.professional_title} | CoverPro`
-      : "Pro profile | CoverPro",
+    title,
+    description,
+    alternates: { canonical: `/talent/${id}` },
+    openGraph: { type: "profile", title, description, images: profile.avatarUrl ?? undefined },
   };
 }
 
@@ -368,6 +375,7 @@ export default async function TalentProfilePage({
                         <img
                           src={project.cover_image.url}
                           alt={project.title}
+                          loading="lazy"
                           className="h-full w-full object-cover"
                         />
                       </div>

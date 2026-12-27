@@ -15,6 +15,9 @@ const ACTIVE_CONTENT = /html|svg|xml|javascript|ecmascript/i;
 const ACTIVE_EXTENSION = /\.(x?html?|svg|xml|m?js)$/i;
 const OFFICE = /^application\/vnd\.openxmlformats-officedocument\./;
 
+export const isActiveContent = (fileName: string, mimeType: string) =>
+  ACTIVE_EXTENSION.test(fileName) || (ACTIVE_CONTENT.test(mimeType) && !OFFICE.test(mimeType));
+
 /**
  * Reads the `files` of a request body: [{ fileName, fileUrl }], where fileUrl is a base64
  * data URL. Only new files are accepted, never links. Type and size come from the data.
@@ -35,10 +38,7 @@ export const filesFrom = (body: unknown): StoredFile[] => {
       throw new ApiError(400, "One of the files is empty or couldn't be read.");
     }
     const mimeType = match[1]!.toLowerCase();
-    if (
-      ACTIVE_EXTENSION.test(fileName) ||
-      (ACTIVE_CONTENT.test(mimeType) && !OFFICE.test(mimeType))
-    ) {
+    if (isActiveContent(fileName, mimeType)) {
       throw new ApiError(400, `“${fileName}” can't be uploaded as is. Put it in a .zip file first.`);
     }
     const fileSize = Buffer.from(match[2]!, "base64").byteLength;

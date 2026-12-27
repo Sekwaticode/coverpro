@@ -10,6 +10,7 @@ import {
 } from "./messaging.service.js";
 import { requireText } from "../../config/constants.js";
 import { ApiError } from "../../utils/api-error.js";
+import { isActiveContent } from "../../utils/uploaded-files.js";
 
 export interface AttachmentInput {
   fileId: string;
@@ -92,6 +93,10 @@ export const createMessage: RequestHandler = asyncHandler(
 
       if (!match || match[1] !== attachment.mimeType) {
         throw new ApiError(400, "Attachment file is invalid.");
+      }
+
+      if (isActiveContent(attachment.fileName.trim(), attachment.mimeType)) {
+        throw new ApiError(400, "Web pages and scripts can't be sent as is. Put them in a .zip file first.");
       }
 
       const fileSize = Buffer.from(match[2]!, "base64").byteLength;

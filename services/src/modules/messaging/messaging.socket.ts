@@ -9,6 +9,7 @@ import {
 import { authenticateAccount } from "../../middleware/auth.middleware.js";
 import { corsOrigin } from "../../middleware/security.middleware.js";
 import { getAgencyIdForMember } from "../agency/agency.service.js";
+import { closeNotificationStreams } from "../notifications/notification.sse.js";
 
 type ConversationScope = "default" | "agency";
 
@@ -21,6 +22,9 @@ const userSockets = new Map<string, Set<string>>();
 // agencyId — presence and unread events reach the whole team, not just
 // whichever member happens to be connected.
 const scopeRoom = (id: string, scope: ConversationScope) => `user:${id}:${scope}`;
+
+/** Every connection of one person, whichever dashboard it came from. */
+const accountRoom = (accountId: string) => `account:${accountId}`;
 
 const getConversationUsers = async (
   userId: string,
@@ -107,7 +111,7 @@ export const initializeMessagingSocket = (server: HttpServer) => {
     }
     const selfRoomId = agencyId ?? userId;
     const partnerIds = [...new Set(participants.map((p) => p.userId))];
-    socket.join(scopeRoom(selfRoomId, scope));
+    socket.join([accountRoom(userId), scopeRoom(selfRoomId, scope)]);
     conversationIds.forEach((id) => socket.join(`conversation:${id}`));
 
     const sockets = userSockets.get(selfRoomId) ?? new Set<string>();
@@ -202,9 +206,10 @@ export const initializeMessagingSocket = (server: HttpServer) => {
   });
 };
 
-/** Drops someone's live connections, e.g. when they are suspended. */
+/** Drops someone's live connections, e.g. when they are suspended or leave a company. */
 export const disconnectUser = (userId: string) => {
-  io?.in(scopeRoom(userId, "default")).disconnectSockets(true);
+  io?.in(accountRoom(userId)).disconnectSockets(true);
+  closeNotificationStreams(userId);
 };
 
 export const emitConversationUpdate = async (

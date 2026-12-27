@@ -10,6 +10,7 @@ import { getAgencyIdForMember } from "../agency/agency.service.js";
 import {
   addAgencyNotificationClient,
   addNotificationClient,
+  trackNotificationStream,
 } from "./notification.sse.js";
 import { ApiError } from "../../utils/api-error.js";
 
@@ -101,21 +102,27 @@ export const notificationStream: RequestHandler = async (request, response) => {
     25_000,
   );
 
+  const cleanUp = [
+    () => clearInterval(heartbeat),
+    trackNotificationStream(request.auth!.userId, response),
+  ];
+  // Listens before the lookup below, so a visitor who leaves during it isn't kept forever.
+  let closed = false;
+  response.on("close", () => {
+    closed = true;
+    cleanUp.forEach((run) => run());
+  });
+
   const scope = requestedScope(request.query.scope);
   const agencyId = await resolveScopeAgencyId(
     request.auth!.userId,
     scope,
   ).catch(() => null);
+  if (closed) return;
 
-  const removeClient =
-    scope === "agency"
-      ? agencyId
-        ? addAgencyNotificationClient(agencyId, response)
-        : () => {}
-      : addNotificationClient(request.auth!.userId, response);
-
-  request.on("close", () => {
-    clearInterval(heartbeat);
-    removeClient();
-  });
+  if (scope !== "agency") {
+    cleanUp.push(addNotificationClient(request.auth!.userId, response));
+  } else if (agencyId) {
+    cleanUp.push(addAgencyNotificationClient(agencyId, response));
+  }
 };

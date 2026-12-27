@@ -17,6 +17,7 @@ import { dashboardRouter } from "../modules/dashboard/dashboard.route.js";
 import { workspaceRouter } from "../modules/workspace/workspace.route.js";
 import { accountRouter } from "../modules/account/account.route.js";
 import { bookingRouter } from "../modules/bookings/bookings.route.js";
+import { readinessHandler } from "./readiness.js";
 
 export const apiRouter = Router();
 
@@ -37,6 +38,9 @@ apiRouter.use("/meetings", meetingsRouter);
 apiRouter.use("/admin", adminRouter);
 apiRouter.use("/tradesafe", tradesafeRouter);
 
+apiRouter.get("/health/ready", readinessHandler);
+
+// Railway's deploy check: only says the process is up, so a database hiccup can't fail a deploy.
 apiRouter.get("/health", (request, response) => {
   const body: ApiResponse<{
     service: string;

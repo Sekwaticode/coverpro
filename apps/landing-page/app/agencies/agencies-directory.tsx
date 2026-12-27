@@ -486,6 +486,7 @@ export function AgenciesDirectory() {
               </div>
               <input
                 type="range"
+                aria-label="Highest hourly rate"
                 min="25"
                 max={RATE_CEILING}
                 step="5"
@@ -493,7 +494,7 @@ export function AgenciesDirectory() {
                 onChange={(event) => setMaxRate(Number(event.target.value))}
                 className="mt-4 w-full accent-[#cf4a1c]"
               />
-              <div className="mt-1 flex justify-between text-[11px] text-[#96938f]">
+              <div className="mt-1 flex justify-between text-[11px] text-[#6f6975]">
                 <span>R25/hr</span>
                 <span>R500+/hr</span>
               </div>
