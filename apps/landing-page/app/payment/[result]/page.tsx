@@ -1,8 +1,3 @@
-/**
- * Where TradeSafe sends a client after its checkout: /payment/success or /payment/failure,
- * as set in the TradeSafe app's settings. Anyone can open these addresses, so nothing here
- * marks a booking as paid: only TradeSafe's callback to the API does that.
- */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -27,7 +22,6 @@ export default async function PaymentPage({ params, searchParams }: PaymentPageP
 
   const failed =
     result !== "success" || (typeof reason === "string" && /fail|cancel|declin|error/i.test(reason));
-  // Only shown if it looks like a TradeSafe reference, so a link can't put other words here.
   const shownReference =
     typeof reference === "string" && /^[A-Z0-9]{4,16}$/i.test(reference) ? reference : null;
   const dashboard = process.env.NEXT_PUBLIC_CLIENT_DASHBOARD ?? "";
