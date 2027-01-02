@@ -76,7 +76,7 @@ export function LegalPage({
                 <h2 className="text-2xl font-semibold tracking-[-0.035em] text-[#1b1522] sm:text-[1.75rem]">
                   {section.title}
                 </h2>
-                <div className="mt-4 space-y-4 text-[15px] leading-7 text-[#686460] [&_a]:font-medium [&_a]:text-[#d95a1b] [&_a]:underline [&_a]:underline-offset-3 [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-[#2f2838] [&_ul]:ml-5 [&_ul]:list-disc [&_ul]:space-y-2">
+                <div className="mt-4 space-y-4 text-[15px] leading-7 text-[#686460] [&_a]:font-medium [&_a]:text-[#b8401a] [&_a]:underline [&_a]:underline-offset-3 [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-[#2f2838] [&_ul]:ml-5 [&_ul]:list-disc [&_ul]:space-y-2">
                   {section.content}
                 </div>
               </section>

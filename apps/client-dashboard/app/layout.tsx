@@ -16,6 +16,7 @@ const mono = Space_Mono({
 });
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: {
     default: "Client Dashboard | CoverPro",
     template: "%s | CoverPro",

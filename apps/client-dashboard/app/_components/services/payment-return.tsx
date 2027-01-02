@@ -48,7 +48,11 @@ export function PaymentReturnBanner() {
   const [awaiting, setAwaiting] = useState<Awaiting | null>(null);
 
   // localStorage only exists in the browser, so it's read after the first render.
-  useEffect(() => setAwaiting(readAwaiting()), []);
+  useEffect(() => {
+    // The landing page's /payment/failure sends people here: there's no payment to wait for.
+    if (new URLSearchParams(window.location.search).get("payment") === "failed") forget();
+    setAwaiting(readAwaiting());
+  }, []);
 
   const { data: bookings } = useQuery<BookingState[]>({
     queryKey: ["client-bookings"],

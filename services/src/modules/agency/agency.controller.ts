@@ -1,8 +1,10 @@
 import { RequestHandler } from "express";
 import { asyncHandler } from "../../utils/async-handler.js";
 import { ApiError } from "../../utils/api-error.js";
+import { optionalLink } from "../../utils/profile-input.js";
 import { ApiResponse } from "../../types/common.types.js";
 import { requireText } from "../../config/constants.js";
+import { disconnectUser } from "../messaging/messaging.socket.js";
 import {
   AgencyData,
   cancelAgencyInvitation,
@@ -98,7 +100,8 @@ const parsePortfolio = (value: unknown): UpdateAgencyPortfolioInput[] => {
         typeof item.description === "string" ? item.description : undefined,
         `Portfolio project ${index + 1} description`,
       ),
-      liveUrl: typeof item.liveUrl === "string" ? item.liveUrl.trim() || undefined : undefined,
+      liveUrl:
+        optionalLink(item.liveUrl, `Portfolio project ${index + 1} link`) ?? undefined,
       coverImage,
     };
   });
@@ -465,10 +468,12 @@ export const removeAgencyMemberHandler: RequestHandler = asyncHandler(
     const auth = requireAgencyAuth(request);
     const agency = await requireAgencyOwner(auth.userId);
 
-    await removeAgencyMember(
+    const removedId = await removeAgencyMember(
       agency.id,
       requireText(request.params.memberId, "Member"),
     );
+    // Open connections would keep receiving the company's chats and notifications.
+    disconnectUser(removedId);
 
     response.status(200).json({
       success: true,

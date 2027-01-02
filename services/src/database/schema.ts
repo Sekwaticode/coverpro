@@ -113,7 +113,7 @@ export const freelancer_portfolios = pgTable("freelancer_portfolios", {
     .notNull(),
   created_at: timestamp("created_at", { withTimezone: true }).defaultNow(),
   updated_at: timestamp("updated_at", { withTimezone: true }).defaultNow(),
-});
+}, (table) => [index("freelancer_portfolios_freelancer_idx").on(table.freelancer_id)]);
 
 export const freelancerMetadataRelations = relations(
   freelancer_metadata,
@@ -300,6 +300,8 @@ export const notifications = pgTable(
       "notifications_target_check",
       sql`(${table.recipient_id} IS NOT NULL) <> (${table.agency_id} IS NOT NULL)`,
     ),
+    index("notifications_recipient_created_idx").on(table.recipient_id, table.created_at),
+    index("notifications_agency_created_idx").on(table.agency_id, table.created_at),
   ],
 );
 
@@ -1151,7 +1153,7 @@ export const agency_portfolios = pgTable("agency_portfolios", {
     .notNull(),
   created_at: timestamp("created_at", { withTimezone: true }).defaultNow(),
   updated_at: timestamp("updated_at", { withTimezone: true }).defaultNow(),
-});
+}, (table) => [index("agency_portfolios_agency_idx").on(table.agency_id)]);
 
 export const agency_members = pgTable("agency_members", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -1166,7 +1168,7 @@ export const agency_members = pgTable("agency_members", {
   created_at: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
-});
+}, (table) => [index("agency_members_agency_idx").on(table.agency_id)]);
 
 export const agency_invitations = pgTable(
   "agency_invitations",
@@ -1259,7 +1261,12 @@ export const tradesafe_transactions = pgTable("tradesafe_transactions", {
   updated_at: timestamp("updated_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
-});
+}, (table) => [
+  index("tradesafe_transactions_contract_idx").on(table.contract_id),
+  index("tradesafe_transactions_booking_idx").on(table.booking_id),
+  index("tradesafe_transactions_client_idx").on(table.client_id),
+  index("tradesafe_transactions_updated_idx").on(table.updated_at),
+]);
 
 /** A client inviting a specific pro (freelancer) or agency to apply to a job. */
 export const job_invitations = pgTable(
@@ -1403,7 +1410,7 @@ export const service_bookings = pgTable(
     ),
   ],
 );
-
+
 /** A client's request to cancel an active contract; the pro accepts or declines. */
 export const contract_cancellation_requests = pgTable(
   "contract_cancellation_requests",

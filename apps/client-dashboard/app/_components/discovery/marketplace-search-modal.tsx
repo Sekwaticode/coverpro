@@ -358,7 +358,7 @@ export function SearchResult({
           />
         ) : (
           <span
-            className={`flex h-11 w-11 shrink-0 items-center justify-center bg-[#e8552a] text-xs font-semibold text-white ${
+            className={`flex h-11 w-11 shrink-0 items-center justify-center bg-[#cf4a1c] text-xs font-semibold text-white ${
               agency ? "rounded-xl" : "rounded-full"
             }`}
           >

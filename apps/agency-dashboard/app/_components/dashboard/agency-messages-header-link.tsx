@@ -22,7 +22,7 @@ export function AgencyMessagesHeaderLink() {
     >
       <Icon name="message" size={22} active={active} />
       {unreadCount > 0 && (
-        <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-[#e8552a] px-1 text-[8px] font-bold text-white">
+        <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-[#cf4a1c] px-1 text-[8px] font-bold text-white">
           {unreadCount}
         </span>
       )}

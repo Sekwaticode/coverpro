@@ -17,6 +17,7 @@ import {
   reviews,
 } from "../../database/schema.js";
 import { ApiError } from "../../utils/api-error.js";
+import { keepOwnImage, type StoredImage } from "../../utils/profile-input.js";
 import { imageKit } from "../../config/imageKit.js";
 import { env } from "../../config/env.js";
 import { sendNotification } from "../../events/publisher.js";
@@ -27,7 +28,6 @@ import { getJSSContribution } from "../freelancer/freelancer.service.js";
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 
-type StoredImage = { imageId: string; url: string };
 
 export interface AgencyPortfolioItem {
   id: string;
@@ -591,6 +591,7 @@ const isDataUrl = (value: string): boolean => value.startsWith("data:image/");
 const resolveAgencyImages = async (
   ownerId: string,
   input: UpdateAgencyInput,
+  ownImages: StoredImage[],
 ) => {
   const uploadedFileIds: string[] = [];
 
@@ -598,12 +599,7 @@ const resolveAgencyImages = async (
     image: ImageInput,
     prefix: string,
   ): Promise<StoredImage> => {
-    if (!isDataUrl(image.url)) {
-      if (!image.imageId) {
-        throw new ApiError(400, "An image could not be resolved.");
-      }
-      return { imageId: image.imageId, url: image.url };
-    }
+    if (!isDataUrl(image.url)) return keepOwnImage(image.imageId, ownImages);
 
     if (!env.imageKitPrivateKey) {
       throw new ApiError(503, "Image uploads are not configured.");
@@ -655,6 +651,10 @@ export const updateAgencyProfile = async (
   const { avatarImage, portfolio, uploadedFileIds } = await resolveAgencyImages(
     input.ownerId,
     input,
+    [
+      ...(existing.avatarImage ? [existing.avatarImage] : []),
+      ...existing.portfolio.map((item) => item.coverImage),
+    ],
   );
 
   let result: Omit<
@@ -1190,6 +1190,7 @@ export const removeAgencyMember = async (
   }
 
   await db.delete(agency_members).where(eq(agency_members.id, memberId));
+  return member.freelancerId;
 };
 
 export interface MyAgencyInvitation {

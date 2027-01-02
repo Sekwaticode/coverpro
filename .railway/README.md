@@ -71,6 +71,7 @@ Read the plan first. The first one should only create things.
 - [ ] In TradeSafe's sandbox, the callback URL is `https://api.sekwaticode.co.za/api/v1/tradesafe/callback?token=<TRADESAFE_CALLBACK_SECRET>`.
 - [ ] Add an admin. From `services/`, with `DATABASE_URL` in `.env` temporarily set to the new database: `npm run admin -- add you@example.com "Your Name"`. Then sign in to the admin site.
 - [ ] Sign up as a pro and as a client, then publish, book, accept, pay, submit and approve.
+- [ ] `cd e2e && npm install && npm run smoke` passes.
 - [ ] Two browsers: chat messages and notifications arrive without refreshing.
 
 Emails are only written to the logs while testing.

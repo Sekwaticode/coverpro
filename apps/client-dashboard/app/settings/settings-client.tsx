@@ -7,10 +7,14 @@ import type {
   TOTPResource,
 } from "@clerk/shared/types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { format } from "timeago.js";
 import { DeleteAccount } from "../_components/settings/delete-account";
+
+// Loaded only when someone sets up two-factor sign-in.
+const QRCodeSVG = dynamic(() => import("qrcode.react").then((module) => module.QRCodeSVG), { ssr: false });
 
 const extractClerkError = (error: unknown): string => {
   if (error && typeof error === "object" && "errors" in error) {
@@ -701,11 +705,12 @@ function TwoFactorSection() {
               manually, then confirm with the 6-digit code it generates.
             </p>
             {totp.uri && (
-              <img
-                src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(totp.uri)}`}
-                alt="Authenticator QR code"
-                width={180}
-                height={180}
+              // Drawn in the browser: this holds the secret, so it must never go to another site.
+              <QRCodeSVG
+                value={totp.uri}
+                title="Authenticator QR code"
+                size={180}
+                marginSize={2}
                 className="rounded-xl border border-black/8"
               />
             )}

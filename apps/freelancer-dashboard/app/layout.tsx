@@ -16,6 +16,7 @@ const mono = Space_Mono({
 });
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "Pro Dashboard | CoverPro",
   description: "Offer your services, take bookings and get paid through escrow.",
 };

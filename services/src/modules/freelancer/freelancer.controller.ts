@@ -2,6 +2,7 @@ import { requireVerifiedOwner } from "../identity/identity.service.js";
 import { hasPayoutDetails } from "../tradesafe/tradesafe.payouts.js";
 import { RequestHandler } from "express";
 import { ApiError } from "../../utils/api-error.js";
+import { optionalLink } from "../../utils/profile-input.js";
 import { asyncHandler } from "../../utils/async-handler.js";
 import { ApiResponse } from "../../types/common.types.js";
 import { FreelancerProfileData, SaveFreelancerProfileInput } from "./@types.js";
@@ -153,10 +154,7 @@ export const upsertFreelanceProfile: RequestHandler = asyncHandler(
             portfolio.description,
             "Portfolio description",
           ),
-          live_url:
-            typeof portfolio.live_url === "string" && portfolio.live_url.trim()
-              ? portfolio.live_url.trim()
-              : null,
+          live_url: optionalLink(portfolio.live_url, "Portfolio link"),
           cover_image: {
             imageId,
             url: imageUrl,

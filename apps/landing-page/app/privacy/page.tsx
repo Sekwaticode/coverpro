@@ -15,18 +15,37 @@ const sections: LegalSection[] = [
       <>
         <p>
           We collect information you provide when you create an account,
-          complete a profile, post or apply for work, communicate with other
+          complete a profile, publish or book a service, communicate with other
           users, or contact support.
         </p>
         <ul>
           <li>
             <strong>Account information:</strong> name, email address, country,
-            password credentials, and account type.
+            sign-in details, and account type. Passwords are handled by our
+            sign-in provider; we never see them.
           </li>
           <li>
             <strong>Profile and marketplace information:</strong> skills,
             experience, portfolio details, company information, services, bookings,
             reviews, and project history.
+          </li>
+          <li>
+            <strong>Messages and files:</strong> chats with other users, files
+            you send, submitted work, and dispute statements.
+          </li>
+          <li>
+            <strong>Identity checks (pros and company owners):</strong> with your
+            consent, your document details and a selfie are sent to VerifyNow,
+            which checks them, for South African IDs with Home Affairs. We keep
+            the result and a scrambled code that shows if the same document is
+            used on another account. We don&apos;t keep the ID number or the
+            images.
+          </li>
+          <li>
+            <strong>Payments and payouts:</strong> payments are made on
+            TradeSafe&apos;s pages, so we never receive card numbers. Bank details
+            for payouts are passed on to TradeSafe and stored there. We keep
+            records of amounts, dates and payment status.
           </li>
           <li>
             <strong>Technical information:</strong> browser, device, IP address,
@@ -68,10 +87,23 @@ const sections: LegalSection[] = [
       <>
         <p>
           Public profile information and marketplace activity are visible to
-          other users as described in the product. We may share necessary
-          information with service providers that help us host, secure, analyze,
-          and support the platform.
+          other users as described in the product. We share only what is needed with
+          the providers that help us run CoverPro:
         </p>
+        <ul>
+          <li>TradeSafe: escrow payments, refunds and payouts;</li>
+          <li>VerifyNow: identity checks;</li>
+          <li>Clerk: accounts and sign-in;</li>
+          <li>Railway and Neon: hosting and the database;</li>
+          <li>ImageKit: images and files;</li>
+          <li>Resend: email;</li>
+          <li>Daily: video calls;</li>
+          <li>One Minute Logs: technical logs;</li>
+          <li>
+            Anthropic: milestone suggestions, using only the service details a pro
+            types in when they ask for one.
+          </li>
+        </ul>
         <p>
           We may also disclose information when required by law, to protect
           users or the platform, or as part of a merger, financing, acquisition,
@@ -92,6 +124,12 @@ const sections: LegalSection[] = [
           it was collected.
         </p>
         <p>
+          When you delete your account, we remove your profile, listings,
+          notifications, identity check results and sign-in. Records of contracts,
+          payments, reviews and messages stay, because the other side and the law
+          may need them.
+        </p>
+        <p>
           We use reasonable administrative, technical, and organizational
           safeguards. No online system is completely secure, so we cannot
           guarantee absolute security.
@@ -105,10 +143,15 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          You may update your account and profile information through your
-          settings. Depending on where you live, you may have rights to access,
-          correct, delete, restrict, or receive a copy of your personal
-          information.
+          You can update your profile and delete your account in your settings.
+          Company owners can write to us to close their company first.
+        </p>
+        <p>
+          Under South Africa&apos;s Protection of Personal Information Act (POPIA)
+          you may ask what we hold about you, have it corrected or deleted, object
+          to its use, and withdraw consent. You may also complain to the{" "}
+          <a href="https://inforegulator.org.za">Information Regulator</a>. People
+          elsewhere may have similar rights under their own laws.
         </p>
         <p>
           To make a privacy request, email{" "}
@@ -125,9 +168,9 @@ const sections: LegalSection[] = [
     title: "International data",
     content: (
       <p>
-        CoverPro is designed for a global community. Information may
-        be processed in countries other than your own. Where required, we use
-        appropriate safeguards for international transfers.
+        Some of our providers store or process information outside South Africa,
+        including in the European Union and the United States. Where required, we
+        use appropriate safeguards for international transfers.
       </p>
     ),
   },
@@ -159,7 +202,7 @@ export default function PrivacyPage() {
       eyebrow="Your information"
       title="Privacy should feel straightforward."
       introduction="This policy explains what information CoverPro collects, why we use it, when it may be shared, and the choices available to you."
-      updated="July 25, 2026"
+      updated="December 27, 2026"
       sections={sections}
     />
   );

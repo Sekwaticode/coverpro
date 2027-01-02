@@ -64,10 +64,13 @@ export default clerkMiddleware(async (auth, request) => {
       return redirectToLanding("/error?reason=wrong_dashboard");
     }
 
-    const isEditingProfile = request.nextUrl.pathname === "/profile/edit";
+    // The profile can't be saved without payout details, so new pros need both pages.
+    const isOnboardingPage = ["/profile/edit", "/payout-details"].includes(
+      request.nextUrl.pathname,
+    );
 
     if (!account.data.isOnboarded) {
-      if (isEditingProfile) {
+      if (isOnboardingPage) {
         return NextResponse.next();
       }
 

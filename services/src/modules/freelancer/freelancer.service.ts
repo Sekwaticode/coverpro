@@ -19,6 +19,8 @@ import {
 import { getAgencyIdentityForMember } from "../agency/agency.service.js";
 import { env } from "../../config/env.js";
 import { ApiError } from "../../utils/api-error.js";
+import { getPublicUsers } from "../../utils/public-users.js";
+import { keepOwnImage, type StoredImage } from "../../utils/profile-input.js";
 import { imageKit } from "../../config/imageKit.js";
 import { randomUUID } from "crypto";
 import { redis } from "../../config/redis.js";
@@ -381,6 +383,7 @@ export const getFreelancerEarningsCertificateData = async (
 const uploadPortfolioImages = async (
   userId: string,
   portfolios: PortfolioData[],
+  ownImages: StoredImage[],
 ) => {
   if (!env.imageKitPrivateKey) {
     throw new ApiError(503, "Portfolio image uploads are not configured.");
@@ -392,7 +395,10 @@ const uploadPortfolioImages = async (
   try {
     for (const portfolio of portfolios) {
       if (!portfolio.cover_image.url.startsWith("data:image/")) {
-        uploadedPortfolios.push(portfolio);
+        uploadedPortfolios.push({
+          ...portfolio,
+          cover_image: keepOwnImage(portfolio.cover_image.imageId, ownImages),
+        });
         continue;
       }
 
@@ -437,6 +443,7 @@ export const saveFreelancerProfile = async (
   const { uploadedPortfolios, uploadedFileIds } = await uploadPortfolioImages(
     input.userId,
     input.portfolios,
+    existingImages.map(({ cover_image }) => cover_image),
   );
 
   let profile: FreelancerProfileData;
@@ -717,20 +724,11 @@ export const searchPublicFreelancers = async (
   const hasMore = rows.length === limit;
   if (!rows.length || !env.clerkSecretKey) return { results: [], hasMore: false };
 
-  const clerk = createClerkClient({ secretKey: env.clerkSecretKey });
-  const clerkUsers = await Promise.all(
-    rows.map(async (row) => {
-      try {
-        return await clerk.users.getUser(row.authId);
-      } catch {
-        return null;
-      }
-    }),
-  );
+  const users = await getPublicUsers(rows.map((row) => row.authId));
 
   const results: PublicTalentSummary[] = [];
-  rows.forEach((row, index) => {
-    const user = clerkUsers[index];
+  rows.forEach((row) => {
+    const user = users.get(row.authId);
     const name = user?.fullName ?? "Freelancer";
     const countryName = row.country
       ? (publicTalentRegionNames.of(row.country) ?? row.country)

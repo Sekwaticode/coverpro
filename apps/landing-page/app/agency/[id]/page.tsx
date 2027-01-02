@@ -7,6 +7,7 @@ import {
   rand,
 } from "../../_components/public-services";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { Header } from "../../_components/landing-page/header";
 import styles from "./agency-profile.module.css";
 
@@ -86,16 +87,17 @@ function earningsTierFor(totalEarning: number) {
   return `R${Math.floor(totalEarning / 1000)}k+`;
 }
 
-async function getAgencyProfile(id: string): Promise<AgencyProfile | null> {
+// Cached for the request, because the page and its metadata both need it.
+const getAgencyProfile = cache(async (id: string): Promise<AgencyProfile | null> => {
   const response = await fetch(
-    `${process.env.NEXT_PUBLIC_SERVER_URI}/agency/profile/${id}`,
+    `${process.env.NEXT_PUBLIC_SERVER_URI}/agency/profile/${encodeURIComponent(id)}`,
     { cache: "no-store" },
   );
   if (response.status === 404) return null;
   if (!response.ok) return null;
   const result = await response.json();
   return result.data as AgencyProfile;
-}
+});
 
 interface AgencyProfilePageProps {
   params: Promise<{ id: string }>;
@@ -104,11 +106,16 @@ interface AgencyProfilePageProps {
 export async function generateMetadata({
   params,
 }: AgencyProfilePageProps): Promise<Metadata> {
-  const agency = await getAgencyProfile((await params).id);
+  const { id } = await params;
+  const agency = await getAgencyProfile(id);
+  if (!agency) return { title: "Company profile | CoverPro" };
+  const title = `${agency.name} — Company profile | CoverPro`;
+  const description = agency.overview.slice(0, 160);
   return {
-    title: agency
-      ? `${agency.name} — Company profile | CoverPro`
-      : "Company profile | CoverPro",
+    title,
+    description,
+    alternates: { canonical: `/agency/${id}` },
+    openGraph: { type: "profile", title, description, images: agency.avatarImage?.url },
   };
 }
 
@@ -309,6 +316,7 @@ export default async function AgencyProfilePage({
                         <img
                           src={project.coverImage.url}
                           alt={project.title}
+                          loading="lazy"
                           className="h-full w-full object-cover"
                         />
                       </div>

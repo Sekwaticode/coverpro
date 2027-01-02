@@ -40,6 +40,7 @@ export function AgenciesSection() {
               src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1100&q=80"
               className="aspect-[4/3] w-full rounded-2xl object-cover"
               alt="A creative team working together at a shared table"
+              loading="lazy"
             />
             <div className="absolute right-4 -bottom-7 w-64 rounded-2xl border border-border bg-card p-4 shadow-xl shadow-black/8 sm:-right-4">
               <div className="flex items-center gap-3">

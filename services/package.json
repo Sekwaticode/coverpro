@@ -27,7 +27,6 @@
     "@react-pdf/renderer": "^4.9.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
-    "drizzle-kit": "^0.31.10",
     "drizzle-orm": "^0.45.2",
     "express": "^5.2.1",
     "nats": "^2.29.3",
@@ -43,6 +42,7 @@
     "@types/node": "^26.1.2",
     "@types/react": "^19.2.18",
     "@types/ws": "^8.18.1",
+    "drizzle-kit": "^0.31.11",
     "tsx": "^4.23.1",
     "typescript": "^7.0.2"
   }

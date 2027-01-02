@@ -71,7 +71,7 @@ export function AgencyFeaturedMembers({
                     className="h-12 w-12 shrink-0 rounded-full object-cover"
                   />
                 ) : (
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e8552a] text-xs font-semibold text-white">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#cf4a1c] text-xs font-semibold text-white">
                     {getInitials(member.name)}
                   </span>
                 )}

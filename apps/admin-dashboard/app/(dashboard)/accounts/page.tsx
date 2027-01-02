@@ -91,7 +91,7 @@ export default async function AccountsPage({
                         className="h-9 w-9 rounded-full object-cover"
                       />
                     ) : (
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e8552a] text-[9px] font-semibold text-white">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#cf4a1c] text-[9px] font-semibold text-white">
                         {initialsFor(account.name)}
                       </span>
                     )}

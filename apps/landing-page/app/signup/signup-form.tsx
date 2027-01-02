@@ -226,7 +226,7 @@ export function SignupForm({ role }: SignupFormProps) {
         </button>
 
         <div className="text-center">
-          <span className="inline-flex rounded-full bg-[#fde9e0] px-3 py-1.5 text-xs font-semibold text-[#cf4a1c]">
+          <span className="inline-flex rounded-full bg-[#fde9e0] px-3 py-1.5 text-xs font-semibold text-[#b8401a]">
             Verify your email
           </span>
           <h1 className={`${styles.formTitle} mt-4 text-[#1b1522]`}>
@@ -253,7 +253,7 @@ export function SignupForm({ role }: SignupFormProps) {
               maxLength={6}
               required
               autoFocus
-              className="h-12 rounded-xl border border-black/13 bg-white px-4 text-center font-mono text-lg tracking-[0.35em] outline-none transition placeholder:text-[#a5a29f] focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
+              className="h-12 rounded-xl border border-black/13 bg-white px-4 text-center font-mono text-lg tracking-[0.35em] outline-none transition placeholder:text-[#6f6975] focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
               placeholder="000000"
             />
           </label>
@@ -280,7 +280,7 @@ export function SignupForm({ role }: SignupFormProps) {
               className={`rounded-xl px-4 py-3 text-center text-xs font-medium ${
                 isError
                   ? "bg-[#fff0ee] text-[#9a4d45]"
-                  : "bg-[#fde9e0] text-[#cf4a1c]"
+                  : "bg-[#fde9e0] text-[#b8401a]"
               }`}
               role={isError ? "alert" : "status"}
             >
@@ -303,7 +303,7 @@ export function SignupForm({ role }: SignupFormProps) {
       </Link>
 
       <div className="text-center">
-        <span className="inline-flex rounded-full bg-[#fde9e0] px-3 py-1.5 text-xs font-semibold text-[#cf4a1c]">
+        <span className="inline-flex rounded-full bg-[#fde9e0] px-3 py-1.5 text-xs font-semibold text-[#b8401a]">
           {isClient ? "Client account" : "Pro account"}
         </span>
         <h1 className={`${styles.formTitle} mt-4 text-[#1b1522]`}>
@@ -379,7 +379,7 @@ export function SignupForm({ role }: SignupFormProps) {
               type="text"
               autoComplete="given-name"
               required
-              className="h-12 rounded-xl border border-black/13 bg-white px-4 font-normal outline-none transition placeholder:text-[#a5a29f] focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
+              className="h-12 rounded-xl border border-black/13 bg-white px-4 font-normal outline-none transition placeholder:text-[#6f6975] focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
               placeholder="First name"
             />
           </label>
@@ -390,7 +390,7 @@ export function SignupForm({ role }: SignupFormProps) {
               type="text"
               autoComplete="family-name"
               required
-              className="h-12 rounded-xl border border-black/13 bg-white px-4 font-normal outline-none transition placeholder:text-[#a5a29f] focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
+              className="h-12 rounded-xl border border-black/13 bg-white px-4 font-normal outline-none transition placeholder:text-[#6f6975] focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
               placeholder="Last name"
             />
           </label>
@@ -403,7 +403,7 @@ export function SignupForm({ role }: SignupFormProps) {
             type="email"
             autoComplete="email"
             required
-            className="h-12 rounded-xl border border-black/13 bg-white px-4 font-normal outline-none transition placeholder:text-[#a5a29f] focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
+            className="h-12 rounded-xl border border-black/13 bg-white px-4 font-normal outline-none transition placeholder:text-[#6f6975] focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
             placeholder="you@example.com"
           />
         </label>
@@ -416,7 +416,7 @@ export function SignupForm({ role }: SignupFormProps) {
               autoComplete="address-level1"
               defaultValue=""
               required
-              className="h-12 w-full appearance-none rounded-xl border border-black/13 bg-white px-4 pr-11 font-normal outline-none transition invalid:text-[#a5a29f] focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
+              className="h-12 w-full appearance-none rounded-xl border border-black/13 bg-white px-4 pr-11 font-normal outline-none transition invalid:text-[#6f6975] focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
             >
               <option value="" disabled>
                 Select your province
@@ -457,7 +457,7 @@ export function SignupForm({ role }: SignupFormProps) {
               autoComplete="new-password"
               minLength={8}
               required
-              className="h-12 w-full rounded-xl border border-black/13 bg-white px-4 pr-20 font-normal outline-none transition placeholder:text-[#a5a29f] focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
+              className="h-12 w-full rounded-xl border border-black/13 bg-white px-4 pr-20 font-normal outline-none transition placeholder:text-[#6f6975] focus:border-[#e8552a] focus:ring-3 focus:ring-[#f6ddce]"
               placeholder="At least 8 characters"
             />
             <button
@@ -517,7 +517,7 @@ export function SignupForm({ role }: SignupFormProps) {
 
         {status && (
           <p
-            className={`rounded-xl bg-[#fde9e0] px-4 py-3 text-center text-xs font-medium text-[#cf4a1c]
+            className={`rounded-xl bg-[#fde9e0] px-4 py-3 text-center text-xs font-medium text-[#b8401a]
               
               ${
                 isError

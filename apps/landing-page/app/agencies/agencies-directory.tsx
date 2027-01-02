@@ -118,7 +118,7 @@ function AgencyCard({ agency }: { agency: Agency }) {
             </h2>
             {agency.verified && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#fde9e0] px-2 py-1 text-[11px] font-semibold text-[#d4581a]">
-                <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#e8552a] text-white">
+                <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#cf4a1c] text-white">
                   <CheckIcon />
                 </span>
                 Verified
@@ -486,6 +486,7 @@ export function AgenciesDirectory() {
               </div>
               <input
                 type="range"
+                aria-label="Highest hourly rate"
                 min="25"
                 max={RATE_CEILING}
                 step="5"
@@ -493,7 +494,7 @@ export function AgenciesDirectory() {
                 onChange={(event) => setMaxRate(Number(event.target.value))}
                 className="mt-4 w-full accent-[#cf4a1c]"
               />
-              <div className="mt-1 flex justify-between text-[11px] text-[#96938f]">
+              <div className="mt-1 flex justify-between text-[11px] text-[#6f6975]">
                 <span>R25/hr</span>
                 <span>R500+/hr</span>
               </div>

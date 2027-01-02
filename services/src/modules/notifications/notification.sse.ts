@@ -2,6 +2,8 @@ import type { Response } from "express";
 
 const userClients = new Map<string, Set<Response>>();
 const agencyClients = new Map<string, Set<Response>>();
+/** Every open stream by the person watching it, whichever registry it is also in. */
+const openStreams = new Map<string, Set<Response>>();
 
 const addClient = (
   registry: Map<string, Set<Response>>,
@@ -25,6 +27,13 @@ export const addAgencyNotificationClient = (
   agencyId: string,
   response: Response,
 ) => addClient(agencyClients, agencyId, response);
+
+export const trackNotificationStream = (userId: string, response: Response) =>
+  addClient(openStreams, userId, response);
+
+/** The browser reconnects by itself, which checks again what this person may see. */
+export const closeNotificationStreams = (userId: string) =>
+  [...(openStreams.get(userId) ?? [])].forEach((stream) => stream.end());
 
 const write = (registry: Map<string, Set<Response>>, key: string, notification: unknown) => {
   const data = `event: notification\ndata: ${JSON.stringify(notification)}\n\n`;
